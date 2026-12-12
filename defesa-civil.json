@@ -1,0 +1,33 @@
+{
+  "fonte": "Defesa Civil Alerta (IDAP/MIDR)",
+  "fonte_atualizada_em": "2026-12-12T21:05:18Z",
+  "alertas": [
+    {
+      "id": "203388/2026",
+      "evento": "CHUVAS INTENSAS",
+      "texto": "Alerta de tempestade com rajadas de vento e chuva moderada a forte. Proteja-se!",
+      "emitido": "2026-12-12T15:18:04-03:00",
+      "expira": "2026-12-12T18:15:00-03:00",
+      "severidade": "Severe",
+      "origem": "Defesa Civil Estadual de Minas Gerais"
+    },
+    {
+      "id": "203378/2026",
+      "evento": "CHUVAS INTENSAS",
+      "texto": "Alerta de tempestade com rajadas de vento e chuva moderada a forte. Proteja-se!",
+      "emitido": "2026-12-12T14:44:30-03:00",
+      "expira": "2026-12-12T18:40:00-03:00",
+      "severidade": "Severe",
+      "origem": "Defesa Civil Estadual de Minas Gerais"
+    },
+    {
+      "id": "203328/2026",
+      "evento": "DESLIZAMENTOS",
+      "texto": "ALERTA DE RISCO GEOLÓGICO: Risco Moderado de Deslizamentos. Atente-se a locais de encostas, quedas de muros e desabamentos.",
+      "emitido": "2026-12-12T06:43:31-03:00",
+      "expira": "2026-12-13T10:40:00-03:00",
+      "severidade": "Moderate",
+      "origem": "Defesa Civil Estadual de Minas Gerais"
+    }
+  ]
+}
