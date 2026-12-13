@@ -15,8 +15,9 @@ const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
 
-export default function RainMap({ pontos, showRadar, showVias = true, foco, onPick, selected, radarFrames, rv, viasAoVivo }: {
+export default function RainMap({ pontos, showRadar, showVias = true, foco, onPick, selected, radarFrames, rv, viasAoVivo, modoAlerta = false }: {
   radarFrames?: { time: string; url: string; bbox: number[] }[] | undefined; radarStatus?: string | undefined;
+  modoAlerta?: boolean;
   rv?: RainViewerData | null | undefined;
   viasAoVivo?: ViaAoVivo[] | undefined;
   pontos: Ponto[]; showRadar: boolean; showVias?: boolean | undefined; foco: Ponto | null;
@@ -42,7 +43,7 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
   const [noelTexto, setNoelTexto] = useState<string | null>(null);
   const [mostrarFaixaNoel, setMostrarFaixaNoel] = useState(false);
   const faixaNoelJaMostrada = useRef(false);
-  const natal = temaNatalAtivo() && noelNoMapa();
+  const natal = !modoAlerta && temaNatalAtivo() && noelNoMapa();
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { scrollWheelZoom: false }).setView([-21.7642, -43.3503], 9);
@@ -54,8 +55,11 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
     return () => { resize.disconnect(); m.remove(); map.current = null; };
   }, []);
   useEffect(() => {
+    if (modoAlerta) { map.current?.setView([-21.7642, -43.3503], 13, { animate: false }); setPlaying(false); }
+  }, [modoAlerta]);
+  useEffect(() => {
     const target = el.current;
-    if (!target || !natal) return;
+    if (!target || !natal) { setMostrarFaixaNoel(false); return; }
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting || faixaNoelJaMostrada.current) return;
