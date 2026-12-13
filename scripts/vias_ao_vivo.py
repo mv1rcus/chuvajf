@@ -13,6 +13,24 @@ FONTE = "https://alerta.pjf.mg.gov.br/api/waze-feed.php?tipo=interditadas"
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "public", "vias-ao-vivo.json")
 
 
+# Tolerância a falhas transitórias da fonte: o robô roda a cada 3 min e o site
+# só recusa o espelho depois de 2h parado. Uma falha que se cura em poucos
+# minutos não precisa derrubar a execução nem disparar e-mail de "Run failed".
+TOLERANCIA_ESPELHO_MIN = 30
+
+
+def espelho_recente():
+    """True se o espelho anterior ainda é fresco (coleta válida há pouco)."""
+    try:
+        with open(SAIDA, encoding="utf-8") as f:
+            d = json.load(f)
+        consultado = datetime.fromisoformat(d["consultado_em"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    idade = datetime.now(timezone.utc) - consultado
+    return idade.total_seconds() < TOLERANCIA_ESPELHO_MIN * 60
+
+
 def baixar():
     for tentativa in range(1, 4):
         cmd = ["curl", "-fsS", "--connect-timeout", "8", "--max-time", "20"]
@@ -35,7 +53,13 @@ def baixar():
         print(f"Coleta PJF, tentativa {tentativa}/3: {motivo}", flush=True)
         if tentativa < 3:
             time.sleep(5 * tentativa)
-    raise SystemExit("Coleta da PJF falhou após três tentativas; espelho anterior preservado.")
+    if espelho_recente():
+        # Blip transitório: conserva o espelho (ainda fresco) e encerra sem
+        # falhar a execução, para não virar notificação de falso alarme.
+        print(f"::warning::Coleta da PJF falhou após três tentativas; espelho de menos de {TOLERANCIA_ESPELHO_MIN} min preservado.")
+        raise SystemExit(0)
+    raise SystemExit("Coleta da PJF falhou após três tentativas e o espelho já passou de "
+                     f"{TOLERANCIA_ESPELHO_MIN} min; falhando a execução para avisar.")
 
 
 def principal():
