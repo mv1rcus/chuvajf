@@ -4,9 +4,9 @@
 O site tenta ler a API da PJF direto do navegador; este arquivo é o plano B
 para quando o site deles falha (certificado TLS vencido em 10/12/2026) ou o CORS muda.
 Saída: public/vias-ao-vivo.json, publicado na branch "dados" pelo workflow
-"Vias interditadas ao vivo (JF)". Só reescreve se a lista de vias mudar.
+"Vias interditadas ao vivo (JF)". Atualiza a data só após uma coleta válida.
 """
-import json, os, subprocess
+import json, os, subprocess, time
 from datetime import datetime, timezone
 
 FONTE = "https://alerta.pjf.mg.gov.br/api/waze-feed.php?tipo=interditadas"
@@ -14,29 +14,49 @@ SAIDA = os.path.join(os.path.dirname(__file__), "..", "public", "vias-ao-vivo.js
 
 
 def baixar():
-    # Tenta com verificação TLS normal; se falhar (certificado vencido), repete com -k.
-    # Endpoint público somente-leitura, mesmo dado que a página /vias mostra.
-    for extra in ([], ["-k"]):
-        r = subprocess.run(["curl", "-sS", "--max-time", "25", *extra, FONTE], capture_output=True, text=True)
-        if r.returncode == 0 and r.stdout.strip():
-            return r.stdout
-    raise SystemExit("Falha ao baixar o feed de vias da PJF")
+    for tentativa in range(1, 4):
+        cmd = ["curl", "-fsS", "--connect-timeout", "8", "--max-time", "20"]
+        r = subprocess.run([*cmd, FONTE], capture_output=True)
+        # Mantém o contorno existente, só para o certificado expirado da PJF.
+        if r.returncode == 60 and b"certificate has expired" in r.stderr:
+            r = subprocess.run([*cmd, "-k", FONTE], capture_output=True)
+        if r.returncode:
+            motivo = f"curl saiu com código {r.returncode}"
+        else:
+            try:
+                d = json.loads(r.stdout)
+            except (json.JSONDecodeError, UnicodeError):
+                motivo = "resposta não era JSON válido"
+            else:
+                if isinstance(d, dict) and isinstance(d.get("alerts"), list):
+                    if all(isinstance(a, dict) for a in d["alerts"]):
+                        return d
+                motivo = "resposta não continha uma lista válida de alertas"
+        print(f"Coleta PJF, tentativa {tentativa}/3: {motivo}", flush=True)
+        if tentativa < 3:
+            time.sleep(5 * tentativa)
+    raise SystemExit("Coleta da PJF falhou após três tentativas; espelho anterior preservado.")
 
 
 def principal():
-    d = json.loads(baixar())
+    d = baixar()
     vias, vistos = [], set()
     for a in d.get("alerts", []):
         if a.get("type") != "ROAD_CLOSED":
             continue
         if a.get("city") and a.get("city") != "Juiz de Fora":
             continue
-        loc = a.get("location") or {}
+        loc = a.get("location")
+        if not isinstance(loc, dict):
+            continue
         lat, lon = loc.get("y"), loc.get("x")
         if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
             continue
-        rua = (a.get("street") or "").strip() or "Via não identificada"
-        vid = a.get("uuid") or f"{rua}-{lat},{lon}"
+        rua = a.get("street")
+        rua = (rua.strip() if isinstance(rua, str) else "") or "Via não identificada"
+        vid = a.get("uuid")
+        if not isinstance(vid, str) or not vid:
+            vid = f"{rua}-{lat},{lon}"
         if vid in vistos:
             continue
         vistos.add(vid)
