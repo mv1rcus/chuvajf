@@ -26,6 +26,13 @@ jobs:
         run: |
           cp dados/defesa-civil.json public/defesa-civil.json
           python3 scripts/defesa_civil.py
+      - name: Avisa o Instinct de alerta severo novo confirmado para JF
+        continue-on-error: true
+        env:
+          AVISO_SMTP_USER: ${{ secrets.AVISO_SMTP_USER }}
+          AVISO_SMTP_PASS: ${{ secrets.AVISO_SMTP_PASS }}
+          AVISO_PARA: ${{ secrets.AVISO_PARA }}
+        run: python3 scripts/avisar_alerta.py dados/avisos-enviados.json avisos-enviados.json
       - name: Publica na branch dados (1 commit só, histórico não cresce)
         run: |
           cd dados
@@ -34,12 +41,13 @@ jobs:
           git fetch origin dados
           git reset -q --hard origin/dados
           cp ../public/defesa-civil.json defesa-civil.json
-          if git diff --quiet defesa-civil.json; then
+          [ -f ../avisos-enviados.json ] && cp ../avisos-enviados.json avisos-enviados.json
+          git add -A
+          if git diff --cached --quiet; then
             echo "Sem mudança."
             exit 0
           fi
           git checkout --orphan nova
-          git add -A
           git commit -m "dados: alerta Defesa Civil JF"
           for tentativa in 1 2 3; do
             if git push --force origin nova:dados; then exit 0; fi
