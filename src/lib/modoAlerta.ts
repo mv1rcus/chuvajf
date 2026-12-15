@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Aviso } from "./inmet";
+import { ehAvisoDeTemperatura, type Aviso } from "./inmet";
 import type { RainViewerData } from "./rainviewer";
 import { ZOOM_RADAR } from "./radarJf";
 import { buscarAvisosSimge, type AvisoSimge } from "./simge";
@@ -22,8 +22,10 @@ export function avaliarModoAlerta(
 ) {
   const peso = (a: Aviso) =>
     /grande perigo/i.test(a.severidade) ? 3 : /^perigo$/i.test(a.severidade.trim()) ? 2 : 1;
+  // Aviso só de temperatura (onda de calor/frio, declínio) não é tempestade
+  // nem enchente: aparece na faixa própria e não liga o modo alerta.
   const inmet = avisos
-    .filter((a) => emVigor(a, agora))
+    .filter((a) => emVigor(a, agora) && !ehAvisoDeTemperatura(a))
     .sort((a, b) => peso(b) - peso(a) || a.fimTs! - b.fimTs!)[0];
   const tempestade = simge.find((a) => emVigor(a, agora));
   const radar = !!eco?.forte && eco.instante <= agora && agora - eco.instante < RADAR_MAX_AGE;

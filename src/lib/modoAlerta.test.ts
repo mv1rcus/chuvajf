@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buscarAvisos, type Aviso } from "./inmet";
+import { buscarAvisos, ehAvisoDeTemperatura, type Aviso } from "./inmet";
 import { avaliarModoAlerta, imagemTemEcoForte } from "./modoAlerta";
 import { lerAvisosSimge } from "./simge";
 
@@ -50,6 +50,28 @@ describe("Modo alerta", () => {
         agora,
       ).ativo,
     ).toBe(false);
+  });
+  it("aviso só de temperatura não liga o modo alerta nem vira o aviso em destaque", () => {
+    const calor = {
+      ...aviso(agora - MIN, agora + MIN, "Perigo"),
+      id: "calor",
+      descricao: "Onda de Calor",
+    };
+    expect(avaliarModoAlerta([calor], [], null, agora).ativo).toBe(false);
+    expect(avaliarModoAlerta([calor], [], null, agora).inmet).toBeUndefined();
+    const chuva = { ...aviso(agora - MIN, agora + MIN), id: "chuva" };
+    const r = avaliarModoAlerta([calor, chuva], [], null, agora);
+    expect(r.ativo).toBe(true);
+    expect(r.inmet).toBe(chuva);
+  });
+  it("classifica só as categorias oficiais de temperatura, preservando o nome", () => {
+    expect(ehAvisoDeTemperatura({ descricao: "Onda de Calor" })).toBe(true);
+    expect(ehAvisoDeTemperatura({ descricao: "Onda de Frio" })).toBe(true);
+    expect(ehAvisoDeTemperatura({ descricao: "Declínio de Temperatura" })).toBe(true);
+    expect(ehAvisoDeTemperatura({ descricao: "Declinio de Temperatura" })).toBe(true);
+    expect(ehAvisoDeTemperatura({ descricao: "Chuvas Intensas" })).toBe(false);
+    expect(ehAvisoDeTemperatura({ descricao: "Tempestade com Chuva Intensa" })).toBe(false);
+    expect(ehAvisoDeTemperatura({ descricao: "Baixa Umidade" })).toBe(false);
   });
   it("não toma atraso ou dado ausente por confirmação de chuva forte", () => {
     expect(

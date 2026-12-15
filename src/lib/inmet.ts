@@ -80,6 +80,13 @@ export async function buscarAvisos(): Promise<Aviso[]> {
   return lista;
 }
 
+/** Avisos de temperatura emitidos pelo INMET como categoria própria.
+ *  O nome oficial é preservado na exibição: "Declínio de Temperatura" não é
+ *  "Onda de Frio". */
+export function ehAvisoDeTemperatura(a: Pick<Aviso, "descricao">): boolean {
+  return /^(onda de (calor|frio)|decl[íi]nio de temperatura)$/i.test(a.descricao.trim());
+}
+
 export type StatusAvisos = "carregando" | "ok" | "erro";
 
 /** Busca ao abrir e depois a cada 5 minutos. Em falha, conserva a última
