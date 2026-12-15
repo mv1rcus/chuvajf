@@ -8,7 +8,7 @@
 ## O que o site mostra
 
 - **Radar de chuva ao vivo** sobre o mapa de JF, com animação dos últimos quadros e previsão de curto prazo (RainViewer; radar do INPE como alternativa).
-- **Relatos da comunidade no mapa**: alagamentos, vias interditadas e deslizamentos reportados por quem está na rua, com **foto e vídeo** do local. Cada pino fica no mapa por 5 horas e sai automaticamente.
+- **Relatos da comunidade no mapa**: alagamentos, vias interditadas e deslizamentos reportados por quem está na rua, com **foto e vídeo** do local. Cada pino fica no mapa por 2 horas e sai automaticamente.
 - **Nível do Rio Paraibuna e de outros rios de JF**, com leituras das estações de telemetria da ANA e indicação de atenção quando a vazão passa do normal.
 - **Previsão para JF**: chuva e rajadas de vento agora e nas próximas horas (Open-Meteo), com selo de risco quando há temporal.
 - **Descargas elétricas** quase em tempo real na região (rede de detecção do INPE/CPTEC).
@@ -28,8 +28,8 @@ Site estático em React + TypeScript (Vite), mapa com Leaflet/OpenStreetMap, rel
 ## Desenvolvimento
 
 ```sh
-git clone https://github.com/mv1rcus/alertajf.git
-cd alertajf
+git clone https://github.com/mv1rcus/chuvajf.git
+cd chuvajf
 npm i
 npm run dev
 ```
