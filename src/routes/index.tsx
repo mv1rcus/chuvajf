@@ -282,8 +282,197 @@ function Index() {
       {showForm && <section className="report-form card" aria-label="Novo relato"><div className="section-line"><h3>Onde está a ocorrência?</h3><button aria-label="Fechar formulário" className="text-btn" onClick={() => setShowForm(false)}><X/></button></div>{!API ? <p>Envio ainda indisponível. Esta função será liberada após configurar o banco e os responsáveis pela análise. Para emergências, ligue 199 ou 193.</p> : <form onSubmit={submit}><p>Conte apenas o que você viu nas últimas 2 horas, em Juiz de Fora e entorno. O relato aparece na hora, sem verificação. Não se coloque em risco.</p><div className="form-grid"><label>Rua ou referência<input name="street" required minLength={3} maxLength={120}/></label><label>Bairro<input name="neighborhood" required minLength={2} maxLength={80}/></label><label>Tipo<select name="kind">{Object.entries(labels).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label><label>Quando você viu? (horário de JF)<input name="observed_at" type="datetime-local" required/></label></div><label>O que você observou?<textarea name="description" required minLength={10} maxLength={600} placeholder="Descreva a situação sem nomes, telefones ou dados pessoais."/></label><label>Foto ou vídeo do local (opcional)<input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm" onChange={e => setMediaFile(e.target.files?.[0] || null)}/></label><p className="caption">{mediaFile ? `Anexo: ${mediaFile.name} (${(mediaFile.size / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB)` : `Foto de até ${Math.round(mediaMaxBytes / 1048576)} MB ou vídeo de até ${Math.round(videoMaxBytes / 1048576)} MB.`} O anexo fica público junto com o relato, sem revisão prévia. Não envie imagens de pessoas nem dados pessoais.</p><label className="trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label><button type="button" className="secondary" onClick={gps}><Navigation size={15}/>Usar meu GPS</button><p className="caption">Ou toque no mapa abaixo para marcar a ocorrência. {location ? `Ponto: ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}` : "Nenhum ponto selecionado."} {locationNote}</p><label className="check"><input type="checkbox" required/>Confirmo o local e sei que o texto, o ponto e o anexo deste relato serão públicos, sem revisão prévia.</label><button className="primary" disabled={!location || sending}>{sending ? "Enviando…" : "Publicar relato da comunidade"}</button><p role="status">{submission}</p></form>}</section>}
       <div className="street-grid"><div className="map-card card"><div className="section-line map-heading"><b><MapPin size={17}/>Radar e ocorrências</b><span className="map-toggles"><label className="radar-toggle"><input type="checkbox" checked={vias} onChange={e => setVias(e.target.checked)}/>Ruas interditadas{viasAoVivo?.vias.length ? ` (${viasAoVivo.vias.length} ao vivo)` : ""}</label><a href="https://embed.waze.com/iframe?zoom=13&lat=-21.764&lon=-43.350&ct=livemap&lang=pt-BR" target="_blank" rel="noopener noreferrer">Ver no Waze</a><label className="radar-toggle"><input type="checkbox" checked={radar} onChange={e => setRadar(e.target.checked)}/>Camada de chuva</label></span></div><AvisosTemperatura avisos={avisos} agora={now} status={officialStatus}/><div className="map-area">{mounted && <Suspense fallback={<p>Carregando mapa…</p>}><MapBoundary><RainMap modoAlerta={modo.ativo} showVias={vias} viasAoVivo={viasAoVivo?.vias ?? []} pontos={reportsStatus === "ready" ? visibleReports.map(toPoint) : []} showRadar={radar} foco={focus} radarFrames={!environmentStale ? environment?.radar.frames : []} radarStatus={environmentStale ? "error" : environment?.radar.status} rv={rvError ? null : rv} onPick={showForm && !!API ? (lat: number, lng: number) => { if (validLocation(lat, lng)) { setLocation({ lat, lng }); setLocationNote("Confira a rua e o ponto antes de enviar."); } } : undefined} selected={location}/></MapBoundary></Suspense>}</div><p className="caption map-caption"><span className="mc-ico" aria-hidden="true">⚠</span><span>{showForm && API ? "Toque no local da ocorrência para marcar. " : ""}<b>Sem marcadores não significa caminho seguro.</b> Nunca atravesse uma área alagada.</span></p></div>
       <div className="report-list card"><div className="section-line"><h3>Relatos recentes</h3><span className="count">{reportsStatus === "ready" ? visibleReports.length : "—"}</span></div><label className="sr-label" htmlFor="search">Buscar rua ou bairro</label><input id="search" type="search" placeholder="Buscar rua ou bairro" value={query} onChange={e => setQuery(e.target.value)}/><label className="sr-label" htmlFor="kind">Filtrar tipo</label><select id="kind" value={kind} onChange={e => setKind(e.target.value)}><option value="all">Todos os tipos{liveReports.length ? ` (${liveReports.length})` : ""}</option>{Object.entries(labels).map(([v,l]) => <option key={v} value={v}>{l}{contagemPorTipo[v] ? ` (${contagemPorTipo[v]})` : ""}</option>)}</select>{reportsStatus !== "ready" ? <div className="empty"><MapPin size={30}/><b>{reportsStatus === "unconfigured" ? "Ainda sem relatos compartilhados" : reportsStatus === "error" ? "Relatos indisponíveis" : "Consultando relatos…"}</b><p>{reportsStatus === "error" ? "A consulta falhou. Não é possível afirmar quais ruas estão livres." : "Quando o serviço estiver ativo, os relatos da comunidade aparecerão aqui."}</p></div> : visibleReports.length === 0 ? <div className="empty"><ShieldCheck size={30}/><b>Nenhum relato recente encontrado</b><p>Isso não confirma que as ruas estão livres de alagamento.</p></div> : <ul className="incidents">{visibleReports.map(r => <li key={r.id}><button onClick={() => setFocus(toPoint(r))}><span className="incident-kind">{labels[r.kind]}</span><b>{r.street}</b><span>{r.neighborhood}</span><p>{r.description}</p>{r.media?.length ? <small>{r.media.some(m => m.kind === "video") ? "🎬" : "📷"} Toque no pino do mapa para ver {r.media.some(m => m.kind === "video") ? "o vídeo" : "a foto"}.</small> : null}<small>Relato da comunidade · não verificado<br/>Observado em {dateTime(r.observed_at)}<br/>Sai do mapa às {clock(r.expires_at)}</small></button><div className="report-actions"><button className="secondary" disabled={acting} onClick={() => react(r.id, "seen")}>Também vi · {r.seen_count}</button><a className="text-btn wa-link" href={waShare(reportShare(r))} onClick={shareTap(reportShare(r))} target="_blank" rel="noopener noreferrer">WhatsApp</a><button className="text-btn" disabled={acting} onClick={() => react(r.id, "flag")}>Denunciar</button><button className="text-btn" disabled={acting} onClick={() => react(r.id, "withdraw")}>Retirar meu relato</button></div></li>)}</ul>}<p role="status" className="caption">{actionNote}</p><button className="text-btn" onClick={() => setRefresh(r => r + 1)}>Atualizar relatos</button>{reportsAt && <p className="caption">Consulta às {clock(reportsAt)}. Relatos vencidos saem automaticamente da lista.</p>}</div></div></section>;
+  const designV2 = `/* ============================================================
+   ChuvaJF · design v2 — console meteorológico
+   Camada final: nova paleta, tipografia e componentes.
+   ============================================================ */
+.ajf{
+  --ink:#e9f5f8; --ink-2:#a8bdc8; --ink-3:#7d94a1;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+  --mint:#3ad9c6; --mint-2:#7cf3e2; --amber:#ffb35c; --danger:#ff6b5a;
+  --surface:rgba(255,255,255,.04); --teal:#2fc2b4;
+  background:radial-gradient(1100px 520px at 12% -12%,rgba(47,194,180,.22),transparent 62%),radial-gradient(900px 460px at 88% -6%,rgba(86,120,255,.16),transparent 60%),linear-gradient(180deg,#07111a 0%,#050b12 55%,#040a10 100%);
+  background-attachment:fixed;color:var(--ink);
+  font-family:'Inter','Archivo',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.ajf::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 70%);
+  mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 70%);}
+.ajf>*{position:relative;z-index:1}
+.ajf p{color:var(--ink-2)}
+.ajf h1,.ajf h2,.ajf h3,.ajf .brand,.ajf .big-number{font-family:'Bricolage Grotesque','Archivo',sans-serif;font-feature-settings:'ss01' 1}
+.ajf ::selection{background:rgba(58,217,198,.28);color:#fff}
+.ajf :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+
+/* ---------- topo ---------- */
+.ajf .top{position:sticky;top:0;z-index:60;height:76px;background:rgba(6,14,21,.74);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line);box-shadow:0 18px 40px -34px #000;
+  padding:0 max(22px,calc((100% - 1200px)/2));}
+.ajf .brand{font-size:22px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.ajf .brand>span:not(.brand-icon){color:var(--mint-2)}
+.ajf .brand-icon{height:42px;width:42px;border-radius:14px;margin-right:11px;color:#04231f;
+  background:linear-gradient(150deg,#6ff5e3,#1f9f94 72%);
+  box-shadow:0 10px 24px -10px rgba(60,224,208,.8),inset 0 1px 0 rgba(255,255,255,.55)}
+.ajf .brand small{font-size:9.5px;letter-spacing:.2em;font-weight:600;color:var(--ink-3);
+  margin-left:18px;padding-left:18px;border-left:1px solid var(--line-2)}
+.ajf nav{gap:6px;font-size:13px;align-items:center}
+.ajf nav a{padding:9px 13px;border-radius:999px;color:var(--ink-2);font-weight:500;
+  transition:background .2s,color .2s,transform .2s}
+.ajf nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.ajf nav a.emergency{background:rgba(255,107,90,.13);border:1px solid rgba(255,107,90,.38);
+  color:#ffbcb2;padding:9px 15px;font-weight:600;gap:6px}
+.ajf nav a.emergency b{color:#fff;font-weight:700}
+.ajf nav a.emergency:hover{background:rgba(255,107,90,.24);transform:translateY(-1px)}
+
+/* ---------- estrutura ---------- */
+.ajf main{max-width:1200px;padding:44px 0 0}
+@media(max-width:1240px){.ajf main{padding-left:20px;padding-right:20px}}
+
+/* ---------- hero ---------- */
+.ajf main>.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.22em;
+  font-weight:700;color:#8ff0e4;background:rgba(58,217,198,.09);border:1px solid rgba(58,217,198,.26);
+  border-radius:999px;padding:7px 14px 7px 12px;margin-bottom:20px}
+.ajf main>.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);
+  box-shadow:0 0 0 4px rgba(58,217,198,.16);animation:v2dot 2.4s ease-in-out infinite}
+@keyframes v2dot{50%{box-shadow:0 0 0 8px rgba(58,217,198,0)}}
+.ajf .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;margin:0 0 34px}
+.ajf .intro h1{font-size:clamp(42px,5.6vw,70px);line-height:.98;letter-spacing:-.038em;font-weight:700;
+  color:#f4fbfd;margin:0 0 18px}
+.ajf .intro h1 span{background:linear-gradient(100deg,#8ff7e8 0%,#33c9bb 48%,#7f9dff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ajf .intro p{max-width:520px;font-size:15.5px;line-height:1.62;color:var(--ink-2);margin:0}
+.ajf .hero-cta{gap:12px;margin-top:22px}
+.ajf .hero-cta a{border-radius:999px;padding:13px 21px;font-size:14px;font-weight:700;letter-spacing:-.01em;
+  transition:transform .18s,box-shadow .22s,background .22s}
+.ajf .hero-cta-main{background:linear-gradient(135deg,#79f6e6,#25b7ab 78%);color:#042924!important;
+  box-shadow:0 16px 34px -18px rgba(58,217,198,.9),inset 0 1px 0 rgba(255,255,255,.55)}
+.ajf .hero-cta-main:hover{transform:translateY(-2px);box-shadow:0 22px 40px -18px rgba(58,217,198,1)}
+.ajf .hero-cta-sec{border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#dff6f4;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ajf .hero-cta-sec:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.ajf .independent{gap:13px;font-size:12.5px;line-height:1.45;color:#d5e6eb;padding:18px 20px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 40px -32px #000;
+  max-width:290px}
+.ajf .independent svg{color:var(--mint-2);flex:none;padding:9px;box-sizing:content-box;border-radius:12px;
+  background:rgba(58,217,198,.12);border:1px solid rgba(58,217,198,.22)}
+.ajf .independent small{color:var(--ink-3);font-size:11px}
+
+/* ---------- tarjas ---------- */
+.ajf .modo-alerta-banner{background:linear-gradient(135deg,rgba(255,150,80,.16),rgba(255,90,60,.07));
+  border:1px solid rgba(255,155,90,.38);border-left:3px solid #ffb66e;border-radius:20px;
+  box-shadow:0 24px 50px -34px rgba(255,120,60,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+.ajf .modo-alerta-banner h1{font-family:'Bricolage Grotesque','Archivo',sans-serif;letter-spacing:-.02em}
+.ajf .verdict{border-radius:18px;padding:16px 20px;margin:0 0 20px;
+  background:linear-gradient(100deg,rgba(58,217,198,.13),rgba(58,217,198,.03) 60%,rgba(127,157,255,.06));
+  border:1px solid rgba(58,217,198,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.ajf .verdict p{font-size:14.5px;line-height:1.5;color:#dff7f4}
+.ajf .verdict b{color:var(--mint-2)}
+.ajf .dc-signup{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:18px;padding:15px 20px;margin:0 0 24px}
+.ajf .banner-chuva{background:linear-gradient(135deg,#c23c2e,#8f2a22);border:1px solid rgba(255,140,120,.35);
+  border-radius:18px;box-shadow:0 22px 44px -30px rgba(200,60,45,.9)}
+
+/* ---------- cartões ---------- */
+.ajf .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 50px -40px #000;
+  transition:border-color .25s,box-shadow .25s}
+.ajf .card:hover{border-color:rgba(111,240,224,.24)}
+.ajf .environment-cards{gap:16px}
+.ajf .env-card{padding:24px}
+.ajf .env-card h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#b9d2db;margin:12px 0 8px}
+.ajf .big-number{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.03em;color:#8ff0e4;line-height:1.15}
+.ajf .env-card p{font-size:12px;line-height:1.6;color:var(--ink-2)}
+.ajf .env-card small{font-size:11px;color:var(--ink-3)}
+.ajf .eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;color:#7fb8bf}
+.ajf .fresh{font-size:9px;letter-spacing:.08em;color:#9ce9e1;background:rgba(58,217,198,.12);
+  border:1px solid rgba(58,217,198,.28);border-radius:99px;padding:3px 9px}
+.ajf .fresh.stale{color:#ffd39a;border-color:rgba(255,179,92,.4);background:rgba(255,179,92,.12)}
+
+/* ---------- previsão ---------- */
+.ajf .weather{border-radius:20px;overflow:hidden}
+.ajf .weather-summary{background:linear-gradient(165deg,rgba(58,217,198,.17),rgba(58,217,198,.04) 65%,rgba(255,255,255,.02))}
+.ajf .weather-summary h2{font-size:26px;letter-spacing:-.03em;color:#f2fbfd}
+.ajf .weather-summary>svg{color:var(--mint-2)}
+.ajf .weather-summary small{color:#8fc4cb}
+.ajf .hours-panel{padding:26px}
+.ajf .official{border-radius:20px;padding:20px 24px}
+
+/* ---------- títulos de secção ---------- */
+.ajf .streets{padding-top:56px}
+.ajf .section-heading{align-items:flex-end;margin-bottom:22px;gap:24px}
+.ajf h2{font-size:clamp(27px,3.2vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:700;color:#f2fbfd;margin:8px 0 8px}
+.ajf .section-heading p{font-size:13px;color:var(--ink-2)}
+
+/* ---------- botões e campos ---------- */
+.ajf .primary,.ajf .secondary{border-radius:999px;padding:12px 20px;font-size:12.5px;font-weight:700;
+  letter-spacing:-.01em;transition:transform .18s,box-shadow .22s,background .22s}
+.ajf .primary{background:linear-gradient(135deg,#79f6e6,#25b7ab 80%);color:#042924;
+  box-shadow:0 14px 30px -18px rgba(58,217,198,.9),inset 0 1px 0 rgba(255,255,255,.5)}
+.ajf .primary:hover{transform:translateY(-1px)}
+.ajf .secondary{background:rgba(255,255,255,.07);border:1px solid var(--line-2);color:#dff6f4}
+.ajf .secondary:hover{background:rgba(255,255,255,.12)}
+.ajf .count{background:rgba(58,217,198,.14);color:var(--mint-2);border:1px solid rgba(58,217,198,.26);
+  border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px}
+.ajf input:not([type=checkbox]),.ajf textarea,.ajf select{background:rgba(255,255,255,.05);
+  border:1px solid var(--line-2);border-radius:11px;color:var(--ink);font-size:13px;padding:11px 13px}
+.ajf input::placeholder,.ajf textarea::placeholder{color:#6d8490}
+.ajf input:not([type=checkbox]):focus,.ajf textarea:focus,.ajf select:focus{border-color:rgba(58,217,198,.5);
+  background:rgba(58,217,198,.07);box-shadow:0 0 0 4px rgba(58,217,198,.12)}
+
+/* ---------- mapa e relatos ---------- */
+.ajf .street-grid{gap:22px}
+.ajf .map-card{border-radius:20px;overflow:hidden}
+.ajf .map-heading{padding:16px 18px}
+.ajf .map-toggles .radar-toggle,.ajf .map-toggles>a{background:rgba(255,255,255,.06);border:1px solid var(--line-2);
+  color:#dff6f4;border-radius:999px;font-weight:600;transition:background .2s,border-color .2s}
+.ajf .map-toggles .radar-toggle:hover,.ajf .map-toggles>a:hover{background:rgba(58,217,198,.14);border-color:rgba(58,217,198,.4)}
+.ajf .report-list{padding:22px}
+.ajf .report-list h3,.ajf h3{letter-spacing:-.01em}
+.ajf .empty{color:var(--ink-3)}
+.ajf .quem-faz.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border-color:var(--line);border-radius:20px}
+
+/* ---------- rodapé ---------- */
+.ajf footer{border-top:1px solid var(--line);padding:30px 0 40px;gap:28px}
+.ajf footer p{font-size:11px;line-height:1.6;color:var(--ink-3)}
+.ajf footer a{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;color:#cfe3e9;font-size:11px;transition:background .2s}
+.ajf footer a:hover{background:rgba(58,217,198,.14);border-color:rgba(58,217,198,.35);color:#eafffd}
+.ajf footer .brand{font-size:18px;color:#eaf6f9}
+
+/* ---------- celular ---------- */
+@media(max-width:900px){
+  .ajf .intro{grid-template-columns:1fr;gap:24px;align-items:start}
+  .ajf .independent{max-width:none;width:100%}
+  .ajf .top{height:68px}
+  .ajf .brand small{display:none}
+  .ajf .street-grid{gap:16px}
+  .ajf main>.eyebrow{margin-bottom:16px}
+}
+@media(max-width:600px){
+  .ajf main{padding-top:26px}
+  .ajf .intro h1{font-size:clamp(34px,9.5vw,46px);letter-spacing:-.03em}
+  .ajf .intro p{font-size:14.5px}
+  .ajf .hero-cta a{flex:1;justify-content:center}
+  .ajf .streets{padding-top:38px}
+  .ajf .card{border-radius:16px}
+  .ajf .env-card{padding:18px}
+  .ajf .hours-panel{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.ajf main>.eyebrow::before{animation:none}}
+/* natal: mantém as luzes e o gorro, mas com a paleta v2 */
+.ajf.natal{background:radial-gradient(1100px 520px at 12% -12%,rgba(47,194,180,.22),transparent 62%),radial-gradient(900px 460px at 88% -6%,rgba(86,120,255,.16),transparent 60%),linear-gradient(180deg,#07111a 0%,#050b12 55%,#040a10 100%) fixed;background-attachment:fixed}
+.ajf.natal .top{position:sticky;top:0;z-index:60;height:76px;background:rgba(6,14,21,.74);border-bottom:1px solid rgba(255,255,255,.08)}
+.ajf.natal .card{border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 50px -40px #000}
+.ajf.natal .card:hover{border-color:rgba(111,240,224,.24)}
+@media(max-width:900px){.ajf.natal .top{height:68px}}`;
   return <div className={`ajf${natal ? " natal" : ""}${modo.ativo ? " modo-alerta" : ""}`}>
-    <style>{styles + (natal ? natalCss : "")}</style>{natal && <NatalTema />}
+    <style>{styles + (natal ? natalCss : "") + designV2}</style>{natal && <NatalTema />}
     <a className="skip" href="#main">Pular para o conteúdo</a>
     <header className="top"><a href="/" className="brand"><span className="brand-icon"><CloudRain size={24}/>{natal && <GorroNatal />}</span>Chuva<span>JF</span><small>JUIZ DE FORA · MG</small></a>{natal && <NatalLuzes />}<nav><a href="#previsao">Previsão</a><a href="#ocorrencias">Ruas e relatos</a><a href="tel:199" className="emergency">Emergência <b>199</b><ArrowUpRight size={15}/></a></nav></header>
     <main id="main">
@@ -521,188 +710,4 @@ html{scroll-behavior:smooth}.ajf .dark-base{filter:invert(1) hue-rotate(180deg) 
  .ajf .env-card.chuva-regiao{grid-column:1/-1}
 }
 
-
-
-/* ============================================================
-   ChuvaJF · design v2 — console meteorológico
-   Camada final: nova paleta, tipografia e componentes.
-   ============================================================ */
-.ajf{
-  --ink:#e9f5f8; --ink-2:#a8bdc8; --ink-3:#7d94a1;
-  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
-  --mint:#3ad9c6; --mint-2:#7cf3e2; --amber:#ffb35c; --danger:#ff6b5a;
-  --surface:rgba(255,255,255,.04); --teal:#2fc2b4;
-  background:radial-gradient(1100px 520px at 12% -12%,rgba(47,194,180,.22),transparent 62%),radial-gradient(900px 460px at 88% -6%,rgba(86,120,255,.16),transparent 60%),linear-gradient(180deg,#07111a 0%,#050b12 55%,#040a10 100%);
-  background-attachment:fixed;color:var(--ink);
-  font-family:'Inter','Archivo',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-}
-.ajf::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
-  background-size:72px 72px;
-  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 70%);
-  mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 70%);}
-.ajf>*{position:relative;z-index:1}
-.ajf p{color:var(--ink-2)}
-.ajf h1,.ajf h2,.ajf h3,.ajf .brand,.ajf .big-number{font-family:'Bricolage Grotesque','Archivo',sans-serif;font-feature-settings:'ss01' 1}
-.ajf ::selection{background:rgba(58,217,198,.28);color:#fff}
-.ajf :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-
-/* ---------- topo ---------- */
-.ajf .top{position:sticky;top:0;z-index:60;height:76px;background:rgba(6,14,21,.74);
-  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
-  border-bottom:1px solid var(--line);box-shadow:0 18px 40px -34px #000;
-  padding:0 max(22px,calc((100% - 1200px)/2));}
-.ajf .brand{font-size:22px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
-.ajf .brand>span:not(.brand-icon){color:var(--mint-2)}
-.ajf .brand-icon{height:42px;width:42px;border-radius:14px;margin-right:11px;color:#04231f;
-  background:linear-gradient(150deg,#6ff5e3,#1f9f94 72%);
-  box-shadow:0 10px 24px -10px rgba(60,224,208,.8),inset 0 1px 0 rgba(255,255,255,.55)}
-.ajf .brand small{font-size:9.5px;letter-spacing:.2em;font-weight:600;color:var(--ink-3);
-  margin-left:18px;padding-left:18px;border-left:1px solid var(--line-2)}
-.ajf nav{gap:6px;font-size:13px;align-items:center}
-.ajf nav a{padding:9px 13px;border-radius:999px;color:var(--ink-2);font-weight:500;
-  transition:background .2s,color .2s,transform .2s}
-.ajf nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
-.ajf nav a.emergency{background:rgba(255,107,90,.13);border:1px solid rgba(255,107,90,.38);
-  color:#ffbcb2;padding:9px 15px;font-weight:600;gap:6px}
-.ajf nav a.emergency b{color:#fff;font-weight:700}
-.ajf nav a.emergency:hover{background:rgba(255,107,90,.24);transform:translateY(-1px)}
-
-/* ---------- estrutura ---------- */
-.ajf main{max-width:1200px;padding:44px 0 0}
-@media(max-width:1240px){.ajf main{padding-left:20px;padding-right:20px}}
-
-/* ---------- hero ---------- */
-.ajf main>.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.22em;
-  font-weight:700;color:#8ff0e4;background:rgba(58,217,198,.09);border:1px solid rgba(58,217,198,.26);
-  border-radius:999px;padding:7px 14px 7px 12px;margin-bottom:20px}
-.ajf main>.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);
-  box-shadow:0 0 0 4px rgba(58,217,198,.16);animation:v2dot 2.4s ease-in-out infinite}
-@keyframes v2dot{50%{box-shadow:0 0 0 8px rgba(58,217,198,0)}}
-.ajf .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;margin:0 0 34px}
-.ajf .intro h1{font-size:clamp(42px,5.6vw,70px);line-height:.98;letter-spacing:-.038em;font-weight:700;
-  color:#f4fbfd;margin:0 0 18px}
-.ajf .intro h1 span{background:linear-gradient(100deg,#8ff7e8 0%,#33c9bb 48%,#7f9dff 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.ajf .intro p{max-width:520px;font-size:15.5px;line-height:1.62;color:var(--ink-2);margin:0}
-.ajf .hero-cta{gap:12px;margin-top:22px}
-.ajf .hero-cta a{border-radius:999px;padding:13px 21px;font-size:14px;font-weight:700;letter-spacing:-.01em;
-  transition:transform .18s,box-shadow .22s,background .22s}
-.ajf .hero-cta-main{background:linear-gradient(135deg,#79f6e6,#25b7ab 78%);color:#042924!important;
-  box-shadow:0 16px 34px -18px rgba(58,217,198,.9),inset 0 1px 0 rgba(255,255,255,.55)}
-.ajf .hero-cta-main:hover{transform:translateY(-2px);box-shadow:0 22px 40px -18px rgba(58,217,198,1)}
-.ajf .hero-cta-sec{border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#dff6f4;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.ajf .hero-cta-sec:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
-.ajf .independent{gap:13px;font-size:12.5px;line-height:1.45;color:#d5e6eb;padding:18px 20px;border-radius:18px;
-  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
-  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 40px -32px #000;
-  max-width:290px}
-.ajf .independent svg{color:var(--mint-2);flex:none;padding:9px;box-sizing:content-box;border-radius:12px;
-  background:rgba(58,217,198,.12);border:1px solid rgba(58,217,198,.22)}
-.ajf .independent small{color:var(--ink-3);font-size:11px}
-
-/* ---------- tarjas ---------- */
-.ajf .modo-alerta-banner{background:linear-gradient(135deg,rgba(255,150,80,.16),rgba(255,90,60,.07));
-  border:1px solid rgba(255,155,90,.38);border-left:3px solid #ffb66e;border-radius:20px;
-  box-shadow:0 24px 50px -34px rgba(255,120,60,.7),inset 0 1px 0 rgba(255,255,255,.08)}
-.ajf .modo-alerta-banner h1{font-family:'Bricolage Grotesque','Archivo',sans-serif;letter-spacing:-.02em}
-.ajf .verdict{border-radius:18px;padding:16px 20px;margin:0 0 20px;
-  background:linear-gradient(100deg,rgba(58,217,198,.13),rgba(58,217,198,.03) 60%,rgba(127,157,255,.06));
-  border:1px solid rgba(58,217,198,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.ajf .verdict p{font-size:14.5px;line-height:1.5;color:#dff7f4}
-.ajf .verdict b{color:var(--mint-2)}
-.ajf .dc-signup{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
-  border:1px solid var(--line);border-radius:18px;padding:15px 20px;margin:0 0 24px}
-.ajf .banner-chuva{background:linear-gradient(135deg,#c23c2e,#8f2a22);border:1px solid rgba(255,140,120,.35);
-  border-radius:18px;box-shadow:0 22px 44px -30px rgba(200,60,45,.9)}
-
-/* ---------- cartões ---------- */
-.ajf .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
-  border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 50px -40px #000;
-  transition:border-color .25s,box-shadow .25s}
-.ajf .card:hover{border-color:rgba(111,240,224,.24)}
-.ajf .environment-cards{gap:16px}
-.ajf .env-card{padding:24px}
-.ajf .env-card h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#b9d2db;margin:12px 0 8px}
-.ajf .big-number{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.03em;color:#8ff0e4;line-height:1.15}
-.ajf .env-card p{font-size:12px;line-height:1.6;color:var(--ink-2)}
-.ajf .env-card small{font-size:11px;color:var(--ink-3)}
-.ajf .eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;color:#7fb8bf}
-.ajf .fresh{font-size:9px;letter-spacing:.08em;color:#9ce9e1;background:rgba(58,217,198,.12);
-  border:1px solid rgba(58,217,198,.28);border-radius:99px;padding:3px 9px}
-.ajf .fresh.stale{color:#ffd39a;border-color:rgba(255,179,92,.4);background:rgba(255,179,92,.12)}
-
-/* ---------- previsão ---------- */
-.ajf .weather{border-radius:20px;overflow:hidden}
-.ajf .weather-summary{background:linear-gradient(165deg,rgba(58,217,198,.17),rgba(58,217,198,.04) 65%,rgba(255,255,255,.02))}
-.ajf .weather-summary h2{font-size:26px;letter-spacing:-.03em;color:#f2fbfd}
-.ajf .weather-summary>svg{color:var(--mint-2)}
-.ajf .weather-summary small{color:#8fc4cb}
-.ajf .hours-panel{padding:26px}
-.ajf .official{border-radius:20px;padding:20px 24px}
-
-/* ---------- títulos de secção ---------- */
-.ajf .streets{padding-top:56px}
-.ajf .section-heading{align-items:flex-end;margin-bottom:22px;gap:24px}
-.ajf h2{font-size:clamp(27px,3.2vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:700;color:#f2fbfd;margin:8px 0 8px}
-.ajf .section-heading p{font-size:13px;color:var(--ink-2)}
-
-/* ---------- botões e campos ---------- */
-.ajf .primary,.ajf .secondary{border-radius:999px;padding:12px 20px;font-size:12.5px;font-weight:700;
-  letter-spacing:-.01em;transition:transform .18s,box-shadow .22s,background .22s}
-.ajf .primary{background:linear-gradient(135deg,#79f6e6,#25b7ab 80%);color:#042924;
-  box-shadow:0 14px 30px -18px rgba(58,217,198,.9),inset 0 1px 0 rgba(255,255,255,.5)}
-.ajf .primary:hover{transform:translateY(-1px)}
-.ajf .secondary{background:rgba(255,255,255,.07);border:1px solid var(--line-2);color:#dff6f4}
-.ajf .secondary:hover{background:rgba(255,255,255,.12)}
-.ajf .count{background:rgba(58,217,198,.14);color:var(--mint-2);border:1px solid rgba(58,217,198,.26);
-  border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px}
-.ajf input:not([type=checkbox]),.ajf textarea,.ajf select{background:rgba(255,255,255,.05);
-  border:1px solid var(--line-2);border-radius:11px;color:var(--ink);font-size:13px;padding:11px 13px}
-.ajf input::placeholder,.ajf textarea::placeholder{color:#6d8490}
-.ajf input:not([type=checkbox]):focus,.ajf textarea:focus,.ajf select:focus{border-color:rgba(58,217,198,.5);
-  background:rgba(58,217,198,.07);box-shadow:0 0 0 4px rgba(58,217,198,.12)}
-
-/* ---------- mapa e relatos ---------- */
-.ajf .street-grid{gap:22px}
-.ajf .map-card{border-radius:20px;overflow:hidden}
-.ajf .map-heading{padding:16px 18px}
-.ajf .map-toggles .radar-toggle,.ajf .map-toggles>a{background:rgba(255,255,255,.06);border:1px solid var(--line-2);
-  color:#dff6f4;border-radius:999px;font-weight:600;transition:background .2s,border-color .2s}
-.ajf .map-toggles .radar-toggle:hover,.ajf .map-toggles>a:hover{background:rgba(58,217,198,.14);border-color:rgba(58,217,198,.4)}
-.ajf .report-list{padding:22px}
-.ajf .report-list h3,.ajf h3{letter-spacing:-.01em}
-.ajf .empty{color:var(--ink-3)}
-.ajf .quem-faz.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
-  border-color:var(--line);border-radius:20px}
-
-/* ---------- rodapé ---------- */
-.ajf footer{border-top:1px solid var(--line);padding:30px 0 40px;gap:28px}
-.ajf footer p{font-size:11px;line-height:1.6;color:var(--ink-3)}
-.ajf footer a{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;
-  padding:7px 13px;color:#cfe3e9;font-size:11px;transition:background .2s}
-.ajf footer a:hover{background:rgba(58,217,198,.14);border-color:rgba(58,217,198,.35);color:#eafffd}
-.ajf footer .brand{font-size:18px;color:#eaf6f9}
-
-/* ---------- celular ---------- */
-@media(max-width:900px){
-  .ajf .intro{grid-template-columns:1fr;gap:24px;align-items:start}
-  .ajf .independent{max-width:none;width:100%}
-  .ajf .top{height:68px}
-  .ajf .brand small{display:none}
-  .ajf .street-grid{gap:16px}
-  .ajf main>.eyebrow{margin-bottom:16px}
-}
-@media(max-width:600px){
-  .ajf main{padding-top:26px}
-  .ajf .intro h1{font-size:clamp(34px,9.5vw,46px);letter-spacing:-.03em}
-  .ajf .intro p{font-size:14.5px}
-  .ajf .hero-cta a{flex:1;justify-content:center}
-  .ajf .streets{padding-top:38px}
-  .ajf .card{border-radius:16px}
-  .ajf .env-card{padding:18px}
-  .ajf .hours-panel{padding:18px}
-}
-@media(prefers-reduced-motion:reduce){.ajf main>.eyebrow::before{animation:none}}`;
+`;
