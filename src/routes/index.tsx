@@ -521,4 +521,188 @@ html{scroll-behavior:smooth}.ajf .dark-base{filter:invert(1) hue-rotate(180deg) 
  .ajf .env-card.chuva-regiao{grid-column:1/-1}
 }
 
-`;
+
+
+/* ============================================================
+   ChuvaJF · design v2 — console meteorológico
+   Camada final: nova paleta, tipografia e componentes.
+   ============================================================ */
+.ajf{
+  --ink:#e9f5f8; --ink-2:#a8bdc8; --ink-3:#7d94a1;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+  --mint:#3ad9c6; --mint-2:#7cf3e2; --amber:#ffb35c; --danger:#ff6b5a;
+  --surface:rgba(255,255,255,.04); --teal:#2fc2b4;
+  background:radial-gradient(1100px 520px at 12% -12%,rgba(47,194,180,.22),transparent 62%),radial-gradient(900px 460px at 88% -6%,rgba(86,120,255,.16),transparent 60%),linear-gradient(180deg,#07111a 0%,#050b12 55%,#040a10 100%);
+  background-attachment:fixed;color:var(--ink);
+  font-family:'Inter','Archivo',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.ajf::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 70%);
+  mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 70%);}
+.ajf>*{position:relative;z-index:1}
+.ajf p{color:var(--ink-2)}
+.ajf h1,.ajf h2,.ajf h3,.ajf .brand,.ajf .big-number{font-family:'Bricolage Grotesque','Archivo',sans-serif;font-feature-settings:'ss01' 1}
+.ajf ::selection{background:rgba(58,217,198,.28);color:#fff}
+.ajf :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+
+/* ---------- topo ---------- */
+.ajf .top{position:sticky;top:0;z-index:60;height:76px;background:rgba(6,14,21,.74);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line);box-shadow:0 18px 40px -34px #000;
+  padding:0 max(22px,calc((100% - 1200px)/2));}
+.ajf .brand{font-size:22px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.ajf .brand>span:not(.brand-icon){color:var(--mint-2)}
+.ajf .brand-icon{height:42px;width:42px;border-radius:14px;margin-right:11px;color:#04231f;
+  background:linear-gradient(150deg,#6ff5e3,#1f9f94 72%);
+  box-shadow:0 10px 24px -10px rgba(60,224,208,.8),inset 0 1px 0 rgba(255,255,255,.55)}
+.ajf .brand small{font-size:9.5px;letter-spacing:.2em;font-weight:600;color:var(--ink-3);
+  margin-left:18px;padding-left:18px;border-left:1px solid var(--line-2)}
+.ajf nav{gap:6px;font-size:13px;align-items:center}
+.ajf nav a{padding:9px 13px;border-radius:999px;color:var(--ink-2);font-weight:500;
+  transition:background .2s,color .2s,transform .2s}
+.ajf nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.ajf nav a.emergency{background:rgba(255,107,90,.13);border:1px solid rgba(255,107,90,.38);
+  color:#ffbcb2;padding:9px 15px;font-weight:600;gap:6px}
+.ajf nav a.emergency b{color:#fff;font-weight:700}
+.ajf nav a.emergency:hover{background:rgba(255,107,90,.24);transform:translateY(-1px)}
+
+/* ---------- estrutura ---------- */
+.ajf main{max-width:1200px;padding:44px 0 0}
+@media(max-width:1240px){.ajf main{padding-left:20px;padding-right:20px}}
+
+/* ---------- hero ---------- */
+.ajf main>.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.22em;
+  font-weight:700;color:#8ff0e4;background:rgba(58,217,198,.09);border:1px solid rgba(58,217,198,.26);
+  border-radius:999px;padding:7px 14px 7px 12px;margin-bottom:20px}
+.ajf main>.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);
+  box-shadow:0 0 0 4px rgba(58,217,198,.16);animation:v2dot 2.4s ease-in-out infinite}
+@keyframes v2dot{50%{box-shadow:0 0 0 8px rgba(58,217,198,0)}}
+.ajf .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;margin:0 0 34px}
+.ajf .intro h1{font-size:clamp(42px,5.6vw,70px);line-height:.98;letter-spacing:-.038em;font-weight:700;
+  color:#f4fbfd;margin:0 0 18px}
+.ajf .intro h1 span{background:linear-gradient(100deg,#8ff7e8 0%,#33c9bb 48%,#7f9dff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ajf .intro p{max-width:520px;font-size:15.5px;line-height:1.62;color:var(--ink-2);margin:0}
+.ajf .hero-cta{gap:12px;margin-top:22px}
+.ajf .hero-cta a{border-radius:999px;padding:13px 21px;font-size:14px;font-weight:700;letter-spacing:-.01em;
+  transition:transform .18s,box-shadow .22s,background .22s}
+.ajf .hero-cta-main{background:linear-gradient(135deg,#79f6e6,#25b7ab 78%);color:#042924!important;
+  box-shadow:0 16px 34px -18px rgba(58,217,198,.9),inset 0 1px 0 rgba(255,255,255,.55)}
+.ajf .hero-cta-main:hover{transform:translateY(-2px);box-shadow:0 22px 40px -18px rgba(58,217,198,1)}
+.ajf .hero-cta-sec{border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#dff6f4;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ajf .hero-cta-sec:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.ajf .independent{gap:13px;font-size:12.5px;line-height:1.45;color:#d5e6eb;padding:18px 20px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 40px -32px #000;
+  max-width:290px}
+.ajf .independent svg{color:var(--mint-2);flex:none;padding:9px;box-sizing:content-box;border-radius:12px;
+  background:rgba(58,217,198,.12);border:1px solid rgba(58,217,198,.22)}
+.ajf .independent small{color:var(--ink-3);font-size:11px}
+
+/* ---------- tarjas ---------- */
+.ajf .modo-alerta-banner{background:linear-gradient(135deg,rgba(255,150,80,.16),rgba(255,90,60,.07));
+  border:1px solid rgba(255,155,90,.38);border-left:3px solid #ffb66e;border-radius:20px;
+  box-shadow:0 24px 50px -34px rgba(255,120,60,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+.ajf .modo-alerta-banner h1{font-family:'Bricolage Grotesque','Archivo',sans-serif;letter-spacing:-.02em}
+.ajf .verdict{border-radius:18px;padding:16px 20px;margin:0 0 20px;
+  background:linear-gradient(100deg,rgba(58,217,198,.13),rgba(58,217,198,.03) 60%,rgba(127,157,255,.06));
+  border:1px solid rgba(58,217,198,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.ajf .verdict p{font-size:14.5px;line-height:1.5;color:#dff7f4}
+.ajf .verdict b{color:var(--mint-2)}
+.ajf .dc-signup{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:18px;padding:15px 20px;margin:0 0 24px}
+.ajf .banner-chuva{background:linear-gradient(135deg,#c23c2e,#8f2a22);border:1px solid rgba(255,140,120,.35);
+  border-radius:18px;box-shadow:0 22px 44px -30px rgba(200,60,45,.9)}
+
+/* ---------- cartões ---------- */
+.ajf .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 50px -40px #000;
+  transition:border-color .25s,box-shadow .25s}
+.ajf .card:hover{border-color:rgba(111,240,224,.24)}
+.ajf .environment-cards{gap:16px}
+.ajf .env-card{padding:24px}
+.ajf .env-card h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#b9d2db;margin:12px 0 8px}
+.ajf .big-number{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.03em;color:#8ff0e4;line-height:1.15}
+.ajf .env-card p{font-size:12px;line-height:1.6;color:var(--ink-2)}
+.ajf .env-card small{font-size:11px;color:var(--ink-3)}
+.ajf .eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;color:#7fb8bf}
+.ajf .fresh{font-size:9px;letter-spacing:.08em;color:#9ce9e1;background:rgba(58,217,198,.12);
+  border:1px solid rgba(58,217,198,.28);border-radius:99px;padding:3px 9px}
+.ajf .fresh.stale{color:#ffd39a;border-color:rgba(255,179,92,.4);background:rgba(255,179,92,.12)}
+
+/* ---------- previsão ---------- */
+.ajf .weather{border-radius:20px;overflow:hidden}
+.ajf .weather-summary{background:linear-gradient(165deg,rgba(58,217,198,.17),rgba(58,217,198,.04) 65%,rgba(255,255,255,.02))}
+.ajf .weather-summary h2{font-size:26px;letter-spacing:-.03em;color:#f2fbfd}
+.ajf .weather-summary>svg{color:var(--mint-2)}
+.ajf .weather-summary small{color:#8fc4cb}
+.ajf .hours-panel{padding:26px}
+.ajf .official{border-radius:20px;padding:20px 24px}
+
+/* ---------- títulos de secção ---------- */
+.ajf .streets{padding-top:56px}
+.ajf .section-heading{align-items:flex-end;margin-bottom:22px;gap:24px}
+.ajf h2{font-size:clamp(27px,3.2vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:700;color:#f2fbfd;margin:8px 0 8px}
+.ajf .section-heading p{font-size:13px;color:var(--ink-2)}
+
+/* ---------- botões e campos ---------- */
+.ajf .primary,.ajf .secondary{border-radius:999px;padding:12px 20px;font-size:12.5px;font-weight:700;
+  letter-spacing:-.01em;transition:transform .18s,box-shadow .22s,background .22s}
+.ajf .primary{background:linear-gradient(135deg,#79f6e6,#25b7ab 80%);color:#042924;
+  box-shadow:0 14px 30px -18px rgba(58,217,198,.9),inset 0 1px 0 rgba(255,255,255,.5)}
+.ajf .primary:hover{transform:translateY(-1px)}
+.ajf .secondary{background:rgba(255,255,255,.07);border:1px solid var(--line-2);color:#dff6f4}
+.ajf .secondary:hover{background:rgba(255,255,255,.12)}
+.ajf .count{background:rgba(58,217,198,.14);color:var(--mint-2);border:1px solid rgba(58,217,198,.26);
+  border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px}
+.ajf input:not([type=checkbox]),.ajf textarea,.ajf select{background:rgba(255,255,255,.05);
+  border:1px solid var(--line-2);border-radius:11px;color:var(--ink);font-size:13px;padding:11px 13px}
+.ajf input::placeholder,.ajf textarea::placeholder{color:#6d8490}
+.ajf input:not([type=checkbox]):focus,.ajf textarea:focus,.ajf select:focus{border-color:rgba(58,217,198,.5);
+  background:rgba(58,217,198,.07);box-shadow:0 0 0 4px rgba(58,217,198,.12)}
+
+/* ---------- mapa e relatos ---------- */
+.ajf .street-grid{gap:22px}
+.ajf .map-card{border-radius:20px;overflow:hidden}
+.ajf .map-heading{padding:16px 18px}
+.ajf .map-toggles .radar-toggle,.ajf .map-toggles>a{background:rgba(255,255,255,.06);border:1px solid var(--line-2);
+  color:#dff6f4;border-radius:999px;font-weight:600;transition:background .2s,border-color .2s}
+.ajf .map-toggles .radar-toggle:hover,.ajf .map-toggles>a:hover{background:rgba(58,217,198,.14);border-color:rgba(58,217,198,.4)}
+.ajf .report-list{padding:22px}
+.ajf .report-list h3,.ajf h3{letter-spacing:-.01em}
+.ajf .empty{color:var(--ink-3)}
+.ajf .quem-faz.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border-color:var(--line);border-radius:20px}
+
+/* ---------- rodapé ---------- */
+.ajf footer{border-top:1px solid var(--line);padding:30px 0 40px;gap:28px}
+.ajf footer p{font-size:11px;line-height:1.6;color:var(--ink-3)}
+.ajf footer a{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;color:#cfe3e9;font-size:11px;transition:background .2s}
+.ajf footer a:hover{background:rgba(58,217,198,.14);border-color:rgba(58,217,198,.35);color:#eafffd}
+.ajf footer .brand{font-size:18px;color:#eaf6f9}
+
+/* ---------- celular ---------- */
+@media(max-width:900px){
+  .ajf .intro{grid-template-columns:1fr;gap:24px;align-items:start}
+  .ajf .independent{max-width:none;width:100%}
+  .ajf .top{height:68px}
+  .ajf .brand small{display:none}
+  .ajf .street-grid{gap:16px}
+  .ajf main>.eyebrow{margin-bottom:16px}
+}
+@media(max-width:600px){
+  .ajf main{padding-top:26px}
+  .ajf .intro h1{font-size:clamp(34px,9.5vw,46px);letter-spacing:-.03em}
+  .ajf .intro p{font-size:14.5px}
+  .ajf .hero-cta a{flex:1;justify-content:center}
+  .ajf .streets{padding-top:38px}
+  .ajf .card{border-radius:16px}
+  .ajf .env-card{padding:18px}
+  .ajf .hours-panel{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.ajf main>.eyebrow::before{animation:none}}`;
