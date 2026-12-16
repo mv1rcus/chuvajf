@@ -308,7 +308,7 @@ function Index() {
 .ajf :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 
 /* ---------- topo ---------- */
-.ajf .top{position:sticky;top:0;z-index:60;height:76px;background:rgba(6,14,21,.74);
+.ajf .top{position:relative;top:auto;z-index:5;height:76px;background:rgba(6,14,21,.74);
   -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
   border-bottom:1px solid var(--line);box-shadow:0 18px 40px -34px #000;
   padding:0 max(22px,calc((100% - 1200px)/2));}
@@ -467,10 +467,12 @@ function Index() {
 @media(prefers-reduced-motion:reduce){.ajf main>.eyebrow::before{animation:none}}
 /* natal: mantém as luzes e o gorro, mas com a paleta v2 */
 .ajf.natal{background:radial-gradient(1100px 520px at 12% -12%,rgba(47,194,180,.22),transparent 62%),radial-gradient(900px 460px at 88% -6%,rgba(86,120,255,.16),transparent 60%),linear-gradient(180deg,#07111a 0%,#050b12 55%,#040a10 100%) fixed;background-attachment:fixed}
-.ajf.natal .top{position:sticky;top:0;z-index:60;height:76px;background:rgba(6,14,21,.74);border-bottom:1px solid rgba(255,255,255,.08)}
+.ajf.natal .top{position:relative;top:auto;z-index:5;height:76px;background:rgba(6,14,21,.74);border-bottom:1px solid rgba(255,255,255,.08)}
 .ajf.natal .card{border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 50px -40px #000}
 .ajf.natal .card:hover{border-color:rgba(111,240,224,.24)}
-@media(max-width:900px){.ajf.natal .top{height:68px}}`;
+@media(max-width:900px){.ajf.natal .top{height:68px}}
+.ajf .top .brand-icon{background:linear-gradient(150deg,#6ff5e3,#1f9f94 72%);border:0;color:#04231f;box-shadow:0 10px 24px -10px rgba(60,224,208,.8),inset 0 1px 0 rgba(255,255,255,.55)}
+`;
   return <div className={`ajf${natal ? " natal" : ""}${modo.ativo ? " modo-alerta" : ""}`}>
     <style>{styles + (natal ? natalCss : "") + designV2}</style>{natal && <NatalTema />}
     <a className="skip" href="#main">Pular para o conteúdo</a>
