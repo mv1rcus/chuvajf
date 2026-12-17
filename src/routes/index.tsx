@@ -480,7 +480,8 @@ function Index() {
   .ajf main>.eyebrow{margin-bottom:16px}
 }
 @media(max-width:600px){
-  .ajf main{padding-top:26px}
+  /* Uma única margem interna no celular, sem somar às margens do layout-base. */
+  .ajf main{margin-inline:0;padding:26px 8px 0}
   .ajf .intro h1{font-size:clamp(34px,9.5vw,46px);letter-spacing:-.03em}
   .ajf .intro p{font-size:14.5px}
   .ajf .hero-cta a{flex:1;justify-content:center}
@@ -489,6 +490,7 @@ function Index() {
   .ajf .env-card{padding:18px}
   .ajf .hours-panel{padding:18px}
 }
+@media(max-width:480px){.ajf .section-heading{align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.ajf main>.eyebrow::before{animation:none}}
 /* natal: mantém as luzes e o gorro, mas com a paleta v2 */
 .ajf.natal{background:radial-gradient(1100px 520px at 12% -12%,rgba(47,194,180,.22),transparent 62%),radial-gradient(900px 460px at 88% -6%,rgba(86,120,255,.16),transparent 60%),linear-gradient(180deg,#07111a 0%,#050b12 55%,#040a10 100%) fixed;background-attachment:fixed}
