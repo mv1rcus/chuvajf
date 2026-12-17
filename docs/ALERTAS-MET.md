@@ -1,6 +1,6 @@
 # Sinais meteorológicos do ChuvaJF
 
-A Action roda no branch principal nos minutos 03, 13, 23, 33, 43 e 53 de cada hora. Também aceita disparo manual no branch principal. O GitHub pode atrasar execuções agendadas. Não exige serviço pago, segredos novos, e-mail ou WhatsApp. O site, o robô da Defesa Civil e a varredura não mudam.
+A Action roda no branch principal a cada 5 minutos. Também aceita disparo manual no branch principal. O GitHub pode atrasar execuções agendadas. Não exige serviço pago, segredos novos, e-mail ou WhatsApp. O site, o robô da Defesa Civil e a varredura não mudam.
 
 ## Fontes
 
