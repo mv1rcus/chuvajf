@@ -123,8 +123,17 @@ async function lerEcoJF(host: string, path: string) {
   return false;
 }
 
-export function useModoAlerta(rv: RainViewerData | null, avisos: Aviso[], agora: number) {
+export function useModoAlerta(
+  rv: RainViewerData | null,
+  avisos: Aviso[],
+  agora: number,
+  rvErro = false,
+) {
   const [eco, setEco] = useState<EcoJF | null>(null);
+  // Vira true quando a primeira análise de eco do radar termina (com ou sem
+  // sucesso). Não volta a false nos quadros seguintes: a trava de abertura da
+  // página só vale para a primeira montagem do painel.
+  const [ecoChecado, setEcoChecado] = useState(false);
   const [simge, setSimge] = useState<AvisoSimge[]>([]);
   const [statusSimge, setStatusSimge] = useState<"carregando" | "ok" | "erro">("carregando");
   const host = rv?.host;
@@ -138,10 +147,14 @@ export function useModoAlerta(rv: RainViewerData | null, avisos: Aviso[], agora:
     let vivo = true;
     lerEcoJF(host, path).then(
       (forte) => {
-        if (vivo) setEco({ instante, forte });
+        if (vivo) {
+          setEco({ instante, forte });
+          setEcoChecado(true);
+        }
       },
       () => {
         /* Mantém a última leitura, apenas até expirar. */
+        if (vivo) setEcoChecado(true);
       },
     );
     return () => {
@@ -170,5 +183,11 @@ export function useModoAlerta(rv: RainViewerData | null, avisos: Aviso[], agora:
       clearInterval(t);
     };
   }, []);
-  return { ...avaliarModoAlerta(avisos, simge, eco, agora), eco, statusSimge };
+  // Enquanto o radar não respondeu (ou a primeira leitura de eco não
+  // terminou), a página ainda não sabe se o modo alerta liga: o chamador usa
+  // radarPendente para não montar o layout normal e trocar tudo em seguida.
+  const radarPendente = rvErro
+    ? false
+    : !rv || Boolean(host && path && instante !== null && recente && !ecoChecado);
+  return { ...avaliarModoAlerta(avisos, simge, eco, agora), eco, statusSimge, radarPendente };
 }
