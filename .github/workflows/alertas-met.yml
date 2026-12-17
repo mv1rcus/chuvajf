@@ -1,0 +1,73 @@
+name: Sinais meteorológicos (ChuvaJF)
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/alertas-met.yml'
+      - 'robos/alertas_met.py'
+      - 'robos/test_alertas_met.py'
+      - 'robos/common.py'
+permissions:
+  contents: read
+jobs:
+  testar:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s robos -p test_alertas_met.py -v
+  publicar:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: write
+    concurrency:
+      group: chuvajf-sinais-meteorologicos
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recuperar estado da branch dados-alertas
+        run: |
+          ESTADO="$RUNNER_TEMP/chuvajf-alertas"
+          printf 'ESTADO=%s\n' "$ESTADO" >> "$GITHUB_ENV"
+          status=0
+          git ls-remote --exit-code --heads origin refs/heads/dados-alertas || status=$?
+          case "$status" in
+            0)
+              git fetch --depth=1 origin refs/heads/dados-alertas
+              git worktree add --detach "$ESTADO" FETCH_HEAD
+              test -s "$ESTADO/alertas-v1.json"
+              ;;
+            2)
+              git worktree add --detach "$ESTADO" HEAD
+              git -C "$ESTADO" switch --orphan chuvajf-sinais-inicial
+              ;;
+            *) exit "$status" ;;
+          esac
+      - name: Coletar INMET e previsão de chuva
+        run: |
+          fence=$(python3 -c 'import uuid; print(uuid.uuid4())')
+          echo "::stop-commands::$fence"
+          trap 'echo "::$fence::"' EXIT
+          python3 robos/alertas_met.py "$ESTADO/alertas-v1.json"
+      - name: Publicar somente a branch de dados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C "$ESTADO" add -- alertas-v1.json
+          if git -C "$ESTADO" diff --cached --quiet; then exit 0; fi
+          git -C "$ESTADO" -c user.name=mv1rcus \
+            -c user.email=68456420+mv1rcus@users.noreply.github.com \
+            commit -m 'dados: sinais de chuva e INMET'
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          git -C "$ESTADO" push origin HEAD:refs/heads/dados-alertas
