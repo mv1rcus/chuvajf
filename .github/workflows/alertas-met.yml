@@ -30,14 +30,14 @@ jobs:
     concurrency:
       group: chuvajf-sinais-meteorologicos
       cancel-in-progress: false
-    env:
-      ESTADO: ${{ runner.temp }}/chuvajf-alertas
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Recuperar estado da branch dados-alertas
         run: |
+          ESTADO="$RUNNER_TEMP/chuvajf-alertas"
+          printf 'ESTADO=%s\n' "$ESTADO" >> "$GITHUB_ENV"
           status=0
           git ls-remote --exit-code --heads origin refs/heads/dados-alertas || status=$?
           case "$status" in
