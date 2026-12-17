@@ -180,7 +180,14 @@ function Index() {
     async function load() { try { const data = await buscarViasAoVivo(); if (alive) setViasAoVivo(data); } catch { /* mantém o último resultado */ } }
     void load(); const t = setInterval(load, 5 * 60000); return () => { alive = false; clearInterval(t); };
   }, [refresh]);
-  const modo = useModoAlerta(rv, avisos, now);
+  const modo = useModoAlerta(rv, avisos, now, rvError);
+  // Trava de abertura: enquanto INMET, SIMGE e a primeira leitura do radar
+  // não respondem, a página não sabe se o modo alerta liga. Mostramos um
+  // estado neutro em vez do hero normal, que piscava e era cortado pelo mapa
+  // quando o alerta entrava. O limite de 12s garante que o painel sempre abre.
+  const [modoExpirou, setModoExpirou] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setModoExpirou(true), 12000); return () => clearTimeout(t); }, []);
+  const aguardandoModo = !modo.ativo && !modoExpirou && (officialStatus === "carregando" || modo.statusSimge === "carregando" || modo.radarPendente);
   const river = environment?.river.readings.at(-1);
   const previousRiver = environment?.river.readings.at(-2);
   const riverAge = riverReadingAge(river?.time, now);
@@ -377,7 +384,22 @@ function Index() {
 .ajf .banner-chuva{background:linear-gradient(135deg,#c23c2e,#8f2a22);border:1px solid rgba(255,140,120,.35);
   border-radius:18px;box-shadow:0 22px 44px -30px rgba(200,60,45,.9)}
 
+/* estado neutro enquanto as fontes de alerta respondem (sem piscar o hero) */
+.ajf .modo-checando{display:flex;align-items:center;gap:12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 25px;color:var(--ink-2)}
+.ajf .modo-checando svg{color:var(--mint);flex:none;animation:checando 1.6s ease-in-out infinite}
+.ajf .modo-checando b{color:var(--ink);font-size:14px}
+.ajf .modo-checando p{margin:2px 0 0;font-size:12px;line-height:1.5}
+@keyframes checando{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.ajf .modo-checando svg{animation:none}}
+
 /* ---------- cartões ---------- */
+/* desktop: a fileira fica com a altura do card mais cheio; distribui o
+   conteúdo dos demais para não sobrar um bloco vazio no fim do card */
+@media(min-width:901px){
+  .ajf .env-card{display:flex;flex-direction:column;justify-content:space-evenly}
+  .ajf .env-card>.wa-share{margin-top:14px}
+}
 .ajf .card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
   border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 50px -40px #000;
   transition:border-color .25s,box-shadow .25s}
@@ -491,8 +513,14 @@ function Index() {
         </section>
       )}</div>
       {modo.ativo && mapa}
-      {!modo.ativo && bannerChuva && <div className="banner-chuva" role="alert"><CloudRain size={20}/><div><b>Chuva forte em Juiz de Fora</b><p>{bannerTexto ? `${bannerTexto}. ` : "Chuva intensa detectada agora pelas estações da cidade. "}Evite áreas de alagamento e não atravesse enxurrada. Em perigo, ligue <a href="tel:199">199</a>. <a href="#ocorrencias">Ver o mapa</a></p></div></div>}
-      {!modo.ativo && <><div className="eyebrow">PAINEL AMBIENTAL · JUIZ DE FORA / MG</div>
+      {aguardandoModo && (
+        <section className="modo-checando" aria-live="polite">
+          <CloudRain size={20} aria-hidden="true"/>
+          <div><b>Verificando alertas oficiais</b><p>Consultando INMET, SIMGE e o radar de chuva antes de montar o painel.</p></div>
+        </section>
+      )}
+      {!modo.ativo && !aguardandoModo && bannerChuva && <div className="banner-chuva" role="alert"><CloudRain size={20}/><div><b>Chuva forte em Juiz de Fora</b><p>{bannerTexto ? `${bannerTexto}. ` : "Chuva intensa detectada agora pelas estações da cidade. "}Evite áreas de alagamento e não atravesse enxurrada. Em perigo, ligue <a href="tel:199">199</a>. <a href="#ocorrencias">Ver o mapa</a></p></div></div>}
+      {!modo.ativo && !aguardandoModo && <><div className="eyebrow">PAINEL AMBIENTAL · JUIZ DE FORA / MG</div>
       <section className="intro"><div><h1>Juiz de Fora.<br/><span>De olho no tempo.</span></h1><p>Radar de chuva, Rio Paraibuna e ocorrências da cidade. Dados com origem e horário, sem falsa sensação de segurança.</p><div className="hero-cta"><a className="hero-cta-main" href="#ocorrencias"><MapPin size={17}/>Ver mapa da chuva</a><a className="hero-cta-sec" href="#previsao"><CloudRain size={17}/>Previsão</a></div></div><div className="independent"><ShieldCheck size={21}/><span>Projeto independente<br/><small>Não substitui os canais oficiais.</small></span></div></section>
 
       </>}
@@ -510,7 +538,7 @@ function Index() {
         <article className="card env-card lightning-card"><div className="eyebrow">RAIOS · INPE<Fresco ts={raios && !raiosError ? (raios.atualizado.includes("T") ? raios.atualizado : raios.atualizado.replace(" ", "T") + "Z") : null}/></div><h3>Descargas elétricas em JF</h3><strong className="big-number alert-text">{raiosError || !raios ? "Sem consulta" : raios.descargas > 0 ? `${raios.descargas} descargas` : "Nenhuma descarga"}</strong>{raiosError || !raios ? <small className="mm-src">Consulta à rede de detecção do INPE indisponível ou atrasada · ausência de dado não significa ausência de raios na cidade</small> : raios.descargas > 0 ? <small className="mm-src">Descargas somadas das células de tempestade que tocam o município · a célula pode passar dos limites de JF · com descarga na cidade, evite área aberta</small> : <small className="mm-src">Nenhuma célula com descarga sobre o município nesta leitura · sem registro não significa céu seguro</small>}<small>{raios && !raiosError ? `Atualizado às ${clock(raios.atualizado.includes("T") ? raios.atualizado : raios.atualizado.replace(" ", "T") + "Z")} · janela de ~5 min · fonte INPE` : "Consultando a rede de detecção do INPE…"}</small><div className="mob-extra"><p className="mm-line"><small className="mm-src">Ouviu trovão? Procure abrigo fechado e evite áreas abertas. A leitura cobre as células de tempestade que tocam o município e atrasa alguns minutos.</small></p></div><details><summary>Sobre esta medição</summary><p>Rede de detecção de descargas atmosféricas do INPE/CPTEC, nas células de tempestade que tocam o município de Juiz de Fora. Não mostra cada raio nem o ponto exato da queda. Sem registro não significa céu seguro.</p><a href="https://www.gov.br/inpe/pt-br/acesso-a-informacao/perguntas-frequentes/principais-produtos-e-servicos-do-inpe/monitoramento-do-territorio-raios/monitoramento-do-territorio-raios" target="_blank" rel="noreferrer">Fonte: INPE ↗</a></details><a className="wa-share" href={waShare(raiosShare)} onClick={shareTap(raiosShare)} target="_blank" rel="noopener noreferrer"><Share2 size={14}/>Compartilhar no WhatsApp</a></article>
         <VentoCard />
       </section>
-      {!modo.ativo && mapa}
+      {!modo.ativo && !aguardandoModo && mapa}
       <section id="previsao" className="weather card" aria-labelledby="forecast-title">
         <div className="weather-summary"><div className="eyebrow">PREVISÃO · PRÓXIMAS HORAS</div><CloudRain size={42} strokeWidth={1.4}/><h2 id="forecast-title">{loading ? "Consultando a previsão" : weatherStale ? "Previsão indisponível" : wet ? `Chuva prevista na faixa das ${clock(wet.time)}` : "Pouca chuva prevista nas próximas horas"}</h2><p>{weatherStale ? "Não há dados recentes suficientes. Isso não significa ausência de chuva ou de risco." : bairro ? `Estimativa para o bairro ${bairro.nome}. Vizinhos podem ter chuva diferente.` : "Estimativa para a cidade. Pode chover em um bairro e não em outro."}</p><small><Clock3 size={13}/>{forecast ? `Consulta às ${clock(forecast.fetchedAt)}${weatherStale ? " · dados sem validade atual" : ""}` : "Aguardando dados"}</small><a className="wa-share" href={waShare(forecastShare)} onClick={shareTap(forecastShare)} target="_blank" rel="noopener noreferrer"><Share2 size={14}/>Compartilhar no WhatsApp</a></div>
         <div className="hours-panel"><div className="bairro-picker"><MapPin size={15}/>{bairro ? <span className="bairro-chip">Previsão para <b>{bairro.nome}</b><button className="text-btn" aria-label="Voltar para a previsão da cidade" onClick={() => escolherBairro(null)}><X size={13}/></button></span> : <div className="bairro-search"><label className="sr-label" htmlFor="bairro">Escolha seu bairro</label><input id="bairro" type="search" placeholder="Previsão no seu bairro: digite para buscar" value={bairroQuery} autoComplete="off" onChange={(e) => { setBairroQuery(e.target.value); setBairroOpen(true); }} onFocus={() => setBairroOpen(true)} onBlur={() => setTimeout(() => setBairroOpen(false), 150)}/>{bairroOpen && <ul className="bairro-list">{buscarBairros(bairroQuery).slice(0, 8).map((b) => <li key={b.nome}><button type="button" onMouseDown={(e) => { e.preventDefault(); escolherBairro(b); }}>{b.nome}</button></li>)}{buscarBairros(bairroQuery).length === 0 && <li className="bairro-vazio">Esse bairro ainda não está na lista. Use a localização do aparelho.</li>}</ul>}</div>}<button type="button" className="secondary gps-btn" onClick={usarGpsBairro}><Navigation size={13}/>Usar minha localização</button></div>{gpsNote && <p className="caption" role="status">{gpsNote}{gpsSugestao && <> <button type="button" className="secondary" onClick={() => escolherBairro(gpsSugestao)}>Usar {gpsSugestao.nome}</button> <button type="button" className="text-btn" onClick={() => { setGpsSugestao(null); setGpsNote(""); }}>Não</button></>}</p>}<div className="section-line"><b>Chuva hora a hora{bairro ? ` · ${bairro.nome}` : ""}</b><button className="text-btn" onClick={() => { setLoading(true); setRefresh(r => r + 1); }} disabled={loading}><RefreshCw size={14}/>Atualizar</button></div>{!weatherStale ? <div className="fchart" role="img" aria-label="Chuva prevista hora a hora, em milimetros, com probabilidade">{hours.map(h => { const ePico = picoPrev !== null && h === picoPrev && picoPrev.mm >= 0.1; const fx = h.mm >= 10 ? "f3" : h.mm >= 2 ? "f2" : h.mm > 0 ? "f1" : "f0"; return <div className="fcol" key={h.time}><span className="fval">{ePico ? h.mm.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : ""}</span><div className={`fbar ${fx}${ePico ? " fpico" : ""}`} title={`${clock(h.time)}: ${h.mm.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mm, ${h.probability}% de chance`} style={{ height: `${Math.max(4, (h.mm / maxMmPrev) * 56)}px` }}/><span className="fh">{clock(h.time).replace(":00", "h")}</span><span className="fp">{h.probability}%</span></div>; })}</div> : <div className="weather-empty">{loading ? "Carregando previsão…" : "Tente atualizar em alguns instantes. Consulte também os avisos oficiais abaixo."}</div>}<p className="caption">Probabilidade (%) e volume previsto por hora (mm). Previsão por modelos, não medição na sua rua. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Dados: Open-Meteo</a>.</p></div>
