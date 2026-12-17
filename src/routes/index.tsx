@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import glassControls from "@/components/glass-controls.css?raw";
 import { Suspense, useEffect, useState } from "react";
 import { Zap, CloudRain, ArrowUpRight, MapPin, ShieldCheck, Clock3, Plus, X, Navigation, RefreshCw, Share2, Instagram, TriangleAlert } from "lucide-react";
 import { ehAvisoDeTemperatura, useAvisos } from "@/lib/inmet";
@@ -498,7 +499,7 @@ function Index() {
 .ajf .top .brand-icon{background:linear-gradient(150deg,#6ff5e3,#1f9f94 72%);border:0;color:#04231f;box-shadow:0 10px 24px -10px rgba(60,224,208,.8),inset 0 1px 0 rgba(255,255,255,.55)}
 `;
   return <div className={`ajf${natal ? " natal" : ""}${modo.ativo ? " modo-alerta" : ""}`}>
-    <style>{styles + (natal ? natalCss : "") + designV2}</style>{natal && <NatalTema />}
+    <style>{styles + (natal ? natalCss : "") + designV2}</style><style>{glassControls}</style>{natal && <NatalTema />}
     <a className="skip" href="#main">Pular para o conteúdo</a>
     <header className="top"><a href="/" className="brand"><span className="brand-icon"><CloudRain size={24}/>{natal && <GorroNatal />}</span>Chuva<span>JF</span><small>JUIZ DE FORA · MG</small></a>{natal && <NatalLuzes />}<nav><a href="#previsao">Previsão</a><a href="#ocorrencias">Ruas e relatos</a><a href="tel:199" className="emergency">Emergência <b>199</b><ArrowUpRight size={15}/></a></nav></header>
     <main id="main">
