@@ -1,7 +1,7 @@
 name: Sinais meteorológicos (ChuvaJF)
 on:
   schedule:
-    - cron: '3,13,23,33,43,53 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
   pull_request:
     paths:
