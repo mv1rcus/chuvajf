@@ -48,7 +48,7 @@ type Report = CommunityReport;
 const API = true;
 // Redes sociais do ChuvaJF. O @ do TikTok vira @chuvajf em 21/12/2026: trocar a url aqui.
 const SOCIAL = {
-  instagram: { url: "https://www.instagram.com/chuvajf", handle: "@chuvajf" },
+  instagram: { url: "https://www.instagram.com/chuvajf.com.br/", handle: "@chuvajf.com.br" },
   tiktok: { url: "https://www.tiktok.com/@alertajf", handle: "@alertajf" },
 };
 const TikTokIcon = ({ size = 15 }: { size?: number }) => (
