@@ -31,7 +31,15 @@ jobs:
           cd dados
           git config user.name "mv1rcus"
           git config user.email "68456420+mv1rcus@users.noreply.github.com"
-          git fetch origin dados
+          for espera in 0 5 10 20; do
+            if [ "$espera" -gt 0 ]; then sleep "$espera"; fi
+            if timeout 20s git fetch origin dados; then break; fi
+            if [ "$espera" -eq 20 ]; then
+              echo "::error::Falha ao acessar a branch dados após 4 tentativas; dados anteriores preservados."
+              exit 1
+            fi
+            echo "::warning::Falha ao acessar a branch dados; tentando novamente."
+          done
           git reset -q --hard origin/dados
           cp ../public/defesa-civil.json defesa-civil.json
           if git diff --quiet defesa-civil.json; then
