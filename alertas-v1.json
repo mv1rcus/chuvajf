@@ -1133,6 +1133,102 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28923",
       "detectado_em": "2026-12-18T12:50:17+00:00"
+    },
+    {
+      "tipo": "inmet",
+      "origem": "INMET",
+      "cobertura": "juiz_de_fora",
+      "titulo": "Tempestade",
+      "nivel": "amarelo",
+      "severidade_cap": "Moderate",
+      "publicado_em": "2026-12-18T16:20:01+00:00",
+      "inicio_em": "2026-12-20T03:00:00+00:00",
+      "expira_em": "2026-12-21T02:59:00+00:00",
+      "fonte_url": "https://avisos.inmet.gov.br/56765",
+      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56765",
+      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28925.1",
+      "municipios_regiao": [
+        {
+          "ibge": "3102803",
+          "nome": "Andrelândia"
+        },
+        {
+          "ibge": "3103603",
+          "nome": "Arantina"
+        },
+        {
+          "ibge": "3106101",
+          "nome": "Belmiro Braga"
+        },
+        {
+          "ibge": "3106804",
+          "nome": "Bias Fortes"
+        },
+        {
+          "ibge": "3107208",
+          "nome": "Bocaina de Minas"
+        },
+        {
+          "ibge": "3107505",
+          "nome": "Bom Jardim de Minas"
+        },
+        {
+          "ibge": "3125002",
+          "nome": "Ewbank da Câmara"
+        },
+        {
+          "ibge": "3136702",
+          "nome": "Juiz de Fora"
+        },
+        {
+          "ibge": "3138500",
+          "nome": "Liberdade"
+        },
+        {
+          "ibge": "3138609",
+          "nome": "Lima Duarte"
+        },
+        {
+          "ibge": "3140803",
+          "nome": "Matias Barbosa"
+        },
+        {
+          "ibge": "3145406",
+          "nome": "Olaria"
+        },
+        {
+          "ibge": "3147808",
+          "nome": "Passa Vinte"
+        },
+        {
+          "ibge": "3149408",
+          "nome": "Pedro Teixeira"
+        },
+        {
+          "ibge": "3155900",
+          "nome": "Rio Preto"
+        },
+        {
+          "ibge": "3157278",
+          "nome": "Santa Bárbara do Monte Verde"
+        },
+        {
+          "ibge": "3159308",
+          "nome": "Santa Rita de Jacutinga"
+        },
+        {
+          "ibge": "3160702",
+          "nome": "Santos Dumont"
+        },
+        {
+          "ibge": "3167509",
+          "nome": "Simão Pereira"
+        }
+      ],
+      "quantidade_municipios_mg": 274,
+      "ativo": true,
+      "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28925",
+      "detectado_em": "2026-12-18T13:20:25+00:00"
     }
   ]
 }
