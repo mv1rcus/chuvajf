@@ -165,7 +165,7 @@
         }
       ],
       "quantidade_municipios_mg": 829,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28904",
       "detectado_em": "2026-12-17T22:52:08+00:00"
     },
@@ -301,7 +301,7 @@
         }
       ],
       "quantidade_municipios_mg": 612,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28909",
       "detectado_em": "2026-12-17T22:52:08+00:00"
     },
