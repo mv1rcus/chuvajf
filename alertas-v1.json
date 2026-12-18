@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-18T02:50:47+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-18T02:50:35+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-18T02:55:19+00:00"
     }
   },
   "controle_chuva": {
