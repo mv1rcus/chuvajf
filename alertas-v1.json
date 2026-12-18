@@ -11,7 +11,7 @@
     }
   },
   "controle_chuva": {
-    "seco_desde": "2026-12-18T13:30:59+00:00"
+    "seco_desde": null
   },
   "eventos": [
     {
@@ -20,12 +20,12 @@
       "origem": "Open-Meteo",
       "cobertura": "juiz_de_fora",
       "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
-      "inicio_em": "2026-12-18T13:15:28+00:00",
-      "expira_em": "2026-12-18T14:15:28+00:00",
+      "inicio_em": "2026-12-18T13:45:24+00:00",
+      "expira_em": "2026-12-18T14:45:24+00:00",
       "detectado_em": "2026-12-18T13:15:28+00:00",
-      "mm_proxima_hora": 0.2,
+      "mm_proxima_hora": 0.22,
       "fonte_url": "https://open-meteo.com/",
-      "ativo": false
+      "ativo": true
     },
     {
       "tipo": "inmet",
