@@ -2,10 +2,14 @@
 import argparse
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 import json
 import math
 from pathlib import Path
 import re
+from time import sleep
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -27,6 +31,9 @@ RETENCAO = dt.timedelta(days=7)
 FRESCOR = dt.timedelta(minutes=25)
 PAUSA = dt.timedelta(minutes=30)
 UTC = dt.timezone.utc
+CODIGO_CAP = re.compile(r'(urn:oid:2\.49\.0\.0\.76\.0\.\d{4}\.\d+)\.(\d+)')
+ERROS_FONTE = (ValueError, TypeError, AttributeError, KeyError, OSError, HTTPException, ET.ParseError)
+LIMITE_CAP_RSS = 24
 
 
 def stamp(t):
@@ -40,8 +47,9 @@ def data(valor):
     return t
 
 
-def fetch(url, limite=8 * 1024 * 1024):
-    with urlopen(Request(url, headers={'User-Agent': UA}), timeout=12) as resposta:
+def fetch(url, limite=8 * 1024 * 1024, timeout=12):
+    pedido = Request(url, headers={'User-Agent': UA, 'Cache-Control': 'no-cache'})
+    with urlopen(pedido, timeout=timeout) as resposta:
         if resposta.url != url:
             raise ValueError('redirecionamento inesperado')
         bruto = resposta.read(limite + 1)
@@ -68,7 +76,7 @@ def localizar_indice(indice):
             raise ValueError('listas do INMET ausentes')
         for aviso in indice[chave]:
             codigo = str(aviso['codigo'])
-            m = re.fullmatch(r'(urn:oid:2\.49\.0\.0\.76\.0\.\d{4}\.\d+)\.(\d+)', codigo)
+            m = CODIGO_CAP.fullmatch(codigo)
             if not m or not re.fullmatch(r'\d+', str(aviso['id'])):
                 raise ValueError('identificador INMET fora do formato')
             id_, rev = 'inmet:' + m[1], int(m[2])
@@ -77,10 +85,17 @@ def localizar_indice(indice):
     return atuais
 
 
+def ler_xml(bruto):
+    if b'<!DOCTYPE' in bruto.upper() or b'\x00' in bruto:
+        raise ValueError('XML com DTD ou codificação não suportada')
+    return ET.fromstring(bruto)
+
+
 def parse_cap(bruto, aviso, agora):
-    if b'<!DOCTYPE' in bruto.upper():
-        raise ValueError('CAP tem DTD')
-    raiz = ET.fromstring(bruto)
+    return evento_cap(ler_xml(bruto), aviso, agora)
+
+
+def evento_cap(raiz, aviso, agora):
     if raiz.tag != NS + 'alert' or raiz.findtext(NS + 'identifier') != aviso['codigo']:
         raise ValueError('CAP não corresponde ao índice')
     if (raiz.findtext(NS + 'status') != 'Actual' or raiz.findtext(NS + 'scope') != 'Public'
@@ -144,8 +159,97 @@ def aviso_atual(item, antes, agora):
     return id_, evento
 
 
+def obter_indice():
+    # Uma conexão ruim não precisa inutilizar toda a rodada. Não insistir em 4xx.
+    try:
+        return localizar_indice(json.loads(fetch(INMET + '/ativos')))
+    except HTTPError as erro:
+        if not 500 <= erro.code < 600:
+            raise
+    except (OSError, HTTPException):
+        pass
+    sleep(2)
+    return localizar_indice(json.loads(fetch(INMET + '/ativos')))
+
+
+def carregar_cap_rss(id_rss):
+    raiz = ler_xml(fetch(f'{INMET}/rss/{id_rss}', 2 * 1024 * 1024, timeout=6))
+    codigo = raiz.findtext(NS + 'identifier', '')
+    m = CODIGO_CAP.fullmatch(codigo)
+    if (raiz.tag != NS + 'alert' or m is None
+            or raiz.findtext(NS + 'status') != 'Actual' or raiz.findtext(NS + 'scope') != 'Public'):
+        raise ValueError('CAP público não confirmado')
+    return 'inmet:' + m[1], int(m[2]), {'id': id_rss, 'codigo': codigo}, raiz
+
+
+def consultar_rss(antes, agora):
+    # Este índice também lista histórico e não informa os municípios de cobertura.
+    # Só utilizamos CAPs oficiais individuais e nunca declaramos cobertura completa.
+    raiz = ler_xml(fetch(INMET + '/rss', 2 * 1024 * 1024, timeout=6))
+    canal = raiz.find('channel') if raiz.tag == 'rss' else None
+    if canal is None:
+        raise ValueError('índice RSS inválido')
+    publicado = parsedate_to_datetime(canal.findtext('pubDate', ''))
+    if publicado.tzinfo is None or not -dt.timedelta(minutes=5) <= agora - publicado <= dt.timedelta(minutes=20):
+        raise ValueError('índice RSS sem data recente')
+    links = {int(m[1]) for item in canal.findall('item')
+             if (m := re.fullmatch(re.escape(INMET) + r'/rss/(\d{1,10})', item.findtext('link', '').strip()))}
+    if not links:
+        raise ValueError('índice RSS sem links CAP oficiais')
+    ids = sorted(links, reverse=True)[:LIMITE_CAP_RSS]
+    atuais = {}
+    cancelados = set()
+    ultima_falha = 0
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tarefas = {id_rss: pool.submit(carregar_cap_rss, id_rss) for id_rss in ids}
+        for id_rss, tarefa in tarefas.items():
+            try:
+                chave, rev, aviso, cap = tarefa.result()
+                if chave not in atuais or rev > atuais[chave][0]:
+                    atuais[chave] = (rev, aviso, cap)
+                if cap.findtext(NS + 'msgType') == 'Cancel':
+                    for referencia in cap.findtext(NS + 'references', '').split():
+                        campos = referencia.split(',')
+                        if len(campos) == 3:
+                            cancelados.add(campos[1])
+            except ERROS_FONTE as erro:
+                ultima_falha = max(ultima_falha, id_rss)
+                print('INMET RSS: CAP não confirmado:', type(erro).__name__)
+    if not atuais:
+        raise ValueError('RSS sem CAP confirmado')
+    ativos = {}
+    for chave, (rev, aviso, cap) in atuais.items():
+        anterior = antes.get(chave)
+        if aviso['codigo'] in cancelados or aviso['id'] < ultima_falha:
+            # Um CAP posterior não lido pode ter revisado ou cancelado este aviso.
+            continue
+        if anterior:
+            codigo_anterior = CODIGO_CAP.fullmatch(anterior['codigo_cap'])
+            if codigo_anterior and (rev < int(codigo_anterior[2]) or
+                                   (rev == int(codigo_anterior[2]) and not anterior['ativo'])):
+                continue  # não republicar versão anterior ou aviso retirado pelo índice principal
+        try:
+            evento = evento_cap(cap, aviso, agora)
+        except ERROS_FONTE as erro:
+            print('INMET RSS: evento não confirmado:', type(erro).__name__)
+            continue
+        if evento:
+            evento.update(id=chave, detectado_em=anterior['detectado_em'] if anterior else stamp(agora))
+            ativos[chave] = evento
+    return ativos, 'parcial'
+
+
 def consultar_inmet(antes, agora):
-    itens = localizar_indice(json.loads(fetch(INMET + '/ativos')))
+    try:
+        itens = obter_indice()
+    except HTTPError as erro:
+        if erro.code in (401, 403, 429):
+            raise  # respeitar restrições do mesmo servidor
+        print(f'INMET: índice principal HTTP {erro.code}; consultando RSS')
+        return consultar_rss(antes, agora)
+    except ERROS_FONTE as erro:
+        print('INMET: índice principal falhou; consultando RSS:', type(erro).__name__)
+        return consultar_rss(antes, agora)
     ativos = {}
     falhas = 0
     # O índice nacional evita baixar CAPs que não cobrem a área. Lote pequeno, com teto de concorrência.
@@ -155,7 +259,7 @@ def consultar_inmet(antes, agora):
                 id_, evento = futuro.result()
                 if evento:
                     ativos[id_] = evento
-            except (ValueError, TypeError, AttributeError, KeyError, OSError, ET.ParseError) as erro:
+            except ERROS_FONTE as erro:
                 print('INMET: registro não confirmado:', type(erro).__name__)
                 falhas += 1
     return ativos, 'parcial' if falhas else 'ok'
@@ -165,8 +269,8 @@ def processar_inmet(estado, agora, consulta=consultar_inmet):
     anteriores = {e['id']: e for e in estado['eventos'] if e['tipo'] == 'inmet'}
     try:
         novos, situacao = consulta(anteriores, agora)
-    except (ValueError, TypeError, AttributeError, KeyError, OSError) as erro:
-        print('INMET: índice indisponível:', type(erro).__name__)
+    except ERROS_FONTE as erro:
+        print('INMET: coleta indisponível:', type(erro).__name__)
         marcar_fonte(estado, 'inmet', 'indisponivel', agora)
         return
     marcar_fonte(estado, 'inmet', situacao, agora)
