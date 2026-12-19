@@ -1721,9 +1721,13 @@ def _main_posts(cfg):
         return 0
     env, leitor, custo = SERVICOS[melhor]
     u = uso["s"][melhor]
-    i0 = uso.get("rodizio", 0) % len(prior)
-    escolha = [prior[(i0 + k) % len(prior)] for k in range(min(por_var, len(prior)))]
-    uso["rodizio"] = i0 + len(escolha)
+    # Perfis fixos ocupam as primeiras vagas do mesmo limite, sem repetir no rodízio.
+    fixos = list(dict.fromkeys(n for n in sv.get("perfis_prioritarios", []) if n in prior))[:por_var]
+    rodizio = [n for n in prior if n not in fixos]
+    i0 = uso.get("rodizio", 0) % len(rodizio) if rodizio else 0
+    n_rotativos = min(por_var - len(fixos), len(rodizio))
+    escolha = fixos + [rodizio[(i0 + k) % len(rodizio)] for k in range(n_rotativos)]
+    uso["rodizio"] = i0 + n_rotativos
     uso["ultimo"] = time.time()  # grava antes: mesmo se falhar, não repete antes do intervalo
     _salvar_uso(uso)
     limite = c.agora() - dt.timedelta(hours=c.JANELA_HORAS)

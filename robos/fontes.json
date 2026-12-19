@@ -85,6 +85,7 @@
       "tvjfnoticias",
       "g1.zonadamata"
     ],
+    "perfis_prioritarios": ["jfdepressao"],
     "perfis_por_varredura": 22,
     "intervalo_min": 1,
     "teto": {
