@@ -1,0 +1,171 @@
+name: Observação do espelho INMET (JF, sem publicação)
+on:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [chuvajf-observa-espelho-inmet]
+    paths: ['.github/workflows/observa-espelho-inmet-jf.yml']
+permissions: {}
+concurrency:
+  group: chuvajf-observa-espelho-inmet-jf
+  cancel-in-progress: false
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Comparar o espelho com os avisos oficiais, sem alterar os dados
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import re
+          from concurrent.futures import ThreadPoolExecutor
+          from email.utils import parsedate_to_datetime
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import xml.etree.ElementTree as ET
+
+          UTC = dt.timezone.utc
+          AGORA = dt.datetime.now(UTC)
+          FIM_DA_OBSERVACAO = dt.datetime(2026, 12, 24, 0, 0, tzinfo=UTC)
+          if AGORA >= FIM_DA_OBSERVACAO:
+              print('Observação encerrada; nenhuma consulta externa feita.')
+              raise SystemExit(0)
+
+          KDE = 'https://alerts.kde.org'
+          INMET = 'https://apiprevmet3.inmet.gov.br/avisos/rss'
+          AGREGADO = 'https://raw.githubusercontent.com/mv1rcus/chuvajf/dados-alertas/alertas-v1.json'
+          NS = '{urn:oasis:names:tc:emergency:cap:1.2}'
+          CODIGO = re.compile(r'urn:oid:2\.49\.0\.0\.76\.0\.\d{4}\.\d+\.\d+')
+          ID_WEB = re.compile(r'https://avisos\.inmet\.gov\.br/(\d{1,10})')
+          FRESCOR = dt.timedelta(minutes=30)
+          LIMITE = 2 * 1024 * 1024
+
+          class RedirecionarMesmoHost(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  alvo = urlsplit(newurl)
+                  if alvo.scheme != 'https' or alvo.netloc != urlsplit(req.full_url).netloc:
+                      raise ValueError('redirecionamento externo')
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          def pedir(url):
+              pedido = Request(url, headers={'User-Agent': 'ChuvaJF-INMET-observacao/1.0', 'Cache-Control': 'no-cache'})
+              with build_opener(RedirecionarMesmoHost()).open(pedido, timeout=8) as resposta:
+                  corpo = resposta.read(LIMITE + 1)
+              if len(corpo) > LIMITE:
+                  raise ValueError('resposta grande')
+              return corpo
+
+          def xml(corpo):
+              if b'<!DOCTYPE' in corpo.upper() or b'\x00' in corpo:
+                  raise ValueError('XML não suportado')
+              return ET.fromstring(corpo)
+
+          def hora(texto):
+              t = dt.datetime.fromisoformat(texto)
+              if t.tzinfo is None:
+                  raise ValueError('data sem fuso')
+              return t.astimezone(UTC)
+
+          def fresca(t):
+              return t.tzinfo is not None and -dt.timedelta(minutes=5) <= AGORA-t <= FRESCOR
+
+          def cap(corpo):
+              raiz = xml(corpo)
+              valor = lambda x: raiz.findtext(NS+x, '')
+              if raiz.tag != NS+'alert' or valor('sender') != 'info.aviso@inmet.gov.br':
+                  return None
+              if valor('status') != 'Actual' or valor('scope') != 'Public':
+                  return None
+              codigo, tipo = valor('identifier'), valor('msgType')
+              if not CODIGO.fullmatch(codigo) or tipo not in ('Alert','Update','Cancel'):
+                  return None
+              info = next(i for i in raiz.findall(NS+'info') if i.findtext(NS+'language') == 'pt-BR')
+              local = {c for p in info.findall(NS+'parameter') if p.findtext(NS+'valueName') == 'Municipios'
+                       for c in re.findall(r'\((\d{7})\)',p.findtext(NS+'value',''))}
+              if '3136702' not in local:
+                  return None
+              aviso = ID_WEB.fullmatch(info.findtext(NS+'web',''))
+              severidade = info.findtext(NS+'severity','')
+              if not aviso or severidade not in ('Minor','Moderate','Severe','Extreme','Unknown'):
+                  raise ValueError('CAP de JF sem identificação ou severidade válida')
+              inicio = hora(info.findtext(NS+'onset') or info.findtext(NS+'effective'))
+              fim = hora(info.findtext(NS+'expires'))
+              if fim <= inicio:
+                  raise ValueError('validade invertida')
+              refs = sorted(set(CODIGO.findall(valor('references'))))
+              if tipo in ('Cancel','Update') and not refs:
+                  raise ValueError('CAP sem referência INMET verificável')
+              return codigo, {'aviso':aviso[1], 'tipo':tipo, 'refs':refs,
+                              'severidade':severidade, 'enviado':hora(valor('sent')).isoformat(),
+                              'inicio':inicio.isoformat(), 'fim':fim.isoformat()}
+
+          def examinar(urls):
+              dados, erros = {}, 0
+              def ler(url):
+                  try:
+                      return cap(pedir(url)), False
+                  except Exception:
+                      return None, True
+              with ThreadPoolExecutor(max_workers=2) as pool:
+                  for resultado, falhou in pool.map(ler, urls):
+                      erros += int(falhou)
+                      if resultado:
+                          dados[resultado[0]] = resultado[1]
+              return dados, erros
+
+          def consultar_kde():
+              # Retângulo de descoberta contém o município; só o código 3136702 no CAP comprova cobertura.
+              area = urlencode(dict(min_lat=-22.1,max_lat=-21.4,min_lon=-44.0,max_lon=-42.9))
+              ids = json.loads(pedir(KDE+'/alert/area?'+area))
+              if not isinstance(ids,list) or any(not isinstance(u,str) or not re.fullmatch(r'[0-9a-f-]{36}',u) for u in ids):
+                  raise ValueError('resposta fora do contrato')
+              ids = list(dict.fromkeys(ids))
+              dados, falhas = examinar([KDE+'/alert/'+u for u in ids[:16]])
+              return dados, falhas, len(ids)>16
+
+          def consultar_oficial():
+              raiz = xml(pedir(INMET))
+              canal = raiz.find('channel') if raiz.tag=='rss' else None
+              if canal is None or not fresca(parsedate_to_datetime(canal.findtext('pubDate',''))):
+                  raise ValueError('RSS oficial sem data recente')
+              ids = {int(m[1]) for item in canal.findall('item')
+                     if (m := re.fullmatch(re.escape(INMET)+r'/(\d{1,10})',item.findtext('link','').strip()))}
+              if not ids:
+                  raise ValueError('RSS oficial sem candidatos')
+              urls = [f'{INMET}/{i}' for i in sorted(ids,reverse=True)[:8]]
+              return examinar(urls)  # amostra recente nacional para revisões/cancelamentos
+
+          def consultar_agregado():
+              dado = json.loads(pedir(AGREGADO+'?t='+str(int(AGORA.timestamp())//60)))
+              fonte = dado['fontes']['inmet']
+              if dado['versao'] != 1 or fonte['estado'] != 'ok' or not fresca(hora(fonte['verificado_em'])):
+                  return None
+              return {e['codigo_cap'] for e in dado['eventos'] if e['tipo']=='inmet' and e['cobertura']=='juiz_de_fora'
+                      and e['ativo'] and hora(e['expira_em'])>AGORA and CODIGO.fullmatch(e.get('codigo_cap',''))}
+
+          resultados = {}
+          tarefas = {'kde':consultar_kde, 'rss_oficial':consultar_oficial, 'agregado':consultar_agregado}
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              for nome, tarefa in {nome:pool.submit(f) for nome,f in tarefas.items()}.items():
+                  try:
+                      resultados[nome] = tarefa.result()
+                  except Exception as erro:
+                      resultados[nome] = None
+                      print(nome, 'indisponível',type(erro).__name__)
+
+          kde, rss, agregado = (resultados[k] for k in ('kde','rss_oficial','agregado'))
+          resumo = {'hora':AGORA.isoformat(), 'kde_caps_jf':kde[0] if kde else None,
+                    'kde_falhas':kde[1] if kde else None,'kde_limite_atingido':kde[2] if kde else None,
+                    'rss_caps_jf_amostra':rss[0] if rss else None,'rss_falhas':rss[1] if rss else None}
+          if kde is not None and not kde[1] and not kde[2]:
+              if rss is not None and not rss[1]:
+                  resumo['paridade_amostra_rss'] = sorted(k for k in rss[0] if kde[0].get(k)==rss[0][k])
+                  resumo['rss_ausente_ou_divergente_no_kde'] = sorted(k for k in rss[0] if kde[0].get(k)!=rss[0][k])
+              if agregado is not None:
+                  resumo['agregado_jf_ausente_no_kde'] = sorted(agregado-kde[0].keys())
+                  resumo['agregado_jf_presentes_no_kde'] = sorted(agregado & kde[0].keys())
+          print(json.dumps(resumo,ensure_ascii=True,sort_keys=True))
+          print('Um conjunto vazio ou incomparável nunca prova ausência de risco. Nenhum alerta emitido.')
+          PY
