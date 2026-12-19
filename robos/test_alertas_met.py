@@ -1,8 +1,10 @@
 import datetime as dt
+from email.utils import format_datetime
 import pathlib
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 import alertas_met as bot
 
@@ -21,6 +23,12 @@ def cap(*, codigo=CODIGO, municipios='Juiz de Fora - MG (3136702)', severidade='
         <expires>{fim}</expires><parameter><valueName>Municipios</valueName>
           <value>{municipios}</value></parameter>
       </info></alert>'''.encode()
+
+
+def rss(*ids, agora=AGORA):
+    links = [f'{bot.INMET}/rss/{i}' if isinstance(i, int) else i for i in ids]
+    itens = ''.join(f'<item><link>{link}</link></item>' for link in links)
+    return f'<rss><channel><pubDate>{format_datetime(agora)}</pubDate>{itens}</channel></rss>'.encode()
 
 
 def estado_vazio():
@@ -81,6 +89,57 @@ class TestAlertasMet(unittest.TestCase):
         self.assertEqual(estado['eventos'], [registro])
         bot.processar_inmet(estado, AGORA, lambda *_: ({}, 'ok'))
         self.assertFalse(estado['eventos'][0]['ativo'])
+
+    def test_indice_tenta_outra_vez_antes_do_rss(self):
+        bruto = b'{"hoje":[],"futuro":[]}'
+        with patch.object(bot, 'sleep'), patch.object(bot, 'fetch', side_effect=[URLError('rede'), bruto]) as fetch:
+            self.assertEqual(bot.consultar_inmet({}, AGORA), ({}, 'ok'))
+        self.assertEqual([chamada.args[0] for chamada in fetch.call_args_list], [bot.INMET + '/ativos'] * 2)
+
+    def test_nao_tenta_contornar_limite_do_inmet(self):
+        erro = HTTPError(bot.INMET + '/ativos', 429, None, None, None)
+        with patch.object(bot, 'fetch', side_effect=erro) as fetch:
+            with self.assertRaises(HTTPError):
+                bot.consultar_inmet({}, AGORA)
+        self.assertEqual(fetch.call_count, 1)
+
+    def test_fallback_reconhece_so_cap_confirmado_e_nao_marca_como_ok(self):
+        futuro = cap(codigo=CODIGO.replace('2026.2.', '2026.3.'), fim='2026-12-19T23:59:00-03:00')
+        futuro = futuro.replace(b'2026-12-17T15:01:00-03:00', b'2026-12-18T15:01:00-03:00')
+        conteudo = {bot.INMET + '/rss': rss(123, 124, 125, 'https://example.com/outro-cap'),
+                    bot.INMET + '/rss/123': cap(), bot.INMET + '/rss/124': futuro,
+                    bot.INMET + '/rss/125': cap(codigo=CODIGO.replace('2026.2.', '2026.4.'),
+                                                municipios='São Paulo - SP (3550308)')}
+        def pedido(url, *_, **__):
+            if url.endswith('/ativos'):
+                raise URLError('rede')
+            return conteudo[url]
+        estado = estado_vazio()
+        with patch.object(bot, 'sleep'), patch.object(bot, 'fetch', side_effect=pedido):
+            bot.processar_inmet(estado, AGORA)
+        self.assertEqual(estado['fontes']['inmet']['estado'], 'parcial')
+        self.assertEqual({evento['fonte_url'].rsplit('/', 1)[-1] for evento in estado['eventos']}, {'123', '124'})
+        self.assertTrue(any(bot.data(e['inicio_em']) > AGORA for e in estado['eventos']))
+
+    def test_rss_antigo_nao_valida_nem_substitui_registro(self):
+        with patch.object(bot, 'fetch', return_value=rss(123, agora=AGORA - dt.timedelta(hours=2))) as fetch:
+            with self.assertRaises(ValueError):
+                bot.consultar_rss({}, AGORA)
+        self.assertEqual(fetch.call_count, 1)
+
+    def test_revisao_expirada_ou_cancelada_nao_reativa_alerta_antigo(self):
+        for nova in (cap(codigo=CODIGO[:-1]+'2', tipo='Cancel'),
+                     cap(codigo=CODIGO[:-1]+'2', fim='2026-12-17T17:30:00-03:00'),
+                     URLError('rede')):
+            conteudo = {bot.INMET + '/rss': rss(123, 124), bot.INMET + '/rss/123': cap(),
+                        bot.INMET + '/rss/124': nova}
+            def pedido(url, *_, **__):
+                resultado = conteudo[url]
+                if isinstance(resultado, Exception):
+                    raise resultado
+                return resultado
+            with patch.object(bot, 'fetch', side_effect=pedido):
+                self.assertEqual(bot.consultar_rss({}, AGORA), ({}, 'parcial'))
 
     def test_previsao_indisponivel_nao_abre_episodio(self):
         estado = estado_vazio()
