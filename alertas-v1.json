@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-19T12:00:41+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-19T12:10:37+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-19T12:15:21+00:00"
     }
   },
   "controle_chuva": {
@@ -1213,7 +1213,7 @@
         }
       ],
       "quantidade_municipios_mg": 274,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28925",
       "detectado_em": "2026-12-18T13:20:25+00:00"
     },
