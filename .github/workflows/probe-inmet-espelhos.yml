@@ -1,0 +1,122 @@
+name: Diagnóstico sem publicação (espelhos INMET)
+on:
+  push:
+    branches: [diagnostico-inmet-espelhos]
+    paths: ['.github/workflows/probe-inmet-espelhos.yml']
+permissions: {}
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verificar somente por leitura
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import re
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import xml.etree.ElementTree as ET
+
+          KDE = 'https://alerts.kde.org'
+          WIS = 'https://wis2-grep.weather.gc.ca/collections/wis2-notification-messages/items'
+          S3 = 'wis2globalcache.s3.amazonaws.com'
+          ORIGEM = 'https://apiprevmet3.inmet.gov.br/avisos/rss'
+          NS = '{urn:oasis:names:tc:emergency:cap:1.2}'
+          IDS = {'56771', '56773', '56774', '56775', '56776'}
+          print('UTC', dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))
+
+          class RedirecionarMesmoHost(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  alvo = urlsplit(newurl)
+                  if alvo.scheme != 'https' or alvo.netloc != urlsplit(req.full_url).netloc:
+                      raise ValueError('redirecionamento externo')
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          def pedir(url, host):
+              if urlsplit(url).scheme != 'https' or urlsplit(url).hostname != host:
+                  raise ValueError('host de origem incorreto')
+              with build_opener(RedirecionarMesmoHost()).open(Request(url, headers={'User-Agent': 'ChuvaJF-diagnostico-INMET/1.0'}), timeout=8) as r:
+                  partes = urlsplit(r.url)
+                  if partes.scheme != 'https' or partes.hostname != host:
+                      raise ValueError('host final incorreto')
+                  corpo = r.read(2 * 1024 * 1024 + 1)
+              if len(corpo) > 2 * 1024 * 1024:
+                  raise ValueError('resposta grande')
+              return corpo, partes.path
+
+          def xml(corpo):
+              if b'<!DOCTYPE' in corpo.upper() or b'\x00' in corpo:
+                  raise ValueError('XML não suportado')
+              return ET.fromstring(corpo)
+
+          def cap(corpo):
+              r = xml(corpo)
+              info = next(i for i in r.findall(NS+'info') if i.findtext(NS+'language') == 'pt-BR')
+              url = info.findtext(NS+'web', '')
+              m = re.fullmatch(r'https://avisos\.inmet\.gov\.br/(\d{1,10})', url)
+              code = re.fullmatch(r'urn:oid:2\.49\.0\.0\.76\.0\.\d{4}\.\d+\.\d+', r.findtext(NS+'identifier',''))
+              if not m or not code or r.tag != NS+'alert' or r.findtext(NS+'sender') != 'info.aviso@inmet.gov.br':
+                  return None
+              tipo = r.findtext(NS+'msgType')
+              if tipo not in ('Alert','Update','Cancel') or r.findtext(NS+'status') != 'Actual' or r.findtext(NS+'scope') != 'Public':
+                  return None
+              municipios = {c for p in info.findall(NS+'parameter') if p.findtext(NS+'valueName') == 'Municipios'
+                            for c in re.findall(r'\((\d{7})\)', p.findtext(NS+'value',''))}
+              refs = sorted(re.findall(r'urn:oid:2\.49\.0\.0\.76\.0\.\d{4}\.\d+\.\d+', r.findtext(NS+'references','')))
+              vigencia = [dt.datetime.fromisoformat(info.findtext(NS+x)).isoformat() for x in ('onset','expires')]
+              return m[1], {'codigo': code[0], 'tipo': tipo, 'jf': '3136702' in municipios, 'vigencia': vigencia, 'refs': refs}
+
+          def ler_lista(urls, host):
+              def ler(url):
+                  try:
+                      corpo, _ = pedir(url, host)
+                      return cap(corpo)
+                  except Exception as erro:
+                      print('CAP não lido', host, type(erro).__name__)
+              with ThreadPoolExecutor(max_workers=3) as pool:
+                  return dict(entrada for entrada in pool.map(ler, urls) if entrada)
+
+          def kde():
+              status, _ = pedir(KDE+'/sources/area_status?country_codes=br','alerts.kde.org')
+              for fonte in json.loads(status)['results']:
+                  if 'INMET' in fonte.get('name','') and fonte.get('source_is_official') is True:
+                      recente = dt.datetime.fromisoformat(fonte['latest_published_alert_datetime'])
+                      print('KDE último CAP do INMET catalogado (não é heartbeat)',recente.isoformat())
+              area = urlencode(dict(min_lat=-22.1,max_lat=-21.4,min_lon=-44.0,max_lon=-42.9))
+              resp, _ = pedir(KDE+'/alert/area?'+area,'alerts.kde.org')
+              uuids = json.loads(resp)
+              assert isinstance(uuids, list)
+              urls = [KDE+'/alert/'+u for u in uuids[:24] if re.fullmatch(r'[0-9a-f-]{36}', u)]
+              print('KDE candidatos',len(uuids))
+              return ler_lista(urls,'alerts.kde.org')
+
+          def wis():
+              filtro = urlencode(dict(f='json',limit=100,metadata_id='urn:wmo:md:br-inmet:alerts',sortby='-pubtime'))
+              x, _ = pedir(WIS+'?'+filtro,'wis2-grep.weather.gc.ca')
+              documentos = json.loads(x)['features']
+              p = r'https://wis2globalcache\.s3\.amazonaws\.com/data/br-inmet/data/core/weather/advisories-warnings/INMET-ALERT-(\d{1,10})_\d{8}\.xml'
+              urls = sorted({l['href'] for f in documentos for l in f['links'] if l['rel']=='canonical' and re.fullmatch(p,l['href'])})
+              print('WIS2 avisos espelhados',len(urls))
+              return ler_lista(urls[:24], S3)
+
+          def oficial():
+              return ler_lista([ORIGEM+'/'+i for i in sorted(IDS)],'apiprevmet3.inmet.gov.br')
+
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              jobs = {nome:pool.submit(f) for nome,f in [('KDE',kde),('WIS2',wis),('INMET',oficial)]}
+              resultados = {}
+              for nome, tarefa in jobs.items():
+                  try:
+                      resultados[nome] = tarefa.result()
+                      print(nome,json.dumps(resultados[nome],ensure_ascii=True,sort_keys=True))
+                  except Exception as erro:
+                      print(nome, 'indisponível',type(erro).__name__)
+          comparados = resultados.get('INMET',{})
+          for nome in ('KDE','WIS2'):
+              confirmados = resultados.get(nome,{})
+              print(nome,'paridade ids',sorted(k for k in comparados.keys() & confirmados.keys() if comparados[k] == confirmados[k]))
+          assert any(resultados.get(nome) for nome in ('KDE','WIS2')), 'Espelhos não confirmados neste executor'
+          PY
