@@ -1683,16 +1683,21 @@ def _main_posts(cfg):
     if time.time() - uso.get("ultimo", 0) < intervalo - 60:  # folga de 60s: o gatilho de 5 em 5 min chega com atraso variável
         c.log_robo("robo1_instagram", True, "Instagram (serviços): aguardando o intervalo mínimo entre varreduras")
         return 0
-    # escolhe o serviço com mais cota mensal sobrando (em proporção), que tenha chave, não esteja em pausa e caiba no dia
+    # Escolhe serviço elegível e limita o lote à cota ainda disponível, sem exigir um lote cheio.
     melhor, sobra = None, -1.0
     principal = None
+    capacidade, indisponiveis = {}, {}
     reserva, sobra_r = None, None  # reservas (crédito único/trial) só entram se nenhum serviço principal puder
     for nome, (env, _, custo) in SERVICOS.items():
         conf = sv.get("teto", {}).get(nome)
-        if not conf or (env and not os.environ.get(env)):
+        if not conf:
             continue
-        if conf.get("valido_ate") and agora.strftime("%Y-%m-%d") > conf["valido_ate"]:
-            continue  # trial vencido: sai do rodízio sozinho
+        if env and not os.environ.get(env):
+            indisponiveis[nome] = "sem configuração de acesso"
+            continue
+        if conf.get("valido_ate") and dia > conf["valido_ate"]:
+            indisponiveis[nome] = "trial vencido"
+            continue
         u = uso.setdefault("s", {}).setdefault(nome, {})
         if u.get("mes") != mes:
             u.update(mes=mes)
@@ -1702,9 +1707,15 @@ def _main_posts(cfg):
         if u.get("dia") != dia:
             u.update(dia=dia, dia_usado=0)
         if time.time() < u.get("pausa_ate", 0):
+            indisponiveis[nome] = "em pausa"
             continue
-        if u["usado"] + por_var * custo > conf["mes"] or u["dia_usado"] + por_var * custo > conf["dia"]:
+        restam_mes = (conf["mes"] - u["usado"]) // custo
+        restam_dia = (conf["dia"] - u["dia_usado"]) // custo
+        lotacao = min(por_var, restam_mes, restam_dia)
+        if lotacao < 1:
+            indisponiveis[nome] = "sem cota diária" if restam_dia < 1 else "sem cota total" if conf.get("credito_unico") else "sem cota mensal"
             continue
+        capacidade[nome] = lotacao
         if conf.get("principal"):
             principal = principal or nome  # leitor próprio: vai primeiro quando não está em pausa
             continue
@@ -1717,10 +1728,14 @@ def _main_posts(cfg):
             melhor, sobra = nome, fr
     melhor = principal or melhor or reserva
     if not melhor:
-        c.log_robo("robo1_instagram", True, "Instagram (serviços): nenhum serviço com cota disponível agora, sem gastar")
+        motivos = "; ".join("%s: %s" % par for par in indisponiveis.items()) or "nenhum leitor configurado"
+        c.log_robo("robo1_instagram", True, "Instagram (serviços): nenhum leitor elegível (%s)" % motivos)
         return 0
     env, leitor, custo = SERVICOS[melhor]
     u = uso["s"][melhor]
+    if capacidade[melhor] < por_var:
+        print("Instagram (%s): lote reduzido de %d para %d perfis pela cota restante" % (melhor, por_var, capacidade[melhor]))
+    por_var = capacidade[melhor]
     # Perfis fixos ocupam as primeiras vagas do mesmo limite, sem repetir no rodízio.
     fixos = list(dict.fromkeys(n for n in sv.get("perfis_prioritarios", []) if n in prior))[:por_var]
     rodizio = [n for n in prior if n not in fixos]
