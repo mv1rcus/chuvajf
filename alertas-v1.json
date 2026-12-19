@@ -20,10 +20,10 @@
       "origem": "Open-Meteo",
       "cobertura": "juiz_de_fora",
       "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
-      "inicio_em": "2026-12-19T14:20:27+00:00",
-      "expira_em": "2026-12-19T15:20:27+00:00",
+      "inicio_em": "2026-12-19T14:50:22+00:00",
+      "expira_em": "2026-12-19T15:50:22+00:00",
       "detectado_em": "2026-12-19T14:20:27+00:00",
-      "mm_proxima_hora": 1.4,
+      "mm_proxima_hora": 0.8,
       "fonte_url": "https://open-meteo.com/",
       "ativo": true
     },
