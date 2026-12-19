@@ -45,6 +45,10 @@
     [
       "JF Diário",
       "https://www.jfdiario.com.br/feed/"
+    ],
+    [
+      "Jornal de Juiz de Fora",
+      "https://noticiasdejf.com.br/rss.xml"
     ]
   ],
   "instagram_ativo": true,
@@ -76,7 +80,10 @@
       "alertajf",
       "jfdepressao",
       "jfdepressao01",
-      "jfdepressao02"
+      "jfdepressao02",
+      "ola_juizdefora",
+      "tvjfnoticias",
+      "g1.zonadamata"
     ],
     "perfis_por_varredura": 22,
     "intervalo_min": 1,
@@ -120,6 +127,33 @@
       }
     },
     "stories": {
+      "perfis": [
+        "giovanisilvaoficial",
+        "falalinharess",
+        "jf_ffc_city",
+        "ricardoribeirojornalista",
+        "pjfemalerta",
+        "transitojuizdefora",
+        "noticiasjf1",
+        "luismar.tv",
+        "jfnoticias.com.br",
+        "eucurtojf_",
+        "matheusbrumjornalista",
+        "acessa.com_",
+        "mgbron_line_",
+        "folhajf",
+        "tribunademinas",
+        "juizdeforadiario",
+        "tempoeclimajf",
+        "jf360oficial",
+        "jfinforma",
+        "plantaojuizdeforaoficial",
+        "rcwtv",
+        "alertajf",
+        "jfdepressao",
+        "jfdepressao01",
+        "jfdepressao02"
+      ],
       "max_perfis": 30,
       "intervalo_min": 30,
       "filtrar_por_flag": true,
