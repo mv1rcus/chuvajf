@@ -104,7 +104,8 @@ def main():
                 c.fila_atualizar(it["id"], estado="descartado", motivo=motivo)
                 desc += 1
                 continue
-            info = c.geocodificar_info(a.get("rua", ""), a.get("bairro", ""), a.get("referencia", ""))
+            rua_local, bairro_local, referencia = c.local_do_relato(a)
+            info = c.geocodificar_info(rua_local, bairro_local, referencia)
             geo = (info["lat"], info["lon"], info["bairro"]) if info else None
             a["_aproximado"] = bool(info and info["aproximado"])
             a["_rotulo"] = (info or {}).get("rotulo", "")
@@ -115,7 +116,7 @@ def main():
                 continue
             lat, lon, bairro = geo
             tipo = a["tipo"] if a["tipo"] != "enxurrada" else "alagamento"
-            rua = a.get("rua") or bairro
+            rua = rua_local or bairro
             if duplicado(no_ar, rua, bairro, tipo, lat, lon):
                 print("descartado:", it["post_id"], "já há pin igual no ar")
                 c.fila_atualizar(it["id"], estado="descartado", motivo="já há pin igual no ar")
