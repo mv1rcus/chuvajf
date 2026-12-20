@@ -2,16 +2,16 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "ok",
-      "verificado_em": "2026-12-20T23:20:26+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-20T23:26:03+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-20T23:20:24+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-20T23:25:31+00:00"
     }
   },
   "controle_chuva": {
-    "seco_desde": "2026-12-20T23:15:56+00:00"
+    "seco_desde": null
   },
   "eventos": [
     {
