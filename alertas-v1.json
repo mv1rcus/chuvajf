@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-20T02:45:42+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-20T02:55:32+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-20T03:00:33+00:00"
     }
   },
   "controle_chuva": {
@@ -29,7 +29,7 @@
       "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28863.5",
       "municipios_regiao": [],
       "quantidade_municipios_mg": 20,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28863",
       "detectado_em": "2026-12-17T22:52:08+00:00"
     },
@@ -1349,7 +1349,7 @@
         }
       ],
       "quantidade_municipios_mg": 452,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28928",
       "detectado_em": "2026-12-19T11:40:23+00:00"
     },
