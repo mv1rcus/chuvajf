@@ -1,5 +1,6 @@
 """Código compartilhado dos 4 robôs do AlertaJF. Só biblioteca padrão do Python."""
 import json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, uuid, datetime as dt
+from functools import lru_cache
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://fnpssjnsljhwdoikfwcu.supabase.co")
 PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_wGdx39fLd5BbXzet5qSOsQ_thFUqn-m")
@@ -244,6 +245,7 @@ Responda SÓ com JSON no formato:
 REGRAS (todas obrigatórias, na dúvida valido=false):
 1. Só vale OCORRÊNCIA REAL da chuva ATUAL, em Juiz de Fora (MG): alagamento, deslizamento/queda de barranco, enxurrada, via interditada, queda de energia por chuva.
 2. Precisa ter local identificável: rua OU bairro de Juiz de Fora citado no texto. Não invente local. Em "referencia" ponha o ponto de referência citado junto (ponte, cruzamento, número, prédio, praça) ou vazio; se o texto citar bairro, preencha "bairro". Rua sem bairro nem referência é aceita, mas o pin sai marcado como trecho aproximado.
+2c. Escreva em "rua" um único logradouro como consta na fonte (ex.: "Avenida JK"), sem expandir siglas por conta própria. Num cruzamento, escreva a outra via em "referencia", sem juntar ruas com barras. Se for um balanço que cita uma via mas não liga a ocorrência a um bairro, mantenha só a via e não invente o trecho.
 2a. Só o BAIRRO já basta como local (sem rua): não descarte por falta de rua nem por "ser apenas o nome do bairro" quando a ocorrência está visível ou descrita.
 2b. Post/story de perfil de notícia de JF cuja imagem MOSTRA água (rua alagada, enxurrada, córrego transbordando, carros na água) com o nome do bairro ou da rua escrito na imagem ou na legenda é ocorrência com local: valido=true, mesmo que o texto seja só o nome do lugar. Sem água visível ou sem lugar escrito, continua valido=false.
 3. Descarte (valido=false): foto/vídeo genérico de céu ou chuva caindo; imagem de alerta, aviso da Defesa Civil, previsão ou gráfico; notícia de outra cidade; balanço geral sem local específico; post de dias anteriores (temporal passado), mesmo que o perfil tenha postado agora.
@@ -439,8 +441,10 @@ def validar_analise(a):
 
 
 # ---------- geocodificação ----------
+@lru_cache(maxsize=1)
 def _bairros():
-    return json.load(open(os.path.join(AQUI, "bairros.json"), encoding="utf-8"))
+    with open(os.path.join(AQUI, "bairros.json"), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def _norm(s):
@@ -448,9 +452,15 @@ def _norm(s):
     return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn").strip()
 
 
+@lru_cache(maxsize=1)
+def _poligono():
+    with open(os.path.join(AQUI, "jf_poligono.json"), encoding="utf-8") as f:
+        return json.load(f)["pontos"]
+
+
 def ponto_em_jf(lat, lon):
     """True se o ponto está dentro do polígono do município (mesmo de src/lib/raios.ts)."""
-    pts = json.load(open(os.path.join(AQUI, "jf_poligono.json")))["pontos"]
+    pts = _poligono()
     dentro, j = False, len(pts) - 1
     for i in range(len(pts)):
         xi, yi = pts[i]
@@ -461,30 +471,70 @@ def ponto_em_jf(lat, lon):
     return dentro
 
 
-def _nominatim(q, limit=1, rua_citada=False):
-    u = ("https://nominatim.openstreetmap.org/search?format=json&limit=%d&countrycodes=br" % limit
-         + f"&viewbox={JF_BBOX[2]},{JF_BBOX[1]},{JF_BBOX[3]},{JF_BBOX[0]}&bounded=1&q=" + urllib.parse.quote(q))
-    time.sleep(1.1)  # política de uso: 1 requisição por segundo
-    r = http("GET", u) or []
-    # Quando não acha a rua, o Nominatim devolve a CIDADE (centroide) como se fosse resultado:
-    # esse ponto genérico virava pin errado no centro (bug dos pins da MG-353, 08/dez). Nunca aceitar.
-    GENERICO = {"city", "town", "municipality", "village", "state", "county", "administrative"}
-    # Quando a pergunta cita uma RUA, centroide de bairro/distrito também é estimativa (a rua existe
-    # em outro ponto): só vale logradouro/endereço real. Sem rua citada, bairro é resposta legítima.
-    BAIRRO = {"suburb", "neighbourhood", "quarter", "city_district", "district", "hamlet", "locality"}
-    out = []
-    for x in r:
-        tipo = (x.get("addresstype") or x.get("type") or "").lower()
-        if tipo in GENERICO or (rua_citada and tipo in BAIRRO) or (x.get("class") or "") == "boundary":
-            print("nominatim devolveu lugar genérico (%s) para %r; ignorando" % (tipo or x.get("class"), q))
+def _chave_local(texto):
+    palavras = re.findall(r"[a-z0-9]+", _norm(texto or ""))
+    return " ".join(p for p in palavras if p not in {"de", "do", "da", "dos", "das", "e"})
+
+
+def _chave_rua(texto):
+    chave = _chave_local(texto)
+    chave = re.sub(r"^(?:r|rua|av|avenida|estr|estrada|rod|rodovia|praca|pca|alameda|travessa) ", "", chave)
+    chave = re.sub(r"^(?:dr|doutor|presidente|barao) ", "", chave)
+    return {"jk": "juscelino kubitschek"}.get(chave, chave)
+
+
+BAIRROS_ALIAS = {
+    "joquei": "joquei clube i", "joquei clube": "joquei clube i",
+    "jockey club": "joquei clube i", "jockey club i": "joquei clube i",
+    "jockey clube i": "joquei clube i", "jockei club": "joquei clube i",
+}
+
+
+def _chave_bairro(texto):
+    chave = _chave_local(texto)
+    return BAIRROS_ALIAS.get(chave, chave)
+
+
+def _nomes(resultado):
+    return [resultado.get("name", ""), *(
+        n for k, v in (resultado.get("namedetails") or {}).items()
+        if k in {"name", "official_name", "short_name", "alt_name", "loc_name", "ref"} and isinstance(v, str)
+        for n in v.split(";")
+    )]
+
+
+def _nominatim(partes, rua="", bairro="", local=""):
+    q = ", ".join(x for x in [*partes, "Juiz de Fora", "MG", "Brasil"] if x)
+    params = {
+        "format": "jsonv2", "limit": 8, "countrycodes": "br", "addressdetails": 1, "namedetails": 1,
+        "viewbox": f"{JF_BBOX[2]},{JF_BBOX[1]},{JF_BBOX[3]},{JF_BBOX[0]}", "bounded": 1, "q": q,
+    }
+    time.sleep(1.1)  # política de uso: até uma requisição por segundo
+    resultados = http("GET", "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(params),
+                      timeout=8, tentativas=1) or []
+    for x in resultados:
+        tipo = x.get("addresstype") or x.get("type")
+        categoria = x.get("category") or x.get("class")
+        endereco = x.get("address") or {}
+        if rua:
+            # "JK" é também um bairro e devolvia vias como a Av. Brasil. Nem a cidade,
+            # nem um logradouro diferente dentro dela provam que achamos o endereço.
+            if categoria != "highway" or _chave_rua(rua) not in {_chave_rua(n) for n in _nomes(x)}:
+                continue
+        elif local and (tipo in {"city", "town", "municipality", "state", "county", "administrative"}
+                        or _chave_bairro(local) not in {_chave_bairro(n) for n in _nomes(x)}):
             continue
+        if bairro:
+            bairros = {_chave_bairro(endereco[k]) for k in ("suburb", "neighbourhood", "quarter", "city_district", "hamlet", "village", "locality") if endereco.get(k)}
+            if _chave_bairro(bairro) not in bairros:
+                continue
         try:
-            la, lo = float(x["lat"]), float(x["lon"])
-        except Exception:
+            lat, lon = float(x["lat"]), float(x["lon"])
+        except (KeyError, TypeError, ValueError):
             continue
-        if ponto_em_jf(la, lo):
-            out.append((la, lo))
-    return out
+        if ponto_em_jf(lat, lon):
+            return lat, lon
+    return None
 
 
 RODOVIA_RE = re.compile(r"^(rod\.?\s*)?(mg|br|amg|lmg)\s*-?\s*(\d{2,3})\b", re.I)
@@ -493,7 +543,8 @@ RODOVIA_RE = re.compile(r"^(rod\.?\s*)?(mg|br|amg|lmg)\s*-?\s*(\d{2,3})\b", re.I
 def _rodovias():
     """Ponto real na geometria de cada rodovia dentro de JF (robos/rodovias.json, gerado do OSM)."""
     try:
-        return json.load(open(os.path.join(AQUI, "rodovias.json"), encoding="utf-8"))
+        with open(os.path.join(AQUI, "rodovias.json"), encoding="utf-8") as f:
+            return json.load(f)
     except Exception:
         return {}
 
@@ -504,67 +555,203 @@ def _ref_rodovia(rua):
     return (m.group(2).upper() + "-" + m.group(3)) if m else None
 
 
-def geocodificar_info(rua, bairro, referencia=""):
-    """{lat, lon, bairro, aproximado} ou None. Prioriza ponto de referência/bairro citado; rua sem nada disso
-    é a rua certa com trecho incerto (aproximado=True), nunca um ponto exato inventado."""
-    ref = _ref_rodovia(rua)
-    if ref:
-        # Rodovia (MG-353 etc.): Nominatim confunde o ref com avenidas urbanas homônimas, então nunca
-        # geocodifica o nome da rodovia. Com km/ponte/localidade citada, tenta só a referência; sem ela
-        # (ou se não achar), pin no ponto real da geometria da rodovia dentro de JF (decisão do Marcus,
-        # 09/dez), sempre marcado como trecho aproximado. Nunca centro da cidade.
-        if referencia:
-            q = ", ".join(x for x in [referencia, bairro, "Juiz de Fora", "MG", "Brasil"] if x)
-            try:
-                pts = _nominatim(q)
-            except Exception as e:
-                print("nominatim falhou:", e)
-                pts = []
-            if pts:
-                return {"lat": pts[0][0], "lon": pts[0][1], "bairro": bairro or "Juiz de Fora", "aproximado": True,
-                        "rotulo": f" Local aproximado (trecho da {ref})."}
-        p = _rodovias().get(ref)
-        if p:
-            return {"lat": p["lat"], "lon": p["lon"], "bairro": bairro or "Juiz de Fora",
-                    "aproximado": True, "rotulo": f" Local aproximado (trecho da {ref})."}
-        print("geocodificar: rodovia sem referência e sem geometria conhecida, sem pin:", rua)
+# Pontos conferidos no cadastro de logradouros da PJF. Aqui só entram combinações
+# específicas: uma referência a "Caeté" ou "Centro" por si só não prova um cruzamento.
+# Fonte: SISURB_cadastro/Cadastro_Logradouros_atualizados (MapServer, camada 0).
+_TRECHOS_JK = {
+    "cidade sol": (-21.7184828, -43.4016116, "Cidade do Sol"),
+    "industrial": (-21.7329434, -43.3951732, "Industrial"),
+    "joquei clube i": (-21.7259440, -43.3964206, "Jóquei Clube I"),
+}
+_TREVO_CAETE = (-21.7724885, -43.2914995)  # eixo BR-267 (OSM way 1589940378), acesso do trevo
+_RIO_BRANCO_ANDRADAS = (-21.7559554, -43.3511543)
+_REGINA_GABRIELA = (-21.7719679, -43.2922466)
+_VIAS_SEM_TRECHO = {
+    "juscelino kubitschek": (-21.71895047911583, -43.399975503536375),  # eixo municipal
+    "uniao industria": (-21.7906420, -43.3245487),  # OSM way 23723835
+}
+
+
+def _pin(ponto, bairro, detalhe):
+    return {"lat": ponto[0], "lon": ponto[1], "bairro": bairro, "aproximado": True,
+            "rotulo": f" Local aproximado ({detalhe})."}
+
+
+def _buscar(*args, **kwargs):
+    try:
+        return _nominatim(*args, **kwargs)
+    except (RuntimeError, ValueError, TypeError) as e:
+        print("nominatim falhou:", e)
         return None
-    b_norm = _norm(bairro or "")
-    centro = next((b for b in _bairros() if _norm(b["nome"]) == b_norm), None)
-    nome_b = centro["nome"] if centro else (bairro or "Juiz de Fora")
-    consultas = []
-    if rua and referencia:
-        consultas.append(([rua, referencia, bairro], False))
-    if referencia and not rua:
-        consultas.append(([referencia, bairro], False))
-    if rua:
-        consultas.append(([rua, bairro], not bairro))  # sem bairro nem referência: trecho incerto
-    if rua and bairro:
-        consultas.append(([rua], True))  # bairro desconhecido atrapalha o Nominatim: tenta só a rua
-    if referencia and not rua and bairro:
-        consultas.append(([referencia], False))  # idem para ponto de referência (restaurante, praça)
-    if bairro and not centro and not rua:  # bairro fora da lista fixa e SEM rua citada: geocodifica o próprio bairro (lugar real). Com rua citada, centroide de bairro é estimativa (bug do pin da Rua Maria Cândida Rezende no centroide de Filgueiras, 09/dez).
-        consultas.append(([bairro], True))
-    for partes, aprox in consultas:
-        rua_citada = bool(rua) and rua in partes
-        q = ", ".join(x for x in partes + ["Juiz de Fora", "MG", "Brasil"] if x)
-        try:
-            pts = _nominatim(q, rua_citada=rua_citada)
-        except Exception as e:
-            print("nominatim falhou:", e)
-            continue
-        if pts:
-            so_bairro = partes == [bairro]
-            rot = f" Local aproximado (bairro {nome_b})." if so_bairro else ""
-            return {"lat": pts[0][0], "lon": pts[0][1], "bairro": nome_b, "aproximado": aprox, "rotulo": rot}
-    # Centroide fixo do bairro só quando NENHUMA rua foi citada (o pin representa o bairro, lugar real).
-    # Rua citada e não encontrada: qualquer ponto seria estimativa (regra do Marcus: só lugar real).
-    # Exceção: rodovia já retornou acima com ponto real da geometria.
-    if centro and not rua:
-        return {"lat": centro["lat"], "lon": centro["lon"], "bairro": centro["nome"], "aproximado": True,
-                "rotulo": f" Local aproximado (bairro {centro['nome']})."}
+
+
+_LOGRADOUROS_PJF = ("https://sisurb.pjf.mg.gov.br/server/rest/services/SISURB_cadastro/"
+                    "Cadastro_Logradouros_atualizados/MapServer/0/query")
+_VIA_PREFIXO = re.compile(r"^(?:r(?:ua)?|av(?:enida)?|estr(?:ada)?|rod(?:ovia)?|travessa|alameda)\.?(?=[ \t])", re.I)
+
+
+@lru_cache(maxsize=64)
+def _linhas_pjf(via):
+    # Consulta de leitura por igualdade. Só caracteres próprios de nomes de via; não
+    # interpolar aspas, curingas ou operadores que vierem dos textos de redes sociais.
+    nome = _VIA_PREFIXO.sub("", via).strip()
+    nome = re.sub(r"^(?:dr\.?|doutor|presidente|barão)\s+", "", nome, flags=re.I)
+    if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9 -]{3,100}", nome):
+        return []
+    if _chave_rua(via) == "juscelino kubitschek":
+        nome = "Juscelino Kubitschek"
+    nomes = {nome.upper(), _norm(nome).upper()}
+    where = "UPPER(nome_do_lo) IN (" + ",".join("'%s'" % n for n in sorted(nomes)) + ")"
+    q = urllib.parse.urlencode({"where": where, "outFields": "rotulo", "outSR": 4326, "f": "json"})
+    try:
+        resp = http("GET", _LOGRADOUROS_PJF + "?" + q, timeout=5, tentativas=1) or {}
+    except (RuntimeError, ValueError) as e:
+        print("cadastro de vias da PJF indisponível:", e)
+        return []
+    if resp.get("exceededTransferLimit"):
+        return []
+    return [linha for f in resp.get("features", [])
+            if _chave_rua((f.get("attributes") or {}).get("rotulo")) == _chave_rua(via)
+            for linha in (f.get("geometry") or {}).get("paths", [])]
+
+
+def _cruzamento(rua, referencia):
+    # Só tente uma segunda via nominal. Para um estabelecimento ou referência livre,
+    # a busca comum ainda pode devolver a rua, mas não fingimos que confirmou o cruzamento.
+    via = re.sub(r"^(?:esquina com|cruzamento com|com)\s+", "", referencia, flags=re.I)
+    if not _VIA_PREFIXO.match(via) or _chave_rua(rua) == _chave_rua(via):
+        return None
+    linhas = _linhas_pjf(rua)
+    if not linhas:
+        return None
+    alvos = _linhas_pjf(via)
+    # Interseção única de eixos. Vários cruzamentos separados não dão um ponto único.
+    pontos = []
+    for l in linhas:
+        for m in alvos:
+            for (ax, ay), (bx, by) in zip(l, l[1:]):
+                for (cx, cy), (dx, dy) in zip(m, m[1:]):
+                    if (max(ax, bx) < min(cx, dx) or max(cx, dx) < min(ax, bx)
+                            or max(ay, by) < min(cy, dy) or max(cy, dy) < min(ay, by)):
+                        continue
+                    x, y, u, v = bx - ax, by - ay, dx - cx, dy - cy
+                    det = x * v - y * u
+                    if not det:
+                        continue
+                    t = ((cx - ax) * v - (cy - ay) * u) / det
+                    h = ((cx - ax) * y - (cy - ay) * x) / det
+                    if 0 <= t <= 1 and 0 <= h <= 1:
+                        pt = ay + t * y, ax + t * x
+                        if ponto_em_jf(*pt):
+                            pontos.append(pt)
+    if pontos and all(_perto(pontos[0], pt, 70) for pt in pontos):
+        return pontos[0]
     return None
 
+
+def _perto(a, b, metros):
+    import math
+    return math.hypot((a[0] - b[0]) * 111200, (a[1] - b[1]) * 103300) <= metros
+
+
+def geocodificar_info(rua, bairro, referencia=""):
+    """Só devolve um ponto coerente com o local citado, sempre indicado como aproximado."""
+    rua, bairro, referencia = (str(x or "").strip() for x in (rua, bairro, referencia))
+    b_norm = _chave_bairro(bairro)
+    if b_norm in {"juiz fora", "jf"}:
+        bairro, b_norm = "", ""
+    ref_txt = _chave_local(referencia)
+    chave = _chave_rua(rua)
+    nome_b = bairro or "Juiz de Fora"
+    ref_rod = _ref_rodovia(rua)
+    caete = re.search(r"\b(?:trevo (?:de )?caete|estrada (?:de )?caete|joao pires almeida)\b", ref_txt)
+    if (ref_rod == "BR-267" and caete and b_norm in {"", "jardim esperanca"}
+            or not rua and re.search(r"\btrevo caete\b", ref_txt) and b_norm in {"", "caete", "jardim esperanca"}):
+        return _pin(_TREVO_CAETE, "Jardim Esperança", "trevo de Caeté, BR-267")
+    andradas = re.search(r"\bandradas\b", ref_txt)
+    if (chave in {"rio branco", "brasil avenida rio branco"} and andradas and b_norm in {"", "centro"}):
+        return _pin(_RIO_BRANCO_ANDRADAS, nome_b, "Av. Rio Branco com Av. dos Andradas")
+    if chave == "regina gabriela silva" and b_norm == "jardim esperanca":
+        # OSM cadastra esta rua como Vila Santa Maria / Barão do Retiro, mas a
+        # referência municipal e as notícias locais a situam em Jardim Esperança.
+        return _pin(_REGINA_GABRIELA, "Jardim Esperança", "trecho de Rua Regina Gabriela da Silva")
+    if ref_rod:
+        p = _rodovias().get(ref_rod)
+        return _pin((p["lat"], p["lon"]), "Juiz de Fora", f"eixo da {ref_rod}; trecho não confirmado") if p else None
+    if re.search(r"[/;]|\b(?:com|esquina)\b", rua, re.I):
+        return None  # rua primária ambígua; não aceite a primeira que o buscador devolver
+    if chave == "juscelino kubitschek":
+        trecho = _TRECHOS_JK.get(b_norm or _chave_bairro(re.sub(r"^(perto|proximo|altura)\s+", "", ref_txt)))
+        if trecho:
+            return _pin(trecho[:2], trecho[2], f"Av. JK, altura de {trecho[2]}")
+        rua = "Avenida Presidente Juscelino Kubitschek"
+    if chave in _VIAS_SEM_TRECHO and not (bairro or referencia):
+        return _pin(_VIAS_SEM_TRECHO[chave], "Juiz de Fora", "eixo da via; trecho não confirmado")
+    if rua:
+        cruzamento = _cruzamento(rua, referencia) if referencia else None
+        if cruzamento and not bairro:
+            return _pin(cruzamento, nome_b, "cruzamento das vias citadas")
+        # Aceita rua com bairro apenas quando o endereço do resultado confirma o bairro.
+        # Quando não há bairro citado, continua aceitando a rua, marcada como trecho incerto.
+        ponto = _buscar([rua, bairro], rua=rua, bairro=bairro)
+        if ponto is None and bairro:
+            ponto = _buscar([rua], rua=rua, bairro=bairro)
+        if ponto:
+            if cruzamento and _perto(cruzamento, ponto, 400):
+                return _pin(cruzamento, nome_b, "cruzamento das vias citadas")
+            return _pin(ponto, nome_b, "trecho da rua no bairro" if bairro else "eixo da via; trecho não confirmado")
+        # Melhor uma posição real nessa via do que uma rua/bairro diferente. Se
+        # não confirmamos o bairro junto, não atribua bairro ao ponto alternativo.
+        fallback = _VIAS_SEM_TRECHO.get(chave)
+        if not fallback and bairro:
+            fallback = _buscar([rua], rua=rua)
+        if not fallback:
+            linhas = _linhas_pjf(rua)
+            linha = max(linhas, key=len, default=[])
+            if linha:
+                lon, lat = linha[len(linha) // 2]
+                if ponto_em_jf(lat, lon):
+                    fallback = lat, lon
+        if fallback:
+            return _pin(fallback, "Juiz de Fora", "eixo da via; trecho não confirmado")
+        return None
+    if referencia:
+        ponto = _buscar([referencia, bairro], bairro=bairro, local=referencia)
+        if ponto:
+            return _pin(ponto, nome_b, "referência citada")
+    if bairro:
+        centro = next((b for b in _bairros() if _chave_bairro(b["nome"]) == b_norm), None)
+        if centro:
+            return _pin((centro["lat"], centro["lon"]), centro["nome"], f"bairro {centro['nome']}")
+        ponto = _buscar([bairro], local=bairro)
+        if ponto:
+            return _pin(ponto, nome_b, f"bairro {nome_b}")
+    return None
+
+
+def local_do_relato(analise):
+    rua = analise.get("rua") or ""
+    bairro = analise.get("bairro") or ""
+    referencia = analise.get("referencia") or ""
+    desc = _chave_local(analise.get("descricao", ""))
+    # Caso observado: a descrição preserva Av. JK da fonte, mas o campo de rua
+    # expande a sigla para outro endereço. Não aproveite o bairro da expansão errada.
+    if re.search(r"\b(?:avenida|av) (?:jk|(?:presidente )?juscelino kubitschek)\b", desc):
+        if rua and _chave_rua(rua) != "juscelino kubitschek" and (k := _chave_rua(rua)) and k not in desc:
+            return "Avenida JK", "", ""
+    if (_chave_rua(rua) == "juscelino kubitschek" and re.search(r"\b(?:bairros como|varios bairros|diferentes (?:bairros|regioes))\b", desc)):
+        bairro, referencia = "", ""
+    if (_chave_rua(rua) == "juscelino kubitschek" and _chave_bairro(bairro) in {"", "juiz fora", "jf"}
+            and not referencia and re.search(r"\b(?:proximo ao|perto|altura) joquei\b", desc)):
+        referencia = "Jóquei"
+    if re.search(r"\btrevo caete\b", desc) and not rua and _chave_bairro(bairro) in {"", "caete", "jardim esperanca"}:
+        referencia = "trevo de Caeté"
+    if _ref_rodovia(rua) == "BR-267" and re.search(r"\b(?:estrada caete|joao pires almeida)\b", desc):
+        referencia = "Estrada de Caeté / Rua João Pires de Almeida"
+    if re.search(r"\b(?:avenida|av) rio branco com (?:a )?(?:rua|avenida|av) andradas\b", desc):
+        if _chave_rua(rua) in {"rio branco", "brasil avenida rio branco"}:
+            rua, referencia = "Avenida Rio Branco", "Av. dos Andradas"
+    return rua, bairro, referencia
 
 def geocodificar(rua, bairro, referencia=""):
     """(lat, lon, bairro_final) ou None (compatível com os chamadores antigos)."""

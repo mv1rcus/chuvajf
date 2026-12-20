@@ -52,3 +52,12 @@ O radar RainViewer que o site usa só mostra o que já passou (sem previsão), e
 ## Gatilho
 
 O cron do GitHub atrasa (às vezes horas). O gatilho confiável é um job no cron-job.org chamando `workflow_dispatch` da "Varredura" a cada 15 minutos (grátis). O `schedule` no workflow é só o reserva.
+
+### Precisão dos pins de ocorrências
+
+- Uma via só é aceita quando o nome volta como logradouro e, se houve bairro na fonte, o endereço combina com ele. Se o bairro não puder ser confirmado, aceita-se apenas a mesma via, sobre seu traçado, com o trecho não confirmado e sem atribuir o ponto ao bairro. Resultado dentro de JF não basta.
+- A Av. JK é a Av. Presidente Juscelino Kubitschek, não o bairro JK. Vias longas como JK e União Indústria podem usar um ponto no eixo da própria via quando o trecho não for identificável. Cruzamentos confirmados têm preferência. Pin de bairro continua disponível quando só o bairro foi informado.
+- Os pontos específicos da JK, do trevo de Caeté e de Rio Branco/Andradas são aproximados. Conferência: [cadastro municipal de logradouros](https://sisurb.pjf.mg.gov.br/server/rest/services/SISURB_cadastro/Cadastro_Logradouros_atualizados/MapServer/0?f=pjson), OpenStreetMap e [identificação da rotatória de Caeté pela Tribuna de Minas](https://tribunademinas.com.br/noticias/cidade/07-02-2023/arvore-cai-sobre-casa-durante-tempestade-na-zona-sul-de-juiz-de-fora.html).
+- Para rodovia numerada, prefira a referência real. Se ela não puder ser localizada mas existir ponto no eixo da mesma rodovia, marque-o como aproximado, sem afirmar trecho ou bairro.
+- Se os cadastros não reconhecerem a via ou o bairro de maneira alguma, o item fica na fila de consulta até vencer a janela da ocorrência. Nunca se inventam coordenadas em outra via.
+- Isso não altera dados já publicados nem a posição informada pelo morador ao marcar o mapa ou usar o GPS.
