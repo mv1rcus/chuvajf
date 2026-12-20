@@ -49,6 +49,10 @@
     [
       "Jornal de Juiz de Fora",
       "https://noticiasdejf.com.br/rss.xml"
+    ],
+    [
+      "Rádio Catedral JF",
+      "https://www.radiocatedraljf.com.br/blog-feed.xml"
     ]
   ],
   "instagram_ativo": true,
@@ -84,7 +88,8 @@
       "ola_juizdefora",
       "tvjfnoticias",
       "g1.zonadamata",
-      "tempoemminas"
+      "tempoemminas",
+      "itatiaiajf"
     ],
     "perfis_prioritarios": ["jfdepressao"],
     "perfis_por_varredura": 22,
