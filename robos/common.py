@@ -245,7 +245,7 @@ Responda SÓ com JSON no formato:
 REGRAS (todas obrigatórias, na dúvida valido=false):
 1. Só vale OCORRÊNCIA REAL da chuva ATUAL, em Juiz de Fora (MG): alagamento, deslizamento/queda de barranco, enxurrada, via interditada, queda de energia por chuva.
 2. Precisa ter local identificável: rua OU bairro de Juiz de Fora citado no texto. Não invente local. Em "referencia" ponha o ponto de referência citado junto (ponte, cruzamento, número, prédio, praça) ou vazio; se o texto citar bairro, preencha "bairro". Rua sem bairro nem referência é aceita, mas o pin sai marcado como trecho aproximado.
-2c. Escreva em "rua" um único logradouro como consta na fonte (ex.: "Avenida JK"), sem expandir siglas por conta própria. Num cruzamento, escreva a outra via em "referencia", sem juntar ruas com barras. Não transforme um balanço com vários pontos em um único pin se o ponto da foto/vídeo não estiver identificado.
+2c. Escreva em "rua" um único logradouro como consta na fonte (ex.: "Avenida JK"), sem expandir siglas por conta própria. Num cruzamento, escreva a outra via em "referencia", sem juntar ruas com barras. Se for um balanço que cita uma via mas não liga a ocorrência a um bairro, mantenha só a via e não invente o trecho.
 2a. Só o BAIRRO já basta como local (sem rua): não descarte por falta de rua nem por "ser apenas o nome do bairro" quando a ocorrência está visível ou descrita.
 2b. Post/story de perfil de notícia de JF cuja imagem MOSTRA água (rua alagada, enxurrada, córrego transbordando, carros na água) com o nome do bairro ou da rua escrito na imagem ou na legenda é ocorrência com local: valido=true, mesmo que o texto seja só o nome do lugar. Sem água visível ou sem lugar escrito, continua valido=false.
 3. Descarte (valido=false): foto/vídeo genérico de céu ou chuva caindo; imagem de alerta, aviso da Defesa Civil, previsão ou gráfico; notícia de outra cidade; balanço geral sem local específico; post de dias anteriores (temporal passado), mesmo que o perfil tenha postado agora.
@@ -563,9 +563,13 @@ _TRECHOS_JK = {
     "industrial": (-21.7329434, -43.3951732, "Industrial"),
     "joquei clube i": (-21.7259440, -43.3964206, "Jóquei Clube I"),
 }
-_TREVO_CAETE = (-21.7726877, -43.2925479)  # acesso OSM, perto da Rua João Pires de Almeida (PJF)
+_TREVO_CAETE = (-21.7724885, -43.2914995)  # eixo BR-267 (OSM way 1589940378), acesso do trevo
 _RIO_BRANCO_ANDRADAS = (-21.7559554, -43.3511543)
 _REGINA_GABRIELA = (-21.7719679, -43.2922466)
+_VIAS_SEM_TRECHO = {
+    "juscelino kubitschek": (-21.71895047911583, -43.399975503536375),  # eixo municipal
+    "uniao industria": (-21.7906420, -43.3245487),  # OSM way 23723835
+}
 
 
 def _pin(ponto, bairro, detalhe):
@@ -672,23 +676,17 @@ def geocodificar_info(rua, bairro, referencia=""):
         # referência municipal e as notícias locais a situam em Jardim Esperança.
         return _pin(_REGINA_GABRIELA, "Jardim Esperança", "trecho de Rua Regina Gabriela da Silva")
     if ref_rod:
-        # Só use o ponto representativo quando a fonte não dá nenhuma indicação de trecho.
-        # Para km, cruzamento ou bairro identificado, um ponto distante na mesma rodovia é errado.
-        if bairro or referencia:
-            return None
         p = _rodovias().get(ref_rod)
-        return _pin((p["lat"], p["lon"]), nome_b, f"trecho não identificado da {ref_rod}") if p else None
+        return _pin((p["lat"], p["lon"]), "Juiz de Fora", f"eixo da {ref_rod}; trecho não confirmado") if p else None
     if re.search(r"[/;]|\b(?:com|esquina)\b", rua, re.I):
         return None  # rua primária ambígua; não aceite a primeira que o buscador devolver
     if chave == "juscelino kubitschek":
         trecho = _TRECHOS_JK.get(b_norm or _chave_bairro(re.sub(r"^(perto|proximo|altura)\s+", "", ref_txt)))
         if trecho:
             return _pin(trecho[:2], trecho[2], f"Av. JK, altura de {trecho[2]}")
-        if not bairro:
-            return None  # avenida longa: um ponto aleatório pode ficar a vários quilômetros da ocorrência
         rua = "Avenida Presidente Juscelino Kubitschek"
-    if chave == "uniao industria" and not (bairro or referencia):
-        return None  # rodovia longa, sem indicação de trecho
+    if chave in _VIAS_SEM_TRECHO and not (bairro or referencia):
+        return _pin(_VIAS_SEM_TRECHO[chave], "Juiz de Fora", "eixo da via; trecho não confirmado")
     if rua:
         cruzamento = _cruzamento(rua, referencia) if referencia else None
         if cruzamento and not bairro:
@@ -698,10 +696,24 @@ def geocodificar_info(rua, bairro, referencia=""):
         ponto = _buscar([rua, bairro], rua=rua, bairro=bairro)
         if ponto is None and bairro:
             ponto = _buscar([rua], rua=rua, bairro=bairro)
-        if ponto and (chave != "uniao industria" or bairro or cruzamento):
+        if ponto:
             if cruzamento and _perto(cruzamento, ponto, 400):
                 return _pin(cruzamento, nome_b, "cruzamento das vias citadas")
-            return _pin(ponto, nome_b, "trecho da rua no bairro" if bairro else "rua certa, trecho exato incerto")
+            return _pin(ponto, nome_b, "trecho da rua no bairro" if bairro else "eixo da via; trecho não confirmado")
+        # Melhor uma posição real nessa via do que uma rua/bairro diferente. Se
+        # não confirmamos o bairro junto, não atribua bairro ao ponto alternativo.
+        fallback = _VIAS_SEM_TRECHO.get(chave)
+        if not fallback and bairro:
+            fallback = _buscar([rua], rua=rua)
+        if not fallback:
+            linhas = _linhas_pjf(rua)
+            linha = max(linhas, key=len, default=[])
+            if linha:
+                lon, lat = linha[len(linha) // 2]
+                if ponto_em_jf(lat, lon):
+                    fallback = lat, lon
+        if fallback:
+            return _pin(fallback, "Juiz de Fora", "eixo da via; trecho não confirmado")
         return None
     if referencia:
         ponto = _buscar([referencia, bairro], bairro=bairro, local=referencia)
@@ -727,6 +739,8 @@ def local_do_relato(analise):
     if re.search(r"\b(?:avenida|av) (?:jk|(?:presidente )?juscelino kubitschek)\b", desc):
         if rua and _chave_rua(rua) != "juscelino kubitschek" and (k := _chave_rua(rua)) and k not in desc:
             return "Avenida JK", "", ""
+    if (_chave_rua(rua) == "juscelino kubitschek" and re.search(r"\b(?:bairros como|varios bairros|diferentes (?:bairros|regioes))\b", desc)):
+        bairro, referencia = "", ""
     if (_chave_rua(rua) == "juscelino kubitschek" and _chave_bairro(bairro) in {"", "juiz fora", "jf"}
             and not referencia and re.search(r"\b(?:proximo ao|perto|altura) joquei\b", desc)):
         referencia = "Jóquei"

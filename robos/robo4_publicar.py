@@ -44,7 +44,11 @@ def _metros(la1, lo1, la2, lo2):
 RAIO_DUPLICADO_M = 250  # mesmo tipo a até 250 m = mesmo fato (cada execução usa um usuário anônimo novo, o site não pega isso)
 
 
-def duplicado(no_ar, rua, bairro, tipo, lat, lon):
+def duplicado(no_ar, rua, bairro, tipo, lat, lon, trecho_incerto=False):
+    # Distintos relatos podem compartilhar a mesma posição representativa de uma
+    # avenida longa. Sem trecho confirmado, distância não prova duplicata.
+    if trecho_incerto:
+        return False
     for r in no_ar:
         if r.get("kind") != tipo:
             continue
@@ -110,14 +114,13 @@ def main():
             a["_aproximado"] = bool(info and info["aproximado"])
             a["_rotulo"] = (info or {}).get("rotulo", "")
             if not geo:
-                print("descartado:", it["post_id"], "local não encontrado em JF", a.get("rua"), a.get("bairro"))
-                c.fila_atualizar(it["id"], estado="descartado", motivo="local não encontrado em JF")
-                desc += 1
+                print("aguardando nova consulta:", it["post_id"], "local ainda não encontrado em JF", a.get("rua"), a.get("bairro"))
+                c.fila_atualizar(it["id"], motivo="aguardando coordenada da via/bairro citado")
                 continue
             lat, lon, bairro = geo
             tipo = a["tipo"] if a["tipo"] != "enxurrada" else "alagamento"
             rua = rua_local or bairro
-            if duplicado(no_ar, rua, bairro, tipo, lat, lon):
+            if duplicado(no_ar, rua, bairro, tipo, lat, lon, trecho_incerto="trecho não confirmado" in a["_rotulo"]):
                 print("descartado:", it["post_id"], "já há pin igual no ar")
                 c.fila_atualizar(it["id"], estado="descartado", motivo="já há pin igual no ar")
                 desc += 1

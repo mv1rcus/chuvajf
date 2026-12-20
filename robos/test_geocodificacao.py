@@ -2,11 +2,12 @@ import unittest
 from unittest.mock import patch
 
 import common as c
+from robo4_publicar import duplicado
 
 
 class GeocodificacaoTest(unittest.TestCase):
     def buscar(self, rua, bairro, respostas):
-        with patch.object(c.time, 'sleep'), patch.object(c, 'http', return_value=respostas):
+        with patch.object(c.time, 'sleep'), patch.object(c, '_linhas_pjf', return_value=[]), patch.object(c, 'http', return_value=respostas):
             return c.geocodificar_info(rua, bairro)
 
     @staticmethod
@@ -20,17 +21,21 @@ class GeocodificacaoTest(unittest.TestCase):
                       self.candidato('Rua Xisto', 'Centro', lat=-21.764)]
         self.assertEqual(self.buscar('Rua Xisto', 'Centro', candidatos)['lat'], -21.764)
 
-    def test_nunca_abandona_bairro_na_segunda_busca(self):
-        self.assertIsNone(self.buscar('Rua Xisto', 'Centro', [self.candidato('Rua Xisto', 'Industrial')]))
+    def test_mesma_rua_sem_bairro_confirmado_nao_inventa_bairro(self):
+        info = self.buscar('Rua Xisto', 'Centro', [self.candidato('Rua Xisto', 'Industrial')])
+        self.assertEqual(info['bairro'], 'Juiz de Fora')
+        self.assertIn('trecho não confirmado', info['rotulo'])
 
     def test_rejeita_mesmo_nome_quando_fora_de_JF_ou_nao_e_via(self):
         candidatos = [self.candidato('Rua Xisto', 'Centro', categoria='amenity'),
                       self.candidato('Rua Xisto', 'Centro', lat=-22.5)]
         self.assertIsNone(self.buscar('Rua Xisto', 'Centro', candidatos))
 
-    def test_jk_so_com_trecho_informado(self):
+    def test_jk_com_ou_sem_trecho_informado(self):
         with patch.object(c, 'http') as http:
-            self.assertIsNone(c.geocodificar_info('Avenida JK', 'Juiz de Fora'))
+            info = c.geocodificar_info('Avenida JK', 'Juiz de Fora')
+            self.assertEqual((info['lat'], info['lon']), c._VIAS_SEM_TRECHO['juscelino kubitschek'])
+            self.assertEqual(info['bairro'], 'Juiz de Fora')
             for bairro in ('Industrial', 'Cidade do Sol', 'Jóquei Clube I'):
                 result = c.geocodificar_info('Av. Presidente Juscelino Kubitschek', bairro)
                 self.assertEqual(result['bairro'], bairro)
@@ -42,14 +47,14 @@ class GeocodificacaoTest(unittest.TestCase):
         analise = {'rua': 'Av. Paulo Japiassu Coelho', 'bairro': 'Jardim Glória',
                    'descricao': 'Alagamento na avenida JK.'}
         self.assertEqual(c.local_do_relato(analise), ('Avenida JK', '', ''))
-        self.assertIsNone(c.geocodificar_info(*c.local_do_relato(analise)))
+        self.assertIn('trecho não confirmado', c.geocodificar_info(*c.local_do_relato(analise))['rotulo'])
         analise = {'rua': 'Av. Presidente Juscelino Kubitschek', 'descricao': 'Alagamento na Avenida JK perto do Jóquei.'}
         self.assertEqual(c.geocodificar_info(*c.local_do_relato(analise))['bairro'], 'Jóquei Clube I')
 
     def test_rodovia_com_referencia_nao_volta_ao_centro(self):
         local = c.geocodificar_info('BR-267', 'Jardim Esperança', 'Rua João Pires de Almeida')
         self.assertEqual((local['lat'], local['lon']), c._TREVO_CAETE)
-        self.assertIsNone(c.geocodificar_info('BR-267', 'Jardim Esperança', 'km 128'))
+        self.assertIn('trecho não confirmado', c.geocodificar_info('BR-267', 'Jardim Esperança', 'km 128')['rotulo'])
         self.assertIsNotNone(c.geocodificar_info('BR-267', ''))  # regra existente para via sem trecho citado
 
     def test_trevo_nao_vira_centroide_do_bairro_caete(self):
@@ -72,6 +77,15 @@ class GeocodificacaoTest(unittest.TestCase):
         alvos.append([[-43.34, -21.77], [-43.34, -21.75]])
         with patch.object(c, '_linhas_pjf', side_effect=[linhas, alvos]):
             self.assertIsNone(c._cruzamento('Rua Azul', 'Rua Verde'))
+
+    def test_no_eixo_da_uniao_industria_mesmo_sem_trecho(self):
+        info = c.geocodificar_info('Estrada União e Indústria', 'Juiz de Fora')
+        self.assertEqual((info['lat'], info['lon']), c._VIAS_SEM_TRECHO['uniao industria'])
+        self.assertIn('trecho não confirmado', info['rotulo'])
+
+    def test_pin_aproximado_da_mesma_via_nao_vira_duplicata_automaticamente(self):
+        existente = dict(kind='alagamento', street='Avenida JK', neighborhood='Juiz de Fora', lat=-21.72, lng=-43.4)
+        self.assertFalse(duplicado([existente], 'Avenida JK', 'Juiz de Fora', 'alagamento', -21.72, -43.4, trecho_incerto=True))
 
     def test_bairro_explicito_sem_rua_continua_visivel(self):
         with patch.object(c, 'http') as http:
