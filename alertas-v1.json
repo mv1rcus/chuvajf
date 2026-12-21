@@ -2,12 +2,20 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-21T21:15:43+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-21T21:20:29+00:00"
     },
     "inmet": {
       "estado": "ok",
       "verificado_em": "2026-12-21T20:55:31+00:00"
+    },
+    "cemaden": {
+      "estado": "ok",
+      "verificado_em": "2026-12-21T21:20:29+00:00"
+    },
+    "inpe_raios": {
+      "estado": "ok",
+      "verificado_em": "2026-12-21T21:20:29+00:00"
     }
   },
   "controle_chuva": {
@@ -2441,5 +2449,16 @@
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28945",
       "detectado_em": "2026-12-21T13:50:23+00:00"
     }
-  ]
+  ],
+  "placar_chuva": {
+    "janela_min": 60,
+    "retencao_dias": 90,
+    "por_evento": {},
+    "totais": {
+      "pendente": 0,
+      "chuva_medida": 0,
+      "sem_chuva_medida": 0,
+      "inconclusivo": 0
+    }
+  }
 }
