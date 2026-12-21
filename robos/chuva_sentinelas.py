@@ -268,6 +268,16 @@ def publicar_aproximacao(estado, evento, agora):
         fontes = episodio['fontes']
         if evento['origem'] not in fontes:
             fontes.append(evento['origem'])
+        # Renew the original radar notice when two new radar frames support it.
+        # Keep the first notice's identity, timestamps and scorecard entry.
+        if evento['origem'] == 'RainViewer':
+            anterior = next((e for e in estado['eventos'] if e['id'] == episodio['id']
+                             and e['origem'] == 'RainViewer'), None)
+            if anterior and observado > data(anterior.get('observado_em') or anterior['frame_at']):
+                identidade = {'id', 'criado_em', 'detectado_em', 'inicio_em'}
+                anterior.update({k: v for k, v in evento.items() if k not in identidade})
+                anterior.pop('encerrado_em', None)
+                anterior.pop('motivo_encerramento', None)
         return episodio['id']
     historico = placar(estado)['por_evento']
     if evento['id'] in historico or any(e['id'] == evento['id'] for e in estado['eventos']):

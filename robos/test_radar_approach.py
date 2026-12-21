@@ -139,6 +139,63 @@ class TestRainViewerApproach(unittest.TestCase):
         self.assertEqual(state["controle_radar"]["evento_ativo"], event_id)
         self.assertEqual(state["controle_aproximacao"]["episodio"]["fontes"], ["RainViewer"])
 
+    def test_production_expired_episode_renews_once_with_fresh_evidence(self):
+        old_time = "2026-12-21T21:40:00+00:00"
+        last_time = "2026-12-21T22:30:00+00:00"
+        new_time = "2026-12-21T22:40:00+00:00"
+        event_id = "chuva-radar:2026-12-21T21:40:00Z"
+        first_detection = "2026-12-21T21:41:08.373977+00:00"
+        state = {
+            "eventos": [{"id": event_id, "tipo": "chuva_aproximando", "origem": "RainViewer",
+                         "ativo": False, "observado_em": old_time, "frame_at": old_time,
+                         "expira_em": "2026-12-21T22:15:00+00:00", "detectado_em": first_detection}],
+            "controle_radar": {"ultimo_quadro": last_time, "evento_ativo": event_id},
+            "controle_aproximacao": {"episodio": {"id": event_id, "ultima_evidencia_em": last_time,
+                                                 "fontes": ["RainViewer"]}},
+            "placar_chuva": {"por_evento": {event_id: {"resultado": "pendente"}}},
+        }
+        now = dt.datetime.fromisoformat("2026-12-21T22:40:40+00:00")
+        signal = {"frame_at": new_time, "previous_frame_at": last_time, "frame_interval_min": 10,
+                  "direcao_movimento": "E", "direcao_origem": "W", "distance_km": 9.7,
+                  "eta_min": 30, "intensidade": "moderada", "track_overlap": 0.921}
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "alertas-v1.json"
+            p.write_text(json.dumps(state), encoding="utf-8")
+            with patch.object(radar, "detectar_aproximacao", return_value=(last_time, None, False)):
+                self.assertEqual(radar.atualizar_aggregate(str(p), now), (True, False))
+            with patch.object(radar, "detectar_aproximacao", return_value=(new_time, signal, True)):
+                self.assertEqual(radar.atualizar_aggregate(str(p), now), (True, True))
+            updated = json.loads(p.read_text(encoding="utf-8"))
+            self.assertEqual(len(updated["eventos"]), 1)
+            event = updated["eventos"][0]
+            self.assertEqual(event["id"], event_id)
+            self.assertEqual(event["detectado_em"], first_detection)
+            self.assertTrue(event["ativo"])
+            self.assertEqual(event["frame_at"], new_time)
+            self.assertEqual(event["expira_em"], "2026-12-21T23:15:00+00:00")
+            self.assertEqual(list(updated["placar_chuva"]["por_evento"]), [event_id])
+            with patch.object(radar, "detectar_aproximacao", return_value=(new_time, None, False)):
+                self.assertEqual(radar.atualizar_aggregate(str(p), now), (False, True))
+            with patch.object(radar, "detectar_aproximacao", side_effect=TimeoutError):
+                later = dt.datetime.fromisoformat("2026-12-21T23:16:00+00:00")
+                self.assertEqual(radar.atualizar_aggregate(str(p), later), (True, False))
+            self.assertIsNone(json.loads(p.read_text(encoding="utf-8"))["controle_radar"]["evento_ativo"])
+
+            # The notification consumer ignores already-covered IDs, regardless of frame changes.
+            def eligible_ids(aggregate, current_time):
+                return {e["id"] for e in aggregate["eventos"] if e["id"] != event_id
+                        and e["ativo"] and dt.datetime.fromisoformat(e["expira_em"]) > current_time}
+
+            self.assertEqual(eligible_ids(updated, now), set())
+            distinct = "2026-12-21T23:30:00+00:00"
+            later = dt.datetime.fromisoformat("2026-12-21T23:31:00+00:00")
+            distinct_signal = dict(signal, frame_at=distinct, previous_frame_at="2026-12-21T23:20:00+00:00")
+            with patch.object(radar, "detectar_aproximacao", return_value=(distinct, distinct_signal, True)):
+                self.assertEqual(radar.atualizar_aggregate(str(p), later), (True, True))
+            final = json.loads(p.read_text(encoding="utf-8"))
+            self.assertEqual(eligible_ids(final, later), {"chuva-radar:2026-12-21T23:30:00Z"})
+            self.assertEqual(len(final["placar_chuva"]["por_evento"]), 2)
+
     def test_aggregate_persists_source_health_and_event_lifecycle(self):
         signal = {"direcao_movimento": "E", "direcao_origem": "W", "eta_min": 25,
                   "distance_km": 20, "intensidade": "fraca", "previous_frame_at": "2026-12-21T20:00:00+00:00",
