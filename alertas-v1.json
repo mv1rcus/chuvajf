@@ -2032,6 +2032,142 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28939",
       "detectado_em": "2026-12-21T12:15:25+00:00"
+    },
+    {
+      "tipo": "inmet",
+      "origem": "INMET",
+      "cobertura": "juiz_de_fora",
+      "titulo": "Tempestade",
+      "nivel": "amarelo",
+      "severidade_cap": "Moderate",
+      "publicado_em": "2026-12-21T15:52:18+00:00",
+      "inicio_em": "2026-12-22T03:00:00+00:00",
+      "expira_em": "2026-12-23T02:59:00+00:00",
+      "fonte_url": "https://avisos.inmet.gov.br/56789",
+      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56789",
+      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28941.1",
+      "municipios_regiao": [
+        {
+          "ibge": "3102803",
+          "nome": "Andrelândia"
+        },
+        {
+          "ibge": "3103306",
+          "nome": "Aracitaba"
+        },
+        {
+          "ibge": "3103603",
+          "nome": "Arantina"
+        },
+        {
+          "ibge": "3106101",
+          "nome": "Belmiro Braga"
+        },
+        {
+          "ibge": "3106804",
+          "nome": "Bias Fortes"
+        },
+        {
+          "ibge": "3107208",
+          "nome": "Bocaina de Minas"
+        },
+        {
+          "ibge": "3107505",
+          "nome": "Bom Jardim de Minas"
+        },
+        {
+          "ibge": "3115904",
+          "nome": "Chácara"
+        },
+        {
+          "ibge": "3116209",
+          "nome": "Chiador"
+        },
+        {
+          "ibge": "3119609",
+          "nome": "Coronel Pacheco"
+        },
+        {
+          "ibge": "3125002",
+          "nome": "Ewbank da Câmara"
+        },
+        {
+          "ibge": "3127388",
+          "nome": "Goianá"
+        },
+        {
+          "ibge": "3136702",
+          "nome": "Juiz de Fora"
+        },
+        {
+          "ibge": "3138500",
+          "nome": "Liberdade"
+        },
+        {
+          "ibge": "3138609",
+          "nome": "Lima Duarte"
+        },
+        {
+          "ibge": "3140803",
+          "nome": "Matias Barbosa"
+        },
+        {
+          "ibge": "3145406",
+          "nome": "Olaria"
+        },
+        {
+          "ibge": "3145703",
+          "nome": "Oliveira Fortes"
+        },
+        {
+          "ibge": "3146602",
+          "nome": "Paiva"
+        },
+        {
+          "ibge": "3147808",
+          "nome": "Passa Vinte"
+        },
+        {
+          "ibge": "3149408",
+          "nome": "Pedro Teixeira"
+        },
+        {
+          "ibge": "3150109",
+          "nome": "Piau"
+        },
+        {
+          "ibge": "3155405",
+          "nome": "Rio Novo"
+        },
+        {
+          "ibge": "3155900",
+          "nome": "Rio Preto"
+        },
+        {
+          "ibge": "3157278",
+          "nome": "Santa Bárbara do Monte Verde"
+        },
+        {
+          "ibge": "3158607",
+          "nome": "Santana do Deserto"
+        },
+        {
+          "ibge": "3159308",
+          "nome": "Santa Rita de Jacutinga"
+        },
+        {
+          "ibge": "3160702",
+          "nome": "Santos Dumont"
+        },
+        {
+          "ibge": "3167509",
+          "nome": "Simão Pereira"
+        }
+      ],
+      "quantidade_municipios_mg": 542,
+      "ativo": true,
+      "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28941",
+      "detectado_em": "2026-12-21T12:55:22+00:00"
     }
   ]
 }
