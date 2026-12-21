@@ -2549,17 +2549,17 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-21T21:50:00+00:00",
+    "ultimo_quadro": "2026-12-21T22:00:00+00:00",
     "evento_ativo": "chuva-radar:2026-12-21T21:40:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
       "rumo": "W",
-      "observado_em": "2026-12-21T21:50:00+00:00"
+      "observado_em": "2026-12-21T22:00:00+00:00"
     },
     "episodio": {
       "id": "chuva-radar:2026-12-21T21:40:00Z",
-      "ultima_evidencia_em": "2026-12-21T21:50:00+00:00",
+      "ultima_evidencia_em": "2026-12-21T22:00:00+00:00",
       "fontes": [
         "RainViewer"
       ]
