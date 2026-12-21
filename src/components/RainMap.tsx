@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Ponto } from "@/lib/pontos";
@@ -13,6 +13,10 @@ const colors = { alagamento: "#137eac", interdicao: "#bc5234", deslizamento: "#a
 const NOEL_SVG = (n: number) => `<svg viewBox="0 0 48 48" width="SZ" height="SZ"><path d="M8 26c1 14 7 20 16 20s15-6 16-20z" fill="#e9eef5" stroke="#8b97a6" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="24" cy="27" rx="10.5" ry="8" fill="#f6d3b3"/><path d="M8 25c0-12 8-19 18-19 4 0 7 2 9 4-3 0-4 2-3 4 3 2 5 6 5 11z" fill="#d62d2d"/><rect x="7" y="21" width="34" height="6" rx="3" fill="#fff" stroke="#8b97a6" stroke-width="1.2"/><circle cx="38" cy="9" r="4" fill="#fff" stroke="#8b97a6" stroke-width="1.2"/><circle cx="19.5" cy="28" r="1.7" fill="#222"/><circle cx="28.5" cy="28" r="1.7" fill="#222"/><circle cx="24" cy="31" r="2.4" fill="#e57373"/><path d="M13 35c3-4 8-3 11-1 3-2 8-3 11 1-3 3-8 3-11 1-3 2-8 2-11-1z" fill="#fff" stroke="#8b97a6" stroke-width="1.2" stroke-linejoin="round"/></svg>`.replace(/SZ/g, String(n));
 const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
+
+
+type MapRadarFrame = { key: string; url: string; time: number; forecast: boolean; bbox?: number[] };
+type MapRadarLayer = { layer: L.GridLayer; frame: MapRadarFrame; ready: boolean; failed: boolean };
 
 
 export default function RainMap({ pontos, showRadar, showVias = true, foco, onPick, selected, radarFrames, rv, viasAoVivo, modoAlerta = false }: {
@@ -32,10 +36,10 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
   const markerSigs = useRef(new Map<string, string>());
   const selectedLayer = useRef<L.CircleMarker | null>(null);
   const openPonto = useRef<string | null>(null);
-  const layers = useRef<L.GridLayer[]>([]);
-  const radar = radarFrames?.length ? radarFrames : null;
-  const [radarError, setRadarError] = useState(false);
-  const [index, setIndex] = useState(0);
+  const layers = useRef(new Map<string, MapRadarLayer>());
+  const displayed = useRef<string | null>(null);
+  const [layerRevision, setLayerRevision] = useState(0);
+  const [cursor, setCursor] = useState<MapRadarFrame | null>(null);
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [basemapError, setBasemapError] = useState(false);
@@ -252,23 +256,40 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
   }, [onPick]);
   useEffect(() => { if (foco) map.current?.flyTo([foco.lat, foco.lng], 15); }, [foco]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
-  const rvFrames = rv?.frames.length ? rv.frames : null;
-  const rvStale = !rvFrames || now - rvFrames[rvFrames.length - 1]!.time * 1000 > 30 * 60000;
-  const inpeStale = !!radar && now - Date.parse(radar[radar.length - 1]!.time) > 90 * 60000;
-  const source: "rainviewer" | "inpe" | null = rvFrames && !rvStale ? "rainviewer" : radar && !inpeStale ? "inpe" : null;
-  const frameCount = source === "rainviewer" ? rvFrames!.length : source === "inpe" ? radar!.length : 0;
-  const lastPastIndex = source === "rainviewer" && rvFrames ? Math.max(0, rvFrames.reduce((acc, f, i) => (f.forecast ? acc : i), 0)) : Math.max(0, frameCount - 1);
+  const framesFromRainViewer = useMemo<MapRadarFrame[]>(() => (rv?.frames ?? []).map(f => ({
+    key: `rainviewer:${f.time}:${rv!.host}${f.path}`,
+    url: `${rv!.host}${f.path}/256/{z}/{x}/{y}/4/1_1.png`,
+    time: f.time * 1000,
+    forecast: !!f.forecast,
+  })), [rv]);
+  const framesFromInpe = useMemo<MapRadarFrame[]>(() => (radarFrames ?? []).map(f => ({
+    key: `inpe:${f.time}:${f.url}`,
+    url: f.url, time: Date.parse(f.time), forecast: false, bbox: f.bbox,
+  })), [radarFrames]);
+  const latestRv = framesFromRainViewer.filter(f => !f.forecast).at(-1);
+  const latestInpe = framesFromInpe.at(-1);
+  const source = latestRv && now - latestRv.time <= 30 * 60000 ? "rainviewer"
+    : latestInpe && now - latestInpe.time <= 90 * 60000 ? "inpe" : null;
+  const frames = source === "rainviewer" ? framesFromRainViewer : source === "inpe" ? framesFromInpe : null;
+  const latest = source === "rainviewer" ? latestRv : source === "inpe" ? latestInpe : undefined;
+
   useEffect(() => {
     const m = map.current; if (!m) return;
-    layers.current.forEach(l => l.remove()); layers.current = [];
-    if (source === "rainviewer" && rv && showRadar) {
-      layers.current = rvFrames!.map(f => {
-        const layer = L.tileLayer(`${rv.host}${f.path}/256/{z}/{x}/{y}/4/1_1.png`, { maxNativeZoom: 7, opacity: 0, zIndex: 400, attribution: 'Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noreferrer">RainViewer</a>' });
-        layer.on("tileerror", () => setRadarError(true));
-        return layer.addTo(m);
-      });
-    } else if (source === "inpe" && radar && showRadar) {
-      layers.current = radar.map(f => {
+    const requested = new Set(showRadar ? frames?.map(f => f.key) : []);
+    // Keep the displayed layer until a replacement is ready, even if the index dropped it.
+    for (const [key, entry] of layers.current) {
+      if (!requested.has(key) && !(showRadar && source && key === displayed.current && key.startsWith(`${source}:`))) {
+        entry.layer.remove(); layers.current.delete(key);
+      }
+    }
+    if (!showRadar || !frames) { displayed.current = null; return; }
+    const invalidate = () => setLayerRevision(n => n + 1);
+    for (const f of frames) {
+      if (layers.current.has(f.key)) continue;
+      let layer: L.GridLayer;
+      if (!f.bbox) {
+        layer = L.tileLayer(f.url, { maxNativeZoom: 7, opacity: 0, zIndex: 400, attribution: 'Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noreferrer">RainViewer</a>' });
+      } else {
         const [west, south, east, north] = f.bbox as [number, number, number, number];
         const image = new Image(); image.src = f.url;
         const makeTile = (coords: L.Coords, done: L.DoneCallback) => {
@@ -289,23 +310,62 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
             done(undefined, canvas);
           };
           if (image.complete && image.naturalWidth) paint();
-          else { image.addEventListener("load", paint, { once: true }); image.addEventListener("error", () => { setRadarError(true); done(new Error("Radar indisponível"), canvas); }, { once: true }); }
+          else { image.addEventListener("load", paint, { once: true }); image.addEventListener("error", () => { done(new Error("Radar indisponível"), canvas); }, { once: true }); }
           return canvas;
         };
         class RadarLayer extends L.GridLayer { public override createTile(coords: L.Coords, done: L.DoneCallback): HTMLElement { return makeTile(coords, done); } }
-        return new RadarLayer({ opacity: 0, zIndex: 400, attribution: '<a href="https://data.inpe.br/dados/radares-meteorologicos/">Radar: INPE / DECEA</a>' }).addTo(m);
+        layer = new RadarLayer({ opacity: 0, zIndex: 400, attribution: '<a href="https://data.inpe.br/dados/radares-meteorologicos/">Radar: INPE / DECEA</a>' });
+      }
+      const entry = { layer, frame: f, ready: false, failed: false };
+      layers.current.set(f.key, entry);
+      layer.on("loading", () => { entry.failed = false; });
+      layer.on("tileerror", () => { entry.failed = true; });
+      layer.on("load", () => {
+        entry.ready = !entry.failed;
+        invalidate();
       });
+      layer.addTo(m);
     }
-    return () => { layers.current.forEach(l => l.remove()); layers.current = []; };
-  }, [source, rv, radarFrames, showRadar]);
-  useEffect(() => { layers.current.forEach((l, i) => l.setOpacity(i === index && !radarError ? .55 : 0)); }, [index, source, rv, radarFrames, radarError, showRadar]);
-  useEffect(() => { if (!frameCount || !playing) return; const t = setInterval(() => setIndex(i => (i + 1) % frameCount), source === "rainviewer" ? 900 : 1600); return () => clearInterval(t); }, [source, frameCount, playing]);
-  useEffect(() => { setRadarError(false); setIndex(lastPastIndex); }, [source, rv, radarFrames, lastPastIndex]);
-  useEffect(() => { if (!playing) setIndex(lastPastIndex); }, [playing, lastPastIndex]);
-  const current = source === "rainviewer" && rvFrames ? rvFrames[Math.min(index, rvFrames.length - 1)]! : source === "inpe" && radar ? radar[Math.min(index, radar.length - 1)]! : null;
-  const currentTime = current ? (typeof current.time === "number" ? current.time * 1000 : Date.parse(current.time)) : null;
+  }, [source, frames, showRadar]);
+
+  // Use stable frame keys, not array positions, across repeated or sliding indexes.
+  const playable = useMemo(() => showRadar ? (frames ?? []).filter(f => layers.current.get(f.key)?.ready) : [], [frames, layerRevision, showRadar]);
+  const retained = displayed.current ? layers.current.get(displayed.current) : undefined;
+  const freshAfter = now - (source === "rainviewer" ? 30 : 90) * 60000;
+  const loadedLive = playable.filter(f => !f.forecast && f.time >= freshAfter).at(-1);
+  const retainedLive = retained && retained.frame.key.startsWith(`${source}:`) && !retained.frame.forecast && retained.frame.time >= freshAfter
+    ? retained.frame : undefined;
+  const live = retainedLive && (!loadedLive || retainedLive.time > loadedLive.time) ? retainedLive : loadedLive;
+  const current = !showRadar ? undefined : playing && cursor
+    ? playable.find(f => f.key === cursor.key) ?? playable.find(f => f.time >= cursor.time) ?? live
+    : live;
+  const currentKey = current?.key;
+  useEffect(() => {
+    displayed.current = currentKey ?? null;
+    const allowed = new Set(showRadar ? frames?.map(f => f.key) : []);
+    for (const [key, entry] of layers.current) {
+      if (key === currentKey) entry.layer.setOpacity(.55);
+      else if (allowed.has(key)) entry.layer.setOpacity(0);
+      else { entry.layer.remove(); layers.current.delete(key); }
+    }
+  }, [currentKey, frames, showRadar, layerRevision]);
+  const playFrames = useRef(playable);
+  useEffect(() => { playFrames.current = playable; }, [playable]);
+  useEffect(() => {
+    if (!showRadar || !source || !playing) return;
+    const timer = setInterval(() => setCursor(previous => {
+      const options = playFrames.current;
+      return options.find(f => f.time > (previous?.time ?? Infinity)) ?? options[0] ?? null;
+    }), source === "rainviewer" ? 900 : 1600);
+    return () => clearInterval(timer);
+  }, [showRadar, source, playing]);
+  const index = frames?.findIndex(f => f.key === currentKey) ?? -1;
+  const frameCount = frames?.length ?? 0;
+  const currentTime = current?.time;
   const ageMin = currentTime ? Math.max(0, Math.round((now - currentTime) / 60000)) : null;
-  const currentForecast = source === "rainviewer" && current ? Boolean((current as { forecast?: boolean }).forecast) : false;
-  const hasForecast = source === "rainviewer" && !!rvFrames?.some(f => f.forecast);
-  return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/>{natal && mostrarFaixaNoel && noelTexto && <div className="noel-faixa" role="status">{noelTexto}</div>}{natal && <button className="noel-botao" onClick={irAoNoel} aria-label="Ver onde está o Papai Noel" title="Onde está o Papai Noel?" dangerouslySetInnerHTML={{ __html: NOEL_SVG(34) }}/>}<div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== null ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : ageMin !== null && ageMin >= 1 ? `HÁ ${ageMin} MIN` : "AGORA"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · atualiza a cada ~10 min</small>}</div><button className="rc-play" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
+  const currentForecast = !!current?.forecast;
+  const hasForecast = playable.some(f => f.forecast);
+  const radarError = !!latest && !current && !!layers.current.get(latest.key)?.failed;
+  const showingPrevious = !playing && current && latest && current.key !== latest.key;
+  return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/>{natal && mostrarFaixaNoel && noelTexto && <div className="noel-faixa" role="status">{noelTexto}</div>}{natal && <button className="noel-botao" onClick={irAoNoel} aria-label="Ver onde está o Papai Noel" title="Onde está o Papai Noel?" dangerouslySetInnerHTML={{ __html: NOEL_SVG(34) }}/>}<div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== undefined ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : ageMin !== null && ageMin >= 1 ? `HÁ ${ageMin} MIN` : "AGORA"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · {showingPrevious ? "último quadro carregado" : "atualiza a cada ~10 min"}</small>}</div><button className="rc-play" onClick={() => { setCursor(playing ? null : current ?? null); setPlaying(!playing); }} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
 }
