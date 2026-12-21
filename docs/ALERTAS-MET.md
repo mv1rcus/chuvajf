@@ -28,3 +28,7 @@ O leitor deve persistir os IDs processados e marcar um ID só após a ação con
 - `inmet` · Juiz de Fora · `laranja` · Tempestade · início/fim no fuso informado pelo CAP e link do aviso oficial.
 
 Nenhum desses registros envia mensagem ou publica vídeo sozinho.
+
+## Sinais de aproximação e calibração
+
+Os eventos adicionais de aproximação, as fontes Cemaden e INPE/CPTEC, a deduplicação entre sensores e o placar por pluviômetro estão em [Sinais de aproximação e placar de chuva](CHUVA-SENTINELAS.md).
