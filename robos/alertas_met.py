@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 import common
+import chuva_sentinelas
 
 INMET = 'https://apiprevmet3.inmet.gov.br/avisos'
 UA = 'ChuvaJF-alertas/1.0 (+https://github.com/mv1rcus/chuvajf)'
@@ -336,13 +337,16 @@ def main():
     estado = carregar(args.arquivo)
     with ThreadPoolExecutor(max_workers=2) as pool:
         inmet = pool.submit(processar_inmet, estado, common.agora())
+        leituras = pool.submit(chuva_sentinelas.coletar, common.agora())
         try:
             _, mm = common.sinal_portao(consultar_previsao=True)
         except (ValueError, TypeError, AttributeError, KeyError, OSError) as erro:
             print('Chuva: fonte indisponível:', type(erro).__name__)
             mm = None
         inmet.result()
-    atualizar_chuva(estado, mm, common.agora())
+    agora = common.agora()
+    atualizar_chuva(estado, mm, agora)
+    chuva_sentinelas.integrar(estado, agora, *leituras.result())
     estado['eventos'].sort(key=lambda e: e['id'])
     for fonte, dados in estado['fontes'].items():
         print(f'{fonte}: {dados["estado"]}')
