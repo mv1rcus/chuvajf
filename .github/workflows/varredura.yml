@@ -79,7 +79,6 @@ jobs:
         run: python3 portao.py --aggregate-path ../dados-alertas/alertas-v1.json
       - name: Publicar estado de aproximação no agregado
         if: steps.p.outputs.radar_changed == 'true'
-        continue-on-error: true
         run: |
           git -C ../dados-alertas config user.name "mv1rcus"
           git -C ../dados-alertas config user.email "68456420+mv1rcus@users.noreply.github.com"
