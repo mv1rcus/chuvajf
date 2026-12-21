@@ -290,13 +290,38 @@ def fetch_tile(host: str, frame: Frame) -> tuple[int, bytes, int]:
     return frame.timestamp, rgba, width
 
 
+def _aviso_vigente(evento: dict, now: dt.datetime) -> bool:
+    if not evento.get("ativo"):
+        return False
+    expira = evento.get("expira_em")
+    if not isinstance(expira, str):
+        return False
+    try:
+        return dt.datetime.fromisoformat(expira.replace("Z", "+00:00")) > now
+    except (ValueError, TypeError):
+        return False
+
+
+def _limpar_referencia(estado: dict, now: dt.datetime) -> bool:
+    controle = estado.setdefault("controle_radar", {})
+    evento_id = controle.get("evento_ativo")
+    if not evento_id:
+        return False
+    eventos = estado.get("eventos", [])
+    if any(e.get("id") == evento_id and _aviso_vigente(e, now) for e in eventos):
+        return False
+    controle["evento_ativo"] = None
+    return True
+
+
 def aplicar_sinal(estado: dict, sinal: dict | None, frame_time: str,
                    agora: dt.datetime | None = None) -> bool:
     """Merge the radar signal into the public alert aggregate; True if changed."""
     now = (agora or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
     events = estado.setdefault("eventos", [])
     radar_control = estado.setdefault("controle_radar", {})
-    changed = radar_control.get("ultimo_quadro") != frame_time
+    changed = _limpar_referencia(estado, now)
+    changed = radar_control.get("ultimo_quadro") != frame_time or changed
     radar_control["ultimo_quadro"] = frame_time
     current_id = radar_control.get("evento_ativo")
     event = next((e for e in events if e.get("id") == current_id), None) if current_id else None
@@ -315,6 +340,7 @@ def aplicar_sinal(estado: dict, sinal: dict | None, frame_time: str,
         "cobertura": "juiz_de_fora", "ativo": True, **sinal,
         "titulo": f"Chuva {sinal['intensidade']} se aproximando de Juiz de Fora",
         "criado_em": now.isoformat(), "detectado_em": now.isoformat(),
+        "expira_em": (dt.datetime.fromisoformat(frame_time) + dt.timedelta(minutes=35)).isoformat(),
     }
     try:
         from chuva_sentinelas import publicar_aproximacao
@@ -327,7 +353,7 @@ def aplicar_sinal(estado: dict, sinal: dict | None, frame_time: str,
         publicar_aproximacao(estado, event_payload, now)
         after_state = json.dumps(estado, sort_keys=True, ensure_ascii=False)
         active = [e for e in estado.get("eventos", [])
-                  if e.get("tipo") == "chuva_aproximando" and e.get("ativo")
+                  if e.get("tipo") == "chuva_aproximando" and _aviso_vigente(e, now)
                   and "RainViewer" in (e.get("origens") or [e.get("origem")])]
         if active:
             radar_control["evento_ativo"] = active[-1]["id"]
@@ -384,17 +410,18 @@ def atualizar_aggregate(path: str, now: dt.datetime | None = None) -> tuple[bool
         state = json.load(f)
     old_frame = state.get("controle_radar", {}).get("ultimo_quadro")
     current_time = (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    referencia_limpa = _limpar_referencia(state, current_time)
     try:
         frame_time, signal, new_frame = detectar_aproximacao(current_time, old_frame)
     except Exception as exc:
         print("RainViewer: sinal indisponível:", type(exc).__name__)
-        changed = _marcar_fonte(state, "indisponivel", current_time)
+        changed = _marcar_fonte(state, "indisponivel", current_time) or referencia_limpa
         if changed:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(state, f, ensure_ascii=False, indent=2, allow_nan=False)
                 f.write("\n")
         return changed, bool(state.get("controle_radar", {}).get("evento_ativo"))
-    changed = _marcar_fonte(state, "ok", current_time)
+    changed = _marcar_fonte(state, "ok", current_time) or referencia_limpa
     if not new_frame:
         if changed:
             with open(path, "w", encoding="utf-8") as f:
