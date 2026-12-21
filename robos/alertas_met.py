@@ -59,6 +59,19 @@ def fetch(url, limite=8 * 1024 * 1024, timeout=12):
     return bruto
 
 
+def resumo_erro(erro):
+    """Informa a causa de transporte sem expor URLs ou respostas remotas."""
+    if isinstance(erro, HTTPError):
+        return f'HTTPError HTTP {erro.code}'
+    causa = getattr(erro, 'reason', None)
+    if causa is None:
+        if not isinstance(erro, OSError):
+            return type(erro).__name__
+        causa = erro
+    detalhe = re.sub(r'https?://\S+', '[URL]', ' '.join(str(causa).split()))
+    return f'{type(erro).__name__} ({type(causa).__name__}: {detalhe[:120]})'
+
+
 def cobertura(codigos):
     if JF in codigos:
         return 'juiz_de_fora'
@@ -173,6 +186,21 @@ def obter_indice():
     return localizar_indice(json.loads(fetch(INMET + '/ativos')))
 
 
+def fetch_rss():
+    """Uma retentativa curta para falha transitória; não repete HTTP 4xx/429."""
+    url = INMET + '/rss'
+    try:
+        return fetch(url, 2 * 1024 * 1024, timeout=6)
+    except HTTPError as erro:
+        if not 500 <= erro.code < 600:
+            raise
+        print(f'INMET RSS: HTTP {erro.code}; repetindo uma vez')
+    except (OSError, HTTPException) as erro:
+        print('INMET RSS: falha de transporte; repetindo uma vez:', resumo_erro(erro))
+    sleep(2)
+    return fetch(url, 2 * 1024 * 1024, timeout=6)
+
+
 def carregar_cap_rss(id_rss):
     raiz = ler_xml(fetch(f'{INMET}/rss/{id_rss}', 2 * 1024 * 1024, timeout=6))
     codigo = raiz.findtext(NS + 'identifier', '')
@@ -186,7 +214,7 @@ def carregar_cap_rss(id_rss):
 def consultar_rss(antes, agora):
     # Este índice também lista histórico e não informa os municípios de cobertura.
     # Só utilizamos CAPs oficiais individuais e nunca declaramos cobertura completa.
-    raiz = ler_xml(fetch(INMET + '/rss', 2 * 1024 * 1024, timeout=6))
+    raiz = ler_xml(fetch_rss())
     canal = raiz.find('channel') if raiz.tag == 'rss' else None
     if canal is None:
         raise ValueError('índice RSS inválido')
@@ -215,7 +243,7 @@ def consultar_rss(antes, agora):
                             cancelados.add(campos[1])
             except ERROS_FONTE as erro:
                 ultima_falha = max(ultima_falha, id_rss)
-                print('INMET RSS: CAP não confirmado:', type(erro).__name__)
+                print('INMET RSS: CAP não confirmado:', resumo_erro(erro))
     if not atuais:
         raise ValueError('RSS sem CAP confirmado')
     ativos = {}
@@ -232,7 +260,7 @@ def consultar_rss(antes, agora):
         try:
             evento = evento_cap(cap, aviso, agora)
         except ERROS_FONTE as erro:
-            print('INMET RSS: evento não confirmado:', type(erro).__name__)
+            print('INMET RSS: evento não confirmado:', resumo_erro(erro))
             continue
         if evento:
             evento.update(id=chave, detectado_em=anterior['detectado_em'] if anterior else stamp(agora))
@@ -249,7 +277,7 @@ def consultar_inmet(antes, agora):
         print(f'INMET: índice principal HTTP {erro.code}; consultando RSS')
         return consultar_rss(antes, agora)
     except ERROS_FONTE as erro:
-        print('INMET: índice principal falhou; consultando RSS:', type(erro).__name__)
+        print('INMET: índice principal falhou; consultando RSS:', resumo_erro(erro))
         return consultar_rss(antes, agora)
     ativos = {}
     falhas = 0
@@ -261,7 +289,7 @@ def consultar_inmet(antes, agora):
                 if evento:
                     ativos[id_] = evento
             except ERROS_FONTE as erro:
-                print('INMET: registro não confirmado:', type(erro).__name__)
+                print('INMET: registro não confirmado:', resumo_erro(erro))
                 falhas += 1
     return ativos, 'parcial' if falhas else 'ok'
 
@@ -271,7 +299,7 @@ def processar_inmet(estado, agora, consulta=consultar_inmet):
     try:
         novos, situacao = consulta(anteriores, agora)
     except ERROS_FONTE as erro:
-        print('INMET: coleta indisponível:', type(erro).__name__)
+        print('INMET: coleta indisponível:', resumo_erro(erro))
         marcar_fonte(estado, 'inmet', 'indisponivel', agora)
         return
     marcar_fonte(estado, 'inmet', situacao, agora)

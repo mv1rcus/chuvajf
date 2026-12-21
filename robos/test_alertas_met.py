@@ -98,6 +98,54 @@ class TestAlertasMet(unittest.TestCase):
             self.assertEqual(bot.consultar_inmet({}, AGORA), ({}, 'ok'))
         self.assertEqual([chamada.args[0] for chamada in fetch.call_args_list], [bot.INMET + '/ativos'] * 2)
 
+    def test_fallback_rss_retries_once_after_transport_error(self):
+        chamadas_rss = 0
+        conteudo = {bot.INMET + '/rss': rss(123), bot.INMET + '/rss/123': cap()}
+
+        def pedido(url, *_, **__):
+            nonlocal chamadas_rss
+            if url.endswith('/ativos'):
+                raise URLError('rede')
+            if url == bot.INMET + '/rss':
+                chamadas_rss += 1
+                if chamadas_rss == 1:
+                    raise URLError(TimeoutError('timed out'))
+            return conteudo[url]
+
+        estado = estado_vazio()
+        with patch.object(bot, 'sleep') as pausa, patch.object(bot, 'fetch', side_effect=pedido):
+            bot.processar_inmet(estado, AGORA)
+        self.assertEqual(estado['fontes']['inmet']['estado'], 'parcial')
+        self.assertEqual(chamadas_rss, 2)
+        self.assertEqual(pausa.call_count, 2)
+        self.assertEqual([e['fonte_url'].rsplit('/', 1)[-1] for e in estado['eventos']], ['123'])
+
+    def test_fallback_rss_nao_tenta_novamente_http_429(self):
+        chamadas_rss = 0
+
+        def pedido(url, *_, **__):
+            nonlocal chamadas_rss
+            if url.endswith('/ativos'):
+                raise URLError('rede')
+            if url == bot.INMET + '/rss':
+                chamadas_rss += 1
+                raise HTTPError(url, 429, 'rate limit', None, None)
+            raise AssertionError('não deveria buscar CAP depois do HTTP 429')
+
+        with patch.object(bot, 'sleep'), patch.object(bot, 'fetch', side_effect=pedido):
+            with self.assertRaises(HTTPError):
+                bot.consultar_inmet({}, AGORA)
+        self.assertEqual(chamadas_rss, 1)
+
+    def test_resumo_erro_expoe_causa_sem_imprimir_url(self):
+        erro = URLError(TimeoutError('timed out'))
+        self.assertEqual(bot.resumo_erro(erro), 'URLError (TimeoutError: timed out)')
+        detalhe = bot.resumo_erro(URLError('falha em https://example.invalid/path?token=fake'))
+        self.assertNotIn('example.invalid', detalhe)
+        self.assertNotIn('fake', detalhe)
+        http = HTTPError('https://inmet.example/avisos', 429, 'rate limit', None, None)
+        self.assertEqual(bot.resumo_erro(http), 'HTTPError HTTP 429')
+
     def test_nao_tenta_contornar_limite_do_inmet(self):
         erro = HTTPError(bot.INMET + '/ativos', 429, None, None, None)
         with patch.object(bot, 'fetch', side_effect=erro) as fetch:
