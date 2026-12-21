@@ -11,11 +11,11 @@
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-21T22:00:40+00:00"
+      "verificado_em": "2026-12-21T22:15:57+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-21T22:00:40+00:00"
+      "verificado_em": "2026-12-21T22:15:57+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -34,7 +34,7 @@
         "RainViewer"
       ],
       "cobertura": "juiz_de_fora",
-      "ativo": true,
+      "ativo": false,
       "direcao_movimento": "E",
       "direcao_origem": "W",
       "direction_vector_px": {
