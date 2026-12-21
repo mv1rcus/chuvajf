@@ -79,6 +79,7 @@ jobs:
         run: python3 portao.py --aggregate-path ../dados-alertas/alertas-v1.json
       - name: Publicar estado de aproximação no agregado
         if: steps.p.outputs.radar_changed == 'true'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
