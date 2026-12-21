@@ -3,7 +3,7 @@
 **Juiz de Fora de olho no tempo.** Mapa ao vivo de chuva, alagamentos e emergências em Juiz de Fora (MG).
 
 **Site no ar:** https://chuvajf.vercel.app/
-**TikTok:** [@alertajf](https://www.tiktok.com/@alertajf) (nome em troca para ChuvaJF)
+**TikTok:** [@chuvajf.com.br](https://www.tiktok.com/@chuvajf.com.br)
 
 ## O que o site mostra
 
