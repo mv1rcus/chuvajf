@@ -10,11 +10,18 @@ on:
         description: "Forçar varredura mesmo sem chuva (teste)"
         type: boolean
         default: false
+  pull_request:
+    paths:
+      - '.github/workflows/varredura.yml'
+      - 'robos/portao.py'
+      - 'robos/radar_approach.py'
+      - 'robos/test_radar_approach.py'
+      - 'robos/test_portao.py'
 permissions:
   contents: read
   issues: write
 concurrency:
-  group: varredura
+  group: ${{ github.event_name == 'pull_request' && format('varredura-pr-{0}', github.event.pull_request.number) || 'varredura' }}
   cancel-in-progress: false
 env:
   SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
@@ -37,15 +44,53 @@ defaults:
   run:
     working-directory: robos
 jobs:
-  portao:
+  testar-radar:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    outputs:
-      chove: ${{ steps.p.outputs.chove }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Testar detector RainViewer e portão
+        run: |
+          python3 -m unittest discover -s . -p 'test_radar_approach.py' -v
+          python3 -m unittest discover -s . -p 'test_portao.py' -v
+
+  portao:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    concurrency:
+      group: chuvajf-sinais-meteorologicos
+      cancel-in-progress: false
+    outputs:
+      chove: ${{ steps.p.outputs.chove }}
+      radar_changed: ${{ steps.p.outputs.radar_changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: dados-alertas
+          path: dados-alertas
       - id: p
-        run: python3 portao.py
+        run: python3 portao.py --aggregate-path ../dados-alertas/alertas-v1.json
+      - name: Publicar estado de aproximação no agregado
+        if: steps.p.outputs.radar_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C ../dados-alertas config user.name "mv1rcus"
+          git -C ../dados-alertas config user.email "68456420+mv1rcus@users.noreply.github.com"
+          git -C ../dados-alertas add alertas-v1.json
+          if git -C ../dados-alertas diff --cached --quiet; then exit 0; fi
+          git -C ../dados-alertas commit -m 'dados: aproximação de chuva no radar'
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          git -C ../dados-alertas push origin HEAD:refs/heads/dados-alertas
 
   robo1-instagram:
     needs: portao
