@@ -2452,20 +2452,73 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28945",
       "detectado_em": "2026-12-21T13:50:23+00:00"
+    },
+    {
+      "id": "chuva-radar:2026-12-21T21:40:00Z",
+      "tipo": "chuva_aproximando",
+      "origem": "RainViewer",
+      "origens": [
+        "RainViewer"
+      ],
+      "cobertura": "juiz_de_fora",
+      "ativo": true,
+      "direcao_movimento": "E",
+      "direcao_origem": "W",
+      "direction_vector_px": {
+        "dx": 2.17,
+        "dy": -0.12
+      },
+      "distance_km": 16.8,
+      "eta_min": 71,
+      "intensidade": "moderada",
+      "previous_frame_at": "2026-12-21T21:30:00+00:00",
+      "frame_at": "2026-12-21T21:40:00+00:00",
+      "frame_interval_min": 10.0,
+      "track_overlap": 0.921,
+      "center_dry": true,
+      "titulo": "Chuva moderada se aproximando de Juiz de Fora",
+      "criado_em": "2026-12-21T21:41:08.373977+00:00",
+      "detectado_em": "2026-12-21T21:41:08.373977+00:00",
+      "inicio_em": "2026-12-21T21:41:08.373977+00:00",
+      "expira_em": "2026-12-21T22:15:00+00:00",
+      "fonte_url": "https://www.rainviewer.com/",
+      "fonte": "radar",
+      "observado_em": "2026-12-21T21:40:00+00:00"
     }
   ],
   "placar_chuva": {
     "janela_min": 60,
     "retencao_dias": 90,
-    "por_evento": {},
+    "por_evento": {
+      "chuva-radar:2026-12-21T21:40:00Z": {
+        "origem": "RainViewer",
+        "emitido_em": "2026-12-21T21:41:08+00:00",
+        "ate": "2026-12-21T22:41:08+00:00",
+        "resultado": "pendente"
+      }
+    },
     "totais": {
-      "pendente": 0,
+      "pendente": 1,
       "chuva_medida": 0,
       "sem_chuva_medida": 0,
       "inconclusivo": 0
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-21T21:30:00+00:00"
+    "ultimo_quadro": "2026-12-21T21:40:00+00:00",
+    "evento_ativo": "chuva-radar:2026-12-21T21:40:00Z"
+  },
+  "controle_aproximacao": {
+    "direcao_radar": {
+      "rumo": "W",
+      "observado_em": "2026-12-21T21:40:00+00:00"
+    },
+    "episodio": {
+      "id": "chuva-radar:2026-12-21T21:40:00Z",
+      "ultima_evidencia_em": "2026-12-21T21:40:00+00:00",
+      "fontes": [
+        "RainViewer"
+      ]
+    }
   }
 }
