@@ -1,7 +1,9 @@
 import datetime as dt
 import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from contextlib import redirect_stdout
 from io import StringIO
 from unittest.mock import patch
@@ -52,6 +54,30 @@ class PrevisaoTest(unittest.TestCase):
     def test_varredura_forcada_nao_dispara_alerta(self):
         with patch.dict(os.environ, {"FORCAR_VARREDURA": "1"}):
             self.assertEqual(c.sinal_portao(consultar_previsao=True), (True, None))
+
+    def test_radar_abre_portao_e_exporta_mudanca_de_agregado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            aggregate = Path(tmp) / "alertas-v1.json"
+            aggregate.write_text(json.dumps({"eventos": [], "controle_radar": {}}), encoding="utf-8")
+            output = Path(tmp) / "github-output.txt"
+            with (patch.dict(os.environ, {"FORCAR_VARREDURA": "0", "GITHUB_OUTPUT": str(output), "GITHUB_ACTIONS": "false"}),
+                  patch.object(c, "sinal_portao", return_value=(False, 0)),
+                  patch.object(portao.radar, "atualizar_aggregate", return_value=(True, True)),
+                  redirect_stdout(StringIO())):
+                portao.main(["--aggregate-path", str(aggregate)])
+            contents = output.read_text(encoding="utf-8")
+            self.assertIn("chove=true", contents)
+            self.assertIn("radar_changed=true", contents)
+
+    def test_radar_falha_nao_abre_portao_por_si_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            aggregate = Path(tmp) / "alertas-v1.json"
+            aggregate.write_text(json.dumps({"eventos": [], "controle_radar": {}}), encoding="utf-8")
+            with (patch.dict(os.environ, {"FORCAR_VARREDURA": "0", "GITHUB_OUTPUT": "", "GITHUB_ACTIONS": "false"}),
+                  patch.object(c, "sinal_portao", return_value=(False, 0)),
+                  patch.object(portao.radar, "atualizar_aggregate", side_effect=TimeoutError),
+                  redirect_stdout(StringIO())):
+                portao.main(["--aggregate-path", str(aggregate)])
 
     def test_anotacao_sem_perder_output(self):
         saida = StringIO()
