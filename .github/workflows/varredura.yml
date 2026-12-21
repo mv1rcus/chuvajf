@@ -21,7 +21,7 @@ permissions:
   contents: read
   issues: write
 concurrency:
-  group: varredura
+  group: ${{ github.event_name == 'pull_request' && format('varredura-pr-{0}', github.event.pull_request.number) || 'varredura' }}
   cancel-in-progress: false
 env:
   SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
