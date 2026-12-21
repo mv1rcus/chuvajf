@@ -16,6 +16,10 @@
     "inpe_raios": {
       "estado": "ok",
       "verificado_em": "2026-12-21T21:20:29+00:00"
+    },
+    "radar": {
+      "estado": "ok",
+      "verificado_em": "2026-12-21T21:31:16.371210+00:00"
     }
   },
   "controle_chuva": {
@@ -2460,5 +2464,8 @@
       "sem_chuva_medida": 0,
       "inconclusivo": 0
     }
+  },
+  "controle_radar": {
+    "ultimo_quadro": "2026-12-21T21:30:00+00:00"
   }
 }
