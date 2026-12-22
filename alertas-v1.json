@@ -3,7 +3,7 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-22T18:20:30+00:00"
+      "verificado_em": "2026-12-22T18:50:30+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -15,7 +15,7 @@
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-22T18:30:38+00:00"
+      "verificado_em": "2026-12-22T18:50:30+00:00"
     },
     "radar": {
       "estado": "ok",
