@@ -6,12 +6,12 @@
       "verificado_em": "2026-12-22T19:45:29+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-22T19:40:24+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-22T20:05:24+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-22T19:50:29+00:00"
+      "verificado_em": "2026-12-22T20:06:05+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
@@ -159,6 +159,38 @@
       "observado_em": "2026-12-22T19:00:00+00:00",
       "encerrado_em": "2026-12-22T19:11:17.458259+00:00",
       "motivo_encerramento": "sem_aproximacao_confirmada"
+    },
+    {
+      "id": "chuva-radar:2026-12-22T20:00:00Z",
+      "tipo": "chuva_aproximando",
+      "origem": "RainViewer",
+      "origens": [
+        "RainViewer"
+      ],
+      "cobertura": "juiz_de_fora",
+      "ativo": true,
+      "direcao_movimento": "E",
+      "direcao_origem": "W",
+      "direction_vector_px": {
+        "dx": 13.94,
+        "dy": -2.63
+      },
+      "distance_km": 66.1,
+      "eta_min": 41,
+      "intensidade": "moderada",
+      "previous_frame_at": "2026-12-22T19:50:00+00:00",
+      "frame_at": "2026-12-22T20:00:00+00:00",
+      "frame_interval_min": 10.0,
+      "track_overlap": 0.389,
+      "center_dry": true,
+      "titulo": "Chuva moderada se aproximando de Juiz de Fora",
+      "criado_em": "2026-12-22T20:01:43.581228+00:00",
+      "detectado_em": "2026-12-22T20:01:43.581228+00:00",
+      "expira_em": "2026-12-22T20:35:00+00:00",
+      "inicio_em": "2026-12-22T20:01:43.581228+00:00",
+      "fonte_url": "https://www.rainviewer.com/",
+      "fonte": "radar",
+      "observado_em": "2026-12-22T20:00:00+00:00"
     },
     {
       "tipo": "inmet",
@@ -2994,38 +3026,6 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28953",
       "detectado_em": "2026-12-22T13:25:20+00:00"
-    },
-    {
-      "id": "chuva-radar:2026-12-22T20:00:00Z",
-      "tipo": "chuva_aproximando",
-      "origem": "RainViewer",
-      "origens": [
-        "RainViewer"
-      ],
-      "cobertura": "juiz_de_fora",
-      "ativo": true,
-      "direcao_movimento": "E",
-      "direcao_origem": "W",
-      "direction_vector_px": {
-        "dx": 13.94,
-        "dy": -2.63
-      },
-      "distance_km": 66.1,
-      "eta_min": 41,
-      "intensidade": "moderada",
-      "previous_frame_at": "2026-12-22T19:50:00+00:00",
-      "frame_at": "2026-12-22T20:00:00+00:00",
-      "frame_interval_min": 10.0,
-      "track_overlap": 0.389,
-      "center_dry": true,
-      "titulo": "Chuva moderada se aproximando de Juiz de Fora",
-      "criado_em": "2026-12-22T20:01:43.581228+00:00",
-      "detectado_em": "2026-12-22T20:01:43.581228+00:00",
-      "expira_em": "2026-12-22T20:35:00+00:00",
-      "inicio_em": "2026-12-22T20:01:43.581228+00:00",
-      "fonte_url": "https://www.rainviewer.com/",
-      "fonte": "radar",
-      "observado_em": "2026-12-22T20:00:00+00:00"
     }
   ],
   "placar_chuva": {
@@ -3068,7 +3068,8 @@
         "origem": "RainViewer",
         "emitido_em": "2026-12-22T20:01:43+00:00",
         "ate": "2026-12-22T21:01:43+00:00",
-        "resultado": "pendente"
+        "resultado": "pendente",
+        "cobertura": {}
       }
     },
     "totais": {
