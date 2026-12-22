@@ -15,7 +15,7 @@
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-22T17:51:11+00:00"
+      "verificado_em": "2026-12-22T18:10:29+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -3026,171 +3026,16 @@
         "origem": "RainViewer",
         "emitido_em": "2026-12-22T16:21:02+00:00",
         "ate": "2026-12-22T17:21:02+00:00",
-        "resultado": "pendente",
-        "cobertura": {
-          "3605": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T16:30:00+00:00",
-              "2026-12-22T17:30:00+00:00"
-            ]
-          },
-          "3603": {
-            "central": false,
-            "setor": "N",
-            "zero_em": [
-              "2026-12-22T16:40:00+00:00"
-            ]
-          },
-          "3601": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T16:40:00+00:00"
-            ]
-          },
-          "3598": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T16:40:00+00:00"
-            ]
-          },
-          "3775": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T16:50:00+00:00"
-            ]
-          },
-          "3573": {
-            "central": false,
-            "setor": "SW",
-            "zero_em": [
-              "2026-12-22T17:00:00+00:00"
-            ]
-          },
-          "3572": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-22T17:00:00+00:00"
-            ]
-          },
-          "3600": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T17:00:00+00:00"
-            ]
-          },
-          "13599": {
-            "central": false,
-            "setor": "NE",
-            "zero_em": [
-              "2026-12-22T17:00:00+00:00"
-            ]
-          },
-          "3604": {
-            "central": false,
-            "setor": "SE",
-            "zero_em": [
-              "2026-12-22T17:00:00+00:00"
-            ]
-          },
-          "6455": {
-            "central": true,
-            "setor": "SE",
-            "zero_em": [
-              "2026-12-22T17:00:00+00:00"
-            ]
-          },
-          "3597": {
-            "central": false,
-            "setor": "S",
-            "zero_em": [
-              "2026-12-22T17:10:00+00:00"
-            ]
-          },
-          "3579": {
-            "central": false,
-            "setor": "S",
-            "zero_em": [
-              "2026-12-22T17:10:00+00:00"
-            ]
-          },
-          "3606": {
-            "central": true,
-            "setor": "SW",
-            "zero_em": [
-              "2026-12-22T17:10:00+00:00"
-            ]
-          },
-          "3576": {
-            "central": false,
-            "setor": "SW",
-            "zero_em": [
-              "2026-12-22T17:10:00+00:00"
-            ]
-          },
-          "3575": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-22T17:10:00+00:00"
-            ]
-          },
-          "3574": {
-            "central": false,
-            "setor": "E",
-            "zero_em": [
-              "2026-12-22T17:10:00+00:00"
-            ]
-          },
-          "3602": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-22T17:20:00+00:00"
-            ]
-          },
-          "3578": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T17:20:00+00:00"
-            ]
-          },
-          "3656": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-22T17:20:00+00:00"
-            ]
-          },
-          "3577": {
-            "central": true,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-22T17:20:00+00:00"
-            ]
-          },
-          "14214": {
-            "central": true,
-            "setor": "N",
-            "zero_em": [
-              "2026-12-22T17:20:00+00:00"
-            ]
-          }
-        }
+        "resultado": "inconclusivo",
+        "estacoes_com_cobertura": 0,
+        "avaliado_em": "2026-12-22T18:10:29+00:00"
       }
     },
     "totais": {
-      "pendente": 1,
+      "pendente": 0,
       "chuva_medida": 0,
       "sem_chuva_medida": 0,
-      "inconclusivo": 3
+      "inconclusivo": 4
     }
   },
   "controle_radar": {
