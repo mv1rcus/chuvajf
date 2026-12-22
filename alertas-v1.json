@@ -135,28 +135,28 @@
       ],
       "cobertura": "juiz_de_fora",
       "ativo": true,
-      "direcao_movimento": "SE",
-      "direcao_origem": "NW",
+      "direcao_movimento": "E",
+      "direcao_origem": "W",
       "direction_vector_px": {
-        "dx": 0.66,
-        "dy": 0.42
+        "dx": 0.22,
+        "dy": 0.05
       },
-      "distance_km": 24.4,
-      "eta_min": 488,
-      "intensidade": "fraca",
-      "previous_frame_at": "2026-12-22T18:10:00+00:00",
-      "frame_at": "2026-12-22T18:20:00+00:00",
+      "distance_km": 23.9,
+      "eta_min": 1162,
+      "intensidade": "moderada",
+      "previous_frame_at": "2026-12-22T18:20:00+00:00",
+      "frame_at": "2026-12-22T18:30:00+00:00",
       "frame_interval_min": 10.0,
-      "track_overlap": 0.872,
+      "track_overlap": 0.842,
       "center_dry": true,
-      "titulo": "Chuva fraca se aproximando de Juiz de Fora",
+      "titulo": "Chuva moderada se aproximando de Juiz de Fora",
       "criado_em": "2026-12-22T16:21:02.597775+00:00",
       "detectado_em": "2026-12-22T16:21:02.597775+00:00",
-      "expira_em": "2026-12-22T18:55:00+00:00",
+      "expira_em": "2026-12-22T19:05:00+00:00",
       "inicio_em": "2026-12-22T16:21:02.597775+00:00",
       "fonte_url": "https://www.rainviewer.com/",
       "fonte": "radar",
-      "observado_em": "2026-12-22T18:20:00+00:00"
+      "observado_em": "2026-12-22T18:30:00+00:00"
     },
     {
       "tipo": "inmet",
@@ -3039,17 +3039,17 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-22T18:20:00+00:00",
+    "ultimo_quadro": "2026-12-22T18:30:00+00:00",
     "evento_ativo": "chuva-radar:2026-12-22T16:20:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
-      "rumo": "NW",
-      "observado_em": "2026-12-22T18:20:00+00:00"
+      "rumo": "W",
+      "observado_em": "2026-12-22T18:30:00+00:00"
     },
     "episodio": {
       "id": "chuva-radar:2026-12-22T16:20:00Z",
-      "ultima_evidencia_em": "2026-12-22T18:20:00+00:00",
+      "ultima_evidencia_em": "2026-12-22T18:30:00+00:00",
       "fontes": [
         "RainViewer"
       ]
