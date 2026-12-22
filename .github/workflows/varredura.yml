@@ -85,7 +85,19 @@ jobs:
           git -C ../dados-alertas add alertas-v1.json
           if git -C ../dados-alertas diff --cached --quiet; then exit 0; fi
           git -C ../dados-alertas commit -m 'dados: aproximação de chuva no radar'
-          git -C ../dados-alertas push origin HEAD:refs/heads/dados-alertas
+          # Retry the same non-forced push only for the transient GitHub-side error.
+          if push_output=$(git -C ../dados-alertas push origin HEAD:refs/heads/dados-alertas 2>&1); then
+            printf '%s\n' "$push_output"
+          else
+            push_status=$?
+            printf '%s\n' "$push_output" >&2
+            if ! grep -Fq 'remote: fatal error in commit_refs_rules' <<< "$push_output"; then
+              exit "$push_status"
+            fi
+            echo 'Falha temporária no GitHub; repetindo o envio do mesmo commit em 3 segundos.'
+            sleep 3
+            git -C ../dados-alertas push origin HEAD:refs/heads/dados-alertas
+          fi
 
   robo1-instagram:
     needs: portao
