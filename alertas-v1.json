@@ -3,11 +3,11 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-22T20:36:12+00:00"
+      "verificado_em": "2026-12-22T21:01:17+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-22T20:38:50+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-22T21:00:36+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3182,6 +3182,48 @@
             "setor": "NW",
             "zero_em": [
               "2026-12-22T20:50:00+00:00"
+            ]
+          },
+          "3604": {
+            "central": false,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-22T21:00:00+00:00"
+            ]
+          },
+          "13599": {
+            "central": false,
+            "setor": "NE",
+            "zero_em": [
+              "2026-12-22T21:00:00+00:00"
+            ]
+          },
+          "3573": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-22T21:00:00+00:00"
+            ]
+          },
+          "3600": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-22T21:00:00+00:00"
+            ]
+          },
+          "6455": {
+            "central": true,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-22T21:00:00+00:00"
+            ]
+          },
+          "3572": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-22T21:00:00+00:00"
             ]
           }
         }
