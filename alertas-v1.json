@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-23T22:01:29+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-23T22:00:49+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-23T22:05:21+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3713,6 +3713,13 @@
           "6455": {
             "central": true,
             "setor": "SE",
+            "zero_em": [
+              "2026-12-23T22:00:00+00:00"
+            ]
+          },
+          "3572": {
+            "central": false,
+            "setor": "W",
             "zero_em": [
               "2026-12-23T22:00:00+00:00"
             ]
