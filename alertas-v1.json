@@ -2,12 +2,12 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-23T20:31:28+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-23T20:35:35+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-23T20:30:48+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-23T20:35:32+00:00"
     },
     "cemaden": {
       "estado": "ok",
