@@ -2,12 +2,12 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "ok",
-      "verificado_em": "2026-12-23T23:31:00+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-23T23:50:46+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-23T23:45:33+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-23T23:50:43+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3728,7 +3728,8 @@
             "central": false,
             "setor": "NW",
             "zero_em": [
-              "2026-12-23T22:50:00+00:00"
+              "2026-12-23T22:50:00+00:00",
+              "2026-12-23T23:50:00+00:00"
             ]
           },
           "3604": {
