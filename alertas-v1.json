@@ -3,11 +3,11 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T21:36:13+00:00"
+      "verificado_em": "2026-12-23T22:01:29+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-23T21:40:36+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-23T22:00:49+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3679,7 +3679,43 @@
         "emitido_em": "2026-12-23T21:51:23+00:00",
         "ate": "2026-12-23T22:51:23+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3604": {
+            "central": false,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-23T22:00:00+00:00"
+            ]
+          },
+          "3573": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-23T22:00:00+00:00"
+            ]
+          },
+          "13599": {
+            "central": false,
+            "setor": "NE",
+            "zero_em": [
+              "2026-12-23T22:00:00+00:00"
+            ]
+          },
+          "3600": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-23T22:00:00+00:00"
+            ]
+          },
+          "6455": {
+            "central": true,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-23T22:00:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
