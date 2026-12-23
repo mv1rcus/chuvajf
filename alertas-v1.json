@@ -2,8 +2,8 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-23T23:50:46+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-23T23:55:22+00:00"
     },
     "inmet": {
       "estado": "ok",
