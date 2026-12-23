@@ -11,11 +11,11 @@
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T13:05:42+00:00"
+      "verificado_em": "2026-12-23T13:25:21+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T13:05:42+00:00"
+      "verificado_em": "2026-12-23T13:25:21+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -2889,7 +2889,7 @@
         }
       ],
       "quantidade_municipios_mg": 297,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28951",
       "detectado_em": "2026-12-22T12:50:23+00:00"
     },
