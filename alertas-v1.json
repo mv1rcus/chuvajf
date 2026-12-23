@@ -3,7 +3,7 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T15:01:29+00:00"
+      "verificado_em": "2026-12-23T15:30:38+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -3237,7 +3237,7 @@
         }
       ],
       "quantidade_municipios_mg": 817,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28959",
       "detectado_em": "2026-12-23T12:45:24+00:00"
     },
