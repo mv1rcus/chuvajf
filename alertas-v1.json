@@ -11,11 +11,11 @@
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T19:10:57+00:00"
+      "verificado_em": "2026-12-23T19:31:02+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T19:10:57+00:00"
+      "verificado_em": "2026-12-23T19:31:02+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -23,7 +23,7 @@
     }
   },
   "controle_chuva": {
-    "seco_desde": null
+    "seco_desde": "2026-12-23T19:31:02+00:00"
   },
   "eventos": [
     {
@@ -37,7 +37,7 @@
       "detectado_em": "2026-12-23T19:15:31+00:00",
       "mm_proxima_hora": 0.2,
       "fonte_url": "https://open-meteo.com/",
-      "ativo": true
+      "ativo": false
     },
     {
       "id": "chuva-radar:2026-12-21T21:40:00Z",
@@ -3652,7 +3652,15 @@
         "emitido_em": "2026-12-23T19:21:49+00:00",
         "ate": "2026-12-23T20:21:49+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3605": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-23T19:30:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
