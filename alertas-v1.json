@@ -249,7 +249,7 @@
         "RainViewer"
       ],
       "cobertura": "juiz_de_fora",
-      "ativo": true,
+      "ativo": false,
       "direcao_movimento": "SE",
       "direcao_origem": "NW",
       "direction_vector_px": {
@@ -271,7 +271,9 @@
       "inicio_em": "2026-12-23T19:21:49.031438+00:00",
       "fonte_url": "https://www.rainviewer.com/",
       "fonte": "radar",
-      "observado_em": "2026-12-23T19:20:00+00:00"
+      "observado_em": "2026-12-23T19:20:00+00:00",
+      "encerrado_em": "2026-12-23T19:30:46.850802+00:00",
+      "motivo_encerramento": "sem_aproximacao_confirmada"
     },
     {
       "tipo": "inmet",
@@ -3661,8 +3663,8 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-23T19:20:00+00:00",
-    "evento_ativo": "chuva-radar:2026-12-23T19:20:00Z"
+    "ultimo_quadro": "2026-12-23T19:30:00+00:00",
+    "evento_ativo": null
   },
   "controle_aproximacao": {
     "direcao_radar": {
