@@ -6,16 +6,16 @@
       "verificado_em": "2026-12-23T03:06:09+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-23T03:05:29+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-23T03:10:23+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T02:51:52+00:00"
+      "verificado_em": "2026-12-23T03:10:27+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T02:51:52+00:00"
+      "verificado_em": "2026-12-23T03:10:27+00:00"
     },
     "radar": {
       "estado": "ok",
