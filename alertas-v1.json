@@ -27,19 +27,6 @@
   },
   "eventos": [
     {
-      "id": "chuva-jf:2026-12-23T19:15:31+00:00",
-      "tipo": "chuva_prevista",
-      "origem": "Open-Meteo",
-      "cobertura": "juiz_de_fora",
-      "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
-      "inicio_em": "2026-12-23T19:15:31+00:00",
-      "expira_em": "2026-12-23T20:15:31+00:00",
-      "detectado_em": "2026-12-23T19:15:31+00:00",
-      "mm_proxima_hora": 0.2,
-      "fonte_url": "https://open-meteo.com/",
-      "ativo": false
-    },
-    {
       "id": "chuva-radar:2026-12-21T21:40:00Z",
       "tipo": "chuva_aproximando",
       "origem": "RainViewer",
@@ -3719,6 +3706,13 @@
           "6455": {
             "central": true,
             "setor": "SE",
+            "zero_em": [
+              "2026-12-23T20:00:00+00:00"
+            ]
+          },
+          "3572": {
+            "central": false,
+            "setor": "W",
             "zero_em": [
               "2026-12-23T20:00:00+00:00"
             ]
