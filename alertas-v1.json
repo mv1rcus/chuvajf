@@ -2,20 +2,20 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "ok",
-      "verificado_em": "2026-12-23T20:10:38+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-23T20:31:28+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-23T20:25:21+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-23T20:30:48+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T20:10:38+00:00"
+      "verificado_em": "2026-12-23T20:31:28+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-23T20:10:38+00:00"
+      "verificado_em": "2026-12-23T20:31:28+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -23,7 +23,7 @@
     }
   },
   "controle_chuva": {
-    "seco_desde": "2026-12-23T19:31:02+00:00"
+    "seco_desde": null
   },
   "eventos": [
     {
@@ -3644,7 +3644,8 @@
             "central": false,
             "setor": "NW",
             "zero_em": [
-              "2026-12-23T19:30:00+00:00"
+              "2026-12-23T19:30:00+00:00",
+              "2026-12-23T20:30:00+00:00"
             ]
           },
           "3598": {
