@@ -2,7 +2,7 @@
 // Live data (Supabase, weather, official sources) is never cached.
 // Cache version bumped again (v3) so installed PWAs still holding the old
 // design drop every previous cache on activation and pick up the new shell.
-const CACHE = "chuvajf-v3";
+const CACHE = "chuvajf-v4";
 const CACHEABLE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/og-image.png"];
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
