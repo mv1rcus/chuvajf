@@ -411,6 +411,7 @@ section.block{padding:clamp(52px,9vh,96px) 0 8px}
 @media(max-width:640px){
   .row-btn{grid-template-columns:34px 1fr auto;gap:6px 12px;padding:20px 2px}
   .row .status{display:none}
+  .row[data-row="rio"] .status.stale{display:block;grid-column:2 / -1;justify-self:start}
   .row .value b{font-size:30px}
   .detail-in{padding-left:46px}
   .row .name small{font-size:12.5px}
@@ -2391,34 +2392,52 @@ function loadRelatos(){
    risco alto ≥2,5×). A régua não tem cota oficial de
    transbordamento validada, então o risco não é julgado só pelos
    metros — e nada de converter vazão em metro. */
+var RIO_NIVEL_MAX_IDADE = 60 * 60 * 1000;
+var rioNivelTimer;
 var rioState = {
   vazao:SNAP.rio.hoje, normal:SNAP.rio.normal, vazaoSnap:true,
   nivelM:SNAP.rio.nivelM, leitura:Date.parse(SNAP.rio.nivelLeitura),
-  nivel24h:SNAP.rio.nivel24h, serie:SNAP.rio.nivelSerie, nivelSnap:true
+  nivel24h:SNAP.rio.nivel24h, serie:SNAP.rio.nivelSerie
 };
 function renderRio(){
-  var r = rioState, ratio = r.normal > 0 ? r.vazao / r.normal : 1;
+  var r = rioState, agora = Date.now(), idade = agora - r.leitura;
+  var temLeitura = Number.isFinite(r.leitura) && idade >= -60000;
+  var nivelDesatualizado = !temLeitura || idade >= RIO_NIVEL_MAX_IDADE;
+  var leitura = temLeitura ? new Date(r.leitura).toLocaleDateString("pt-BR", {
+    timeZone:"America/Sao_Paulo", day:"2-digit", month:"2-digit", year:"numeric"
+  }) + " às " + hora(r.leitura) : "sem horário válido";
+  clearTimeout(rioNivelTimer);
+  // Muda o selo mesmo com a página aberta e sem resposta da ANA.
+  if(!nivelDesatualizado)
+    rioNivelTimer = setTimeout(renderRio, RIO_NIVEL_MAX_IDADE - idade);
   countUp($("rioVal"), r.nivelM, 2);
-  $("rioUnit").textContent = "metros · leitura das " + hora(r.leitura);
-  var risco, cls;
-  if(ratio >= 2.5){ risco = "Risco alto"; cls = "bad"; }
-  else if(ratio >= 1.6){ risco = "Atenção"; cls = "warn"; }
-  else { risco = "Sem risco"; cls = "ok"; }
-  setStatus("rioStatus", cls, risco);
-  var diffCm = Math.round((r.nivelM - r.nivel24h) * 100);
-  var tendencia = Math.abs(diffCm) <= 2 ? "praticamente estável nas últimas 24h"
-    : (diffCm > 0 ? "subiu " + diffCm + " cm" : "desceu " + Math.abs(diffCm) + " cm") +
-      " nas últimas 24h";
-  $("rioDetail").innerHTML =
-    "O Paraibuna está em <b>" + fmt(r.nivelM, 2) + " m</b> na régua de " +
-    "Marmelos (a ~3 km do centro), leitura das <b>" + hora(r.leitura) +
-    "</b> — " + tendencia + ". <b>" + risco + (cls === "ok" ? " agora" : "") + ":</b> " +
-    "a vazão de hoje é " + fmt(r.vazao, 0) + " m³/s, " +
-    (ratio >= 1 ? fmt(ratio, 1) + "× o normal" : fmt((1 - ratio) * 100, 0) + "% abaixo do normal") +
-    " do rio (normal: " + fmt(r.normal, 0) + " m³/s). Atenção a partir de 1,6× o normal " +
-    "e risco alto a partir de 2,5×. A régua não tem cota oficial de transbordamento " +
-    "validada, por isso o risco é julgado pela vazão, não só pelos metros." +
-    (r.nivelSnap ? " <b>Atualizado às " + SNAP.rio.nivelFoto + ".</b>" : "");
+  $("rioUnit").textContent = nivelDesatualizado
+    ? "m · " + leitura : "metros · leitura das " + hora(r.leitura);
+  if(nivelDesatualizado){
+    setStatus("rioStatus", "warn stale", "Nível desatualizado");
+    $("rioDetail").textContent = (temLeitura ? "Última medição da ANA em Marmelos: " + leitura + ". " :
+      "O horário da última medição da ANA em Marmelos não está disponível. ") +
+      "Sem medição recente, não dá para avaliar o risco atual.";
+  } else {
+    var ratio = r.normal > 0 ? r.vazao / r.normal : 1, risco, cls;
+    if(ratio >= 2.5){ risco = "Risco alto"; cls = "bad"; }
+    else if(ratio >= 1.6){ risco = "Atenção"; cls = "warn"; }
+    else { risco = "Sem risco"; cls = "ok"; }
+    setStatus("rioStatus", cls, risco);
+    var diffCm = Math.round((r.nivelM - r.nivel24h) * 100);
+    var tendencia = Math.abs(diffCm) <= 2 ? "praticamente estável nas últimas 24h"
+      : (diffCm > 0 ? "subiu " + diffCm + " cm" : "desceu " + Math.abs(diffCm) + " cm") +
+        " nas últimas 24h";
+    $("rioDetail").innerHTML =
+      "O Paraibuna está em <b>" + fmt(r.nivelM, 2) + " m</b> na régua de " +
+      "Marmelos (a ~3 km do centro), leitura das <b>" + hora(r.leitura) +
+      "</b> — " + tendencia + ". <b>" + risco + (cls === "ok" ? " agora" : "") + ":</b> " +
+      "a vazão de hoje é " + fmt(r.vazao, 0) + " m³/s, " +
+      (ratio >= 1 ? fmt(ratio, 1) + "× o normal" : fmt((1 - ratio) * 100, 0) + "% abaixo do normal") +
+      " do rio (normal: " + fmt(r.normal, 0) + " m³/s). Atenção a partir de 1,6× o normal " +
+      "e risco alto a partir de 2,5×. A régua não tem cota oficial de transbordamento " +
+      "validada, por isso o risco é julgado pela vazão, não só pelos metros.";
+  }
   var dias = r.serie, mx = Math.max.apply(null, dias) * 1.08,
       mn = Math.min.apply(null, dias) * 0.94;
   var pts = dias.map(function(x, i){
@@ -2427,7 +2446,8 @@ function renderRio(){
   }).join(" ");
   $("rioSpark").innerHTML =
     '<polyline points="' + pts + '" fill="none" stroke="#38e1ff" stroke-width="2.5" stroke-linejoin="round"/>' +
-    '<text x="6" y="12" fill="#647b99" font-size="10" font-family="IBM Plex Mono">NÍVEL · ÚLTIMOS 7 DIAS · MÁX ' +
+    '<text x="6" y="12" fill="#647b99" font-size="10" font-family="IBM Plex Mono">' +
+    (nivelDesatualizado ? 'HISTÓRICO DE NÍVEL · MÁX ' : 'NÍVEL · ÚLTIMOS 7 DIAS · MÁX ') +
     fmt(Math.max.apply(null, dias), 2) + ' M</text>';
 }
 function loadRioNivel(){
@@ -2451,6 +2471,7 @@ function loadRioNivel(){
     if(!pts.length) throw new Error("sem leitura");
     pts.sort(function(a, b){ return a.t - b.t; });
     var ult = pts[pts.length - 1], alvo = ult.t - 24 * 3600000, antes = pts[0];
+    if(ult.t < rioState.leitura){ renderRio(); return; }
     pts.forEach(function(p){ if(Math.abs(p.t - alvo) < Math.abs(antes.t - alvo)) antes = p; });
     rioState.nivelM = ult.m; rioState.leitura = ult.t;
     rioState.nivel24h = antes.m;
@@ -2458,11 +2479,8 @@ function loadRioNivel(){
                         .map(function(p){ return Math.round(p.m * 100) / 100; });
     if(rioState.serie[rioState.serie.length - 1] !== Math.round(ult.m * 100) / 100)
       rioState.serie.push(Math.round(ult.m * 100) / 100);
-    rioState.nivelSnap = false; rioState.nivelFalhou = false;
     renderRio();
-  }).catch(function(){
-    rioState.nivelFalhou = true; renderRio();
-  });
+  }).catch(function(){ renderRio(); });
 }
 function loadRio(){
   var url = "https://flood-api.open-meteo.com/v1/flood?latitude=-21.76&longitude=-43.344" +
