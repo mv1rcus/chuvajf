@@ -2,8 +2,8 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-24T19:50:48+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-24T19:55:38+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -11,7 +11,7 @@
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-24T19:36:16+00:00"
+      "verificado_em": "2026-12-24T19:55:38+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
