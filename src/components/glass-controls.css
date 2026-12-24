@@ -1,6 +1,5 @@
-/* Efeito web: apenas barra superior e controles comuns. O modo alerta,
- * as chamadas de emergência, o mapa e os avisos mantêm o estilo original. */
-.ajf:not(.modo-alerta) .top {
+/* Efeito web na barra superior e nos controles comuns. Especificidade preservada após remover o modo alerta. */
+.ajf.ajf .top {
   background-color: #101e29;
   background-image: linear-gradient(110deg, rgb(108 227 221 / 12%), transparent 60%);
   border-bottom-color: rgb(148 232 226 / 29%);
@@ -9,7 +8,7 @@
   backdrop-filter: none;
 }
 
-.ajf:not(.modo-alerta) :is(.top nav a:not(.emergency), .hero-cta-sec, .head-actions > .primary, .map-toggles .radar-toggle, .map-toggles > a) {
+.ajf.ajf :is(.top nav a:not(.emergency), .hero-cta-sec, .head-actions > .primary, .map-toggles .radar-toggle, .map-toggles > a) {
   background-color: #15303b;
   background-image: linear-gradient(165deg, rgb(210 255 253 / 20%), transparent 60%);
   box-shadow: inset 0 0 0 1px rgb(194 255 250 / 23%), inset 0 1px 0 rgb(242 255 254 / 26%);
@@ -17,41 +16,41 @@
   backdrop-filter: none;
 }
 
-.ajf:not(.modo-alerta) :is(.top nav a:not(.emergency), .hero-cta-sec, .head-actions > .primary, .map-toggles .radar-toggle, .map-toggles > a):hover {
+.ajf.ajf :is(.top nav a:not(.emergency), .hero-cta-sec, .head-actions > .primary, .map-toggles .radar-toggle, .map-toggles > a):hover {
   background-color: #1a3a48;
 }
 
 /* Keep the solid accent under the primary CTA's dark label. */
-.ajf:not(.modo-alerta) .hero-cta-main {
+.ajf.ajf .hero-cta-main {
   background-image: linear-gradient(167deg, #b5fff2, #5bd8ca 42%, #30b8b2 92%);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .ajf:not(.modo-alerta) .top {
+  .ajf.ajf .top {
     background-color: rgb(10 25 34 / 80%);
     -webkit-backdrop-filter: blur(15px) saturate(145%);
     backdrop-filter: blur(15px) saturate(145%);
   }
 
-  .ajf:not(.modo-alerta) :is(.hero-cta-sec, .map-toggles .radar-toggle, .map-toggles > a) {
+  .ajf.ajf :is(.hero-cta-sec, .map-toggles .radar-toggle, .map-toggles > a) {
     background-color: rgb(14 39 49 / 87%);
     -webkit-backdrop-filter: blur(8px) saturate(135%);
     backdrop-filter: blur(8px) saturate(135%);
   }
 
-  .ajf:not(.modo-alerta) :is(.hero-cta-sec, .map-toggles .radar-toggle, .map-toggles > a):hover {
+  .ajf.ajf :is(.hero-cta-sec, .map-toggles .radar-toggle, .map-toggles > a):hover {
     background-color: #1a3a48;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .ajf:not(.modo-alerta) .top {
+  .ajf.ajf .top {
     background-color: #101e29;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
-  .ajf:not(.modo-alerta) :is(.hero-cta-sec, .map-toggles .radar-toggle, .map-toggles > a) {
+  .ajf.ajf :is(.hero-cta-sec, .map-toggles .radar-toggle, .map-toggles > a) {
     background-color: #15303b;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
