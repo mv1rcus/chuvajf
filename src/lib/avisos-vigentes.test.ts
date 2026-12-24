@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { buscarAvisos, ehAvisoDeTemperatura, type Aviso } from "./inmet";
-import { avaliarModoAlerta, imagemTemEcoForte } from "./modoAlerta";
+import { emVigor, priorizarAvisosDeTempo } from "./avisos-vigentes";
 import { lerAvisosSimge } from "./simge";
 
 const agora = Date.parse("2026-12-12T21:00:00-03:00");
@@ -26,43 +26,23 @@ const boletim = (cidades: string, hora = "20:44") =>
 const artigo = (linhas: string, dia = "12") =>
   `<div class="journal-content-article " data-analytics-asset-title="Sábado, ${dia} de dezembro de 2026">${linhas}</div>`;
 
-describe("Modo alerta", () => {
-  it("liga por aviso oficial vigente, inclusive amarelo; usa a maior severidade", () => {
+describe("Avisos vigentes", () => {
+  it("lista os avisos vigentes do maior ao menor nível, sem usar os futuros", () => {
     const amarelo = aviso(agora - MIN, agora + MIN);
     const laranja = aviso(agora, agora + MIN, "Perigo");
     const vermelhoFuturo = aviso(agora + MIN, agora + 2 * MIN, "Grande Perigo");
-    expect(avaliarModoAlerta([amarelo], [], null, agora).ativo).toBe(true);
-    expect(avaliarModoAlerta([amarelo, laranja, vermelhoFuturo], [], null, agora).inmet).toBe(
-      laranja,
-    );
+    expect(priorizarAvisosDeTempo([amarelo, laranja, vermelhoFuturo], agora)).toEqual([laranja, amarelo]);
   });
-  it("não liga por vigência futura, vencida ou não confirmada", () => {
-    expect(
-      avaliarModoAlerta(
-        [
-          aviso(agora + MIN, agora + 2 * MIN),
-          aviso(agora - MIN, agora),
-          aviso(null, agora + MIN),
-          aviso(agora, null),
-        ],
-        [],
-        null,
-        agora,
-      ).ativo,
-    ).toBe(false);
+  it("não trata uma vigência futura, vencida ou não confirmada como ativa", () => {
+    expect(priorizarAvisosDeTempo([
+      aviso(agora + MIN, agora + 2 * MIN), aviso(agora - MIN, agora),
+      aviso(null, agora + MIN), aviso(agora, null),
+    ], agora)).toEqual([]);
   });
-  it("aviso só de temperatura não liga o modo alerta nem vira o aviso em destaque", () => {
-    const calor = {
-      ...aviso(agora - MIN, agora + MIN, "Perigo"),
-      id: "calor",
-      descricao: "Onda de Calor",
-    };
-    expect(avaliarModoAlerta([calor], [], null, agora).ativo).toBe(false);
-    expect(avaliarModoAlerta([calor], [], null, agora).inmet).toBeUndefined();
+  it("deixa avisos só de temperatura para a faixa própria", () => {
+    const calor = { ...aviso(agora - MIN, agora + MIN, "Perigo"), id: "calor", descricao: "Onda de Calor" };
     const chuva = { ...aviso(agora - MIN, agora + MIN), id: "chuva" };
-    const r = avaliarModoAlerta([calor, chuva], [], null, agora);
-    expect(r.ativo).toBe(true);
-    expect(r.inmet).toBe(chuva);
+    expect(priorizarAvisosDeTempo([calor, chuva], agora)).toEqual([chuva]);
   });
   it("classifica só as categorias oficiais de temperatura, preservando o nome", () => {
     expect(ehAvisoDeTemperatura({ descricao: "Onda de Calor" })).toBe(true);
@@ -73,27 +53,6 @@ describe("Modo alerta", () => {
     expect(ehAvisoDeTemperatura({ descricao: "Tempestade com Chuva Intensa" })).toBe(false);
     expect(ehAvisoDeTemperatura({ descricao: "Baixa Umidade" })).toBe(false);
   });
-  it("não toma atraso ou dado ausente por confirmação de chuva forte", () => {
-    expect(
-      avaliarModoAlerta([], [], { instante: agora - 20 * MIN, forte: true }, agora).ativo,
-    ).toBe(true);
-    expect(
-      avaliarModoAlerta([], [], { instante: agora - 30 * MIN, forte: true }, agora).ativo,
-    ).toBe(false);
-    expect(avaliarModoAlerta([], [], { instante: agora + MIN, forte: true }, agora).ativo).toBe(
-      false,
-    );
-    expect(avaliarModoAlerta([], [], { instante: agora, forte: false }, agora).ativo).toBe(false);
-  });
-  it("aceita vermelho escuro e magenta da tabela, ignora azul, transparência e pixels externos", () => {
-    const cores = new Uint8ClampedArray([
-      0, 85, 136, 255, 168, 0, 0, 255, 255, 108, 255, 255, 255, 68, 0, 100,
-    ]);
-    expect(imagemTemEcoForte(cores, [0, 12])).toBe(false);
-    expect(imagemTemEcoForte(cores, [4])).toBe(true);
-    expect(imagemTemEcoForte(cores, [8])).toBe(true);
-    expect(imagemTemEcoForte(cores, [0])).toBe(false);
-  });
 });
 
 describe("SIMGE/IGAM", () => {
@@ -102,8 +61,8 @@ describe("SIMGE/IGAM", () => {
     const avisos = lerAvisosSimge(html, agora);
     expect(avisos).toHaveLength(1);
     expect(avisos[0]?.fimTs).toBe(Date.parse("2026-12-12T22:44:00-03:00"));
-    expect(avaliarModoAlerta([], avisos, null, agora).ativo).toBe(true);
-    expect(avaliarModoAlerta([], avisos, null, avisos[0]!.fimTs).ativo).toBe(false);
+    expect(emVigor(avisos[0]!, agora)).toBe(true);
+    expect(emVigor(avisos[0]!, avisos[0]!.fimTs)).toBe(false);
     expect(lerAvisosSimge(artigo(boletim("Juiz de Fora de Minas")), agora)).toEqual([]);
   });
   it("não reabre alertas de ontem ou de amanhã, mas respeita vigência que cruza meia-noite", () => {

@@ -1,0 +1,132 @@
+/* Abertura inspirada na prévia aprovada: fundo fosco, radar e painel em linhas. */
+html body .ajf {
+  --ink: #f1f5f4;
+  --ink-2: #adc0bf;
+  --ink-3: #a5b9b7;
+  --mint: #79d6bf;
+  --mint-2: #8adbc9;
+  --line: #2e3e42;
+  color: var(--ink);
+  background: #0d151a;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+html body .ajf::before { display: none; }
+html body .ajf .top {
+  height: 64px;
+  border-bottom: 1px solid #29383d;
+  background: #0d151a;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html body .ajf .top .brand { gap: 8px; color: #f1f5f4; font-size: 21px; line-height: 1; letter-spacing: -.045em; }
+html body .ajf .top .brand-icon { color: #79d6bf; width: 27px; height: 30px; background: none; box-shadow: none; }
+html body .ajf .top nav a:not(.emergency) { border: 0; box-shadow: none; background: transparent; color: #bdcdcb; }
+html body .ajf #main { width: calc(100% - clamp(32px, 10.8vw, 112px)); max-width: 1120px; margin: 0 auto; padding: clamp(20px, 3.5vw, 42px) 0 0; }
+html body .ajf .radar-abertura-titulo { align-items: end; margin-bottom: 11px; }
+html body .ajf .eyebrow { color: var(--mint); }
+html body .ajf .radar-abertura-titulo h1 { color: var(--ink); font: 520 clamp(28px, 5vw, 48px)/1.08 system-ui, sans-serif; letter-spacing: -.042em; }
+html body .ajf .radar-abertura .radar-abertura-links a { min-height: 32px; }
+html body .ajf .radar-abertura .rain-map-canvas { height: clamp(238px, 34vh, 390px); overflow: hidden; border: 1px solid #34464a; border-radius: 13px; background: #182a2c; isolation: isolate; }
+html body .ajf .radar-abertura .map-area { background: transparent; }
+html body .ajf .radar-abertura .map-area:not(:has(.rain-map-layout)) { min-height: 238px; height: clamp(238px, 34vh, 390px); border-radius: 13px; background: #182a2c; }
+html body .ajf .radar-abertura .leaflet-container { background: #182a2c; }
+html body .ajf .radar-abertura .dark-base { filter: invert(100%) hue-rotate(145deg) brightness(88%) contrast(82%) saturate(.57); }
+html body .ajf .radar-abertura .leaflet-control-zoom { border: 1px solid #45565a; border-radius: 6px; overflow: hidden; }
+html body .ajf .radar-abertura .leaflet-control-zoom a { color: #ecf9f7; background: #101b20; border-color: #45565a; }
+.radar-sobreposto { position: absolute; top: 10px; left: 10px; z-index: 600; padding: 5px 8px; background: #101b20; border: 1px solid #45565a; border-radius: 6px; color: #e0efec; font-size: .72rem; pointer-events: none; }
+.radar-sobreposto::before { content: '◌'; margin-right: 5px; color: #a6d9cc; }
+.radar-metadados, .radar-acoes { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.radar-metadados { min-height: 28px; padding-top: 3px; color: #adc0bf; font-size: .66rem; }
+.radar-quadro b { color: #e1edea; }
+.radar-mini-escala { display: flex; align-items: center; gap: 4px; }
+.radar-mini-escala i { width: 48px; height: 4px; border-radius: 4px; background: linear-gradient(90deg,#63cde1,#0098d3,#ffbd05,#f96b08,#ed4c4c,#e3a8eb); }
+html body .ajf .radar-acoes { display: block; }
+html body .ajf .radar-acoes .radar-animar,
+html body .ajf .radar-legenda-detalhe > summary,
+html body .ajf .radar-ajustes > summary { color: #a5c4bd; background: none; font-size: .72rem; font-weight: 580; cursor: pointer; min-height: 36px; }
+html body .ajf .radar-legenda-detalhe > summary, html body .ajf .radar-ajustes > summary { padding: 8px 0; }
+html body .ajf .radar-acoes button.radar-animar { border: 0; padding: 2px 8px 2px 0; margin-right: 7px; }
+html body .ajf .radar-legenda-detalhe, html body .ajf .radar-ajustes { display: inline; }
+html body .ajf .radar-legenda-detalhe[open], html body .ajf .radar-ajustes[open] { display: block; }
+html body .ajf .radar-legenda-detalhe > summary, html body .ajf .radar-ajustes > summary { display: inline-block; }
+html body .ajf .radar-legenda-detalhe > summary::after, html body .ajf .radar-ajustes > summary::after { content: ' +'; }
+html body .ajf .radar-legenda-detalhe[open] > summary::after, html body .ajf .radar-ajustes[open] > summary::after { content: ' −'; }
+html body .ajf .radar-legenda-conteudo { padding: 9px 0 0; border-top: 1px solid #29383d; font-size: .75rem; color: #adc0bf; }
+html body .ajf .radar-legenda-conteudo .map-views { position: static; }
+html body .ajf .radar-ajustes .map-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .ajf .radar-ajustes .map-caption { padding: 10px 0 0; color: #ddc6a9; }
+html body .ajf .radar-instrucao { color: #ddc6a9; font-size: .83rem; }
+html body .ajf .situacao-jf { margin: 20px 0 29px; }
+html body .ajf .situacao-topo h2 { color: #f1f5f4; font: 520 clamp(24px, 4.6vw, 34px)/1.08 system-ui, sans-serif; letter-spacing: -.04em; }
+html body .ajf .situacao-topo .eyebrow, html body .ajf .radar-abertura .eyebrow { letter-spacing: .19em; font-size: .63rem; font-weight: 700; }
+html body .ajf .situacao-jf .situacao-linha { border-color: #2e3e42; }
+html body .ajf .situacao-jf summary { min-height: 61px; }
+html body .ajf .situacao-jf summary .situacao-nome { font-size: clamp(.85rem, 3.55vw, 1.1rem); }
+html body .ajf .situacao-jf summary .situacao-status { color: #a0c8ba; }
+html body .ajf .situacao-jf summary .situacao-valor { font-size: clamp(1.56rem, 6.65vw, 2.25rem); font-weight: 300; color: #f1f5f4; }
+html body .ajf .situacao-jf summary .situacao-valor-texto { font-size: clamp(1rem, 5vw, 1.62rem); }
+html body .ajf .situacao-jf .situacao-linha[data-alerta] { background: linear-gradient(90deg,#422128,#251b21); border-color: #624047; border-inline-start-color: #fa6266; }
+html body .ajf .situacao-jf .situacao-linha[data-alerta] .situacao-status { color: #ff9b9d; }
+html body .ajf #alertas-jf { scroll-margin-top: 78px; }
+@media(max-width:510px) {
+  html body .ajf .top { padding-inline: clamp(16px, 5.4vw, 24px); }
+  html body .ajf .radar-abertura-links { gap: 2px 9px; }
+  html body .ajf .radar-abertura-titulo { gap: 3px 7px; }
+  html body .ajf .radar-abertura .rain-map-canvas, html body .ajf .radar-abertura .map-area:not(:has(.rain-map-layout)) { height: 238px; }
+}
+html body .ajf #main > .secao-jf, html body .ajf #main > .streets, html body .ajf #alertas-jf { border-top: 1px solid #2e3e42; margin: 28px 0 0; padding: 23px 0 6px; scroll-margin-top: 78px; }
+html body .ajf .subtitulo-jf, html body .ajf .section-heading h2, html body .ajf .avisos-jf-titulo h2, html body .ajf .weather-summary h2 { color: #f1f5f4; font: 520 clamp(23px, 4.4vw, 32px)/1.12 system-ui, sans-serif; letter-spacing: -.04em; margin: 5px 0 11px; }
+html body .ajf .radar-acoes { display: flex; justify-content: start; align-items: baseline; gap: 0 14px; }
+html body .ajf .radar-acoes details[open] { flex-basis: 100%; }
+html body .ajf .radar-ajustes-conteudo { padding: 9px 0 0; border-top: 1px solid #29383d; }
+html body .ajf .avisos-jf { background: none; border: 0; padding: 0 0 12px; border-radius: 0; box-shadow: none; }
+html body .ajf .avisos-jf-titulo { align-items: baseline; gap: 8px; }
+html body .ajf .avisos-jf-titulo svg { align-self: center; color: #79d6bf; }
+html body .ajf .avisos-jf[data-vigente] .avisos-jf-titulo svg { color: #ffd2a6; }
+html body .ajf .avisos-jf ul { margin: 0 0 11px; padding: 1px 0; list-style: none; }
+html body .ajf .avisos-jf li { border-block-end: 1px solid #3c3c37; border-inline-start: 3px solid #c69262; padding: 9px 11px; background: #241d19; color: #f9e6d5; }
+html body .ajf .avisos-jf p { color: #adc0bf; margin-top: 4px; }
+html body .ajf .abertura-contatos { margin-block: 12px 17px; }
+html body .ajf .abertura-contatos a { border-radius: 5px; border-color: #445356; min-height: 42px; padding-inline: 12px; }
+html body .ajf .faixa-temperatura { margin: 0; background: #241f1b; }
+html body .ajf .official { display: block; background: none; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid #2e3e42; border-radius: 0; }
+html body .ajf .official .official-list { padding: 0; display: block; }
+html body .ajf .official .official-list details { border: 0; border-bottom: 1px solid #2e3e42; background: transparent; border-radius: 0; margin: 0; padding: 10px 0; }
+html body .ajf .official-label { min-height: 32px; padding: 0; color: #d6e5e0; }
+html body .ajf .banner-chuva { margin: 0 0 13px; border-radius: 6px; background: #44272a; box-shadow: none; }
+html body .ajf .section-heading { gap: 11px; margin-bottom: 10px; }
+html body .ajf .community-pill { border: none; border-radius: 0; padding: 0; background: none; color: #a8bcba; }
+html body .ajf .notice { border-radius: 5px; background: #211e1b; color: #ddc6a9; }
+html body .ajf .report-list { border: 0; border-top: 1px solid #2e3e42; border-radius: 0; padding: 13px 0 4px; background: transparent; box-shadow: none; }
+html body .ajf .report-list > input,
+html body .ajf .report-list > select { background: #151f23; border: 1px solid #35464a; border-radius: 6px; min-height: 42px; }
+html body .ajf .report-list .empty { border: 0; min-height: 0; padding: 14px 6px 5px; }
+html body .ajf .report-form { border: 1px solid #35464a; border-radius: 8px; background: #151f23; }
+html body .ajf .dados-jf .verdict { margin: 0 0 10px; padding: 9px 0; background: none; border: 0; border-block: 1px solid #2e3e42; border-radius: 0; box-shadow: none; }
+html body .ajf .dados-jf .environment-cards { grid-template-columns: 1fr; gap: 0; }
+html body .ajf .dados-jf .env-card { background: none; box-shadow: none; border: 0; border-bottom: 1px solid #2e3e42; border-radius: 0; padding: 15px 0; color: #adc0bf; }
+html body .ajf .dados-jf .env-card h3 { margin-block: 3px 5px; color: #ecf2f0; }
+html body .ajf .dados-jf .env-card .big-number { line-height: 1.16; margin-top: 3px; font-weight: 450; }
+html body .ajf .weather { background: none; border-inline: 0; border-bottom: 0; border-radius: 0; box-shadow: none; gap: 9px 24px; }
+html body .ajf .weather-summary, html body .ajf .hours-panel { background: none; padding: 0; }
+html body .ajf .weather-summary > svg { display: none; }
+html body .ajf .hours { margin-block: 12px; }
+html body .ajf .hour { border-radius: 5px; }
+html body .ajf .quem-faz > p { max-width: 65ch; color: #adc0bf; }
+html body .ajf .dc-signup { padding: 12px 0; border: 0; border-block: 1px solid #2e3e42; background: none; border-radius: 0; margin: 14px 0 10px; }
+html body .ajf .dc-signup .dc-signup-btns a { border-radius: 5px; }
+html body .ajf footer { padding: 20px 0 12px; margin-top: 18px; border-top: 1px solid #2e3e42; }
+html body .ajf footer .brand { color: #f1f5f4; }
+html body .ajf .legal { margin: 0; border: 0; padding: 8px 0 20px; background: none; }
+@media(min-width:901px) {
+  html body .ajf .dados-jf .environment-cards { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 25px; }
+  html body .ajf .dados-jf .env-card { grid-column: auto; }
+  html body .ajf .official .official-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+}
+html body .ajf .radar-abertura-titulo h1 { font-weight: 465; }
+html body .ajf .defesa-jf:empty { display: none; }
+html body .ajf .defesa-jf { color: #adc0bf; font-size: .8rem; margin: 0 0 12px; }
+html body .ajf .defesa-jf[data-vigente] { padding: 10px 13px; border-inline-start: 3px solid #c69262; background: #241d19; color: #f9e6d5; }
+html body .ajf .defesa-jf p { margin: 0; }
+html body .ajf .defesa-jf small { display: block; margin-top: 4px; color: #b8bcb8; }
