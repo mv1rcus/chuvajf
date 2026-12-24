@@ -1,8 +1,8 @@
-// ChuvaJF service worker v7 — novo design.
+// ChuvaJF service worker v8 — novo design.
 // Network-first para o shell e assets: quem tem a versão antiga recebe a
 // nova na abertura; cache só como reserva offline. Dados ao vivo nunca
 // são cacheados.
-const CACHE = "chuvajf-v7";
+const CACHE = "chuvajf-v8";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
