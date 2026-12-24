@@ -3385,7 +3385,10 @@ addEventListener("online", refrescaSeVelho);
     try{
       if(window.L && typeof map !== "undefined" && map){
         if(marker) marker.setLatLng([lat,lng]);
-        else marker = L.marker([lat,lng]).addTo(map);
+        else marker = L.circleMarker([lat,lng], {
+          radius:9, color:"#fff", weight:3, fillColor:"#0b837a",
+          fillOpacity:1, interactive:false
+        }).addTo(map);
       }
     }catch(e){}
   }
@@ -3394,6 +3397,7 @@ addEventListener("online", refrescaSeVelho);
     wrap.hidden = !open;
     openBtn.setAttribute("aria-expanded", String(open));
     openBtn.textContent = open ? "Fechar formulário" : "Relatar ocorrência";
+    if(marker && map){ if(open) marker.addTo(map); else map.removeLayer(marker); }
     if(open){
       var inp = form.elements.observed_at;
       var now = new Date(Date.now() - 3*3600000);
@@ -3512,6 +3516,7 @@ addEventListener("online", refrescaSeVelho);
     }).then(function(){
       status.textContent = "Relato publicado como relato da comunidade, não verificado. Não é um chamado de emergência.";
       form.reset(); loc = null; requestId = ""; sendBtn.disabled = true;
+      if(marker){ marker.remove(); marker = null; }
       locNote.textContent = "Ou toque no mapa lá em cima para marcar o local.";
       if(typeof loadRelatos === "function") loadRelatos();
     }).catch(function(err){
