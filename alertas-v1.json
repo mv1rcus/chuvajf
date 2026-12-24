@@ -3,15 +3,15 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-24T19:10:39+00:00"
+      "verificado_em": "2026-12-24T19:36:16+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-24T19:30:41+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-24T19:35:35+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-24T19:20:39+00:00"
+      "verificado_em": "2026-12-24T19:36:16+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
