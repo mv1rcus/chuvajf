@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<script>/* Abre sempre no início: sem restaurar a rolagem anterior nem âncora. */
+try{if("scrollRestoration" in history)history.scrollRestoration="manual";
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+window.scrollTo(0,0);
+addEventListener("DOMContentLoaded",function(){window.scrollTo(0,0)});
+addEventListener("load",function(){window.scrollTo(0,0)});
+addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#04070d">
+<meta name="theme-color" content="#07182b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,7 +57,7 @@
      o ponteiro, sem inclinar), CountUp (painel e %), AnimatedList (previsão e
      bairros), Magnet (botão de WhatsApp do CTA).
    · Scrolltide → maré guiada pelo scroll: seções sobem retas,
-     aurora muda com a rolagem e fio de progresso no topo.
+     aurora muda com a rolagem.
      Sem balanço lateral: placa e blocos sempre estáveis.
    · Landingfolio → hero visual-first: título + coordenadas,
      radar como "product shot" largo na primeira tela, faixa de
@@ -73,14 +80,14 @@
   --pad:clamp(18px,4.5vw,56px); --max:1180px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background:#07182b}
 body{background:
    radial-gradient(90% 620px at 15% 0,rgba(56,225,255,.16),transparent 60%),
    radial-gradient(80% 720px at 92% 1050px,rgba(91,108,255,.16),transparent 62%),
    radial-gradient(85% 780px at 8% 2050px,rgba(14,110,165,.17),transparent 62%),
    radial-gradient(82% 760px at 90% 3050px,rgba(91,108,255,.14),transparent 62%),
    radial-gradient(85% 720px at 12% 4050px,rgba(10,90,140,.15),transparent 62%),
-   linear-gradient(180deg,#06101f,#04070d 30%,#050b18 62%,#04070d);
+   linear-gradient(180deg,#07182b,#04070d 30%,#050b18 62%,#04070d);
   color:var(--ink);font-family:var(--sans);
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -103,7 +110,7 @@ main,footer.site{position:relative;z-index:2}
 .wrap{max-width:var(--max);margin:0 auto;padding-inline:var(--pad)}
 
 /* ---- Hero: SplitText + serifada leve (Refero/Origin) ---- */
-.hero{padding:clamp(22px,5vh,52px) 0 26px;text-align:left}
+.hero{padding:calc(clamp(22px,5vh,52px) + env(safe-area-inset-top,0px)) 0 26px;text-align:left}
 /* Rodapé: aparece só a linha CHUVAJF; clicando nela, o resto
    (contato, termos, aviso legal e privacidade) expande ali mesmo */
 .foot-brand{width:100%;display:flex;align-items:flex-start;justify-content:space-between;
@@ -754,14 +761,10 @@ body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 body::after{content:"";position:fixed;inset:-40px;z-index:70;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 @media(max-width:1300px){body::before{display:none}}
-/* Scrolltide: fio de progresso da maré no topo */
-.tide-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;pointer-events:none;
-  background:linear-gradient(90deg,var(--cyan),#8fb7ff,var(--indigo));
-  transform-origin:0 50%;transform:scaleX(0)}
 /* ---- Hero editorial: GradientWaves (pontos em onda) atrás,
    título SplitText com blur, sub à esquerda e coordenadas/
    fontes em mono à direita, na mesma linha de base ---- */
-.hero{position:relative;padding:clamp(30px,6vh,64px) 0 30px}
+.hero{position:relative;padding:calc(clamp(30px,6vh,64px) + env(safe-area-inset-top,0px)) 0 30px}
 .hero::before{content:"";position:absolute;inset:-30px -10vw auto auto;width:min(760px,90vw);height:340px;
   pointer-events:none;opacity:.55;
   background-image:radial-gradient(circle,rgba(96,205,255,.5) 1.1px,transparent 1.7px);
@@ -1083,7 +1086,7 @@ img,svg,canvas{max-width:100%}
 
 /* ---- Impressão: sem cena fixa por cima do conteúdo ---- */
 @media print{
-  #scene,.scene-fallback,.vignette,.tide-progress{display:none!important}
+  #scene,.scene-fallback,.vignette{display:none!important}
   body{background:#fff;color:#111}
   body::before,body::after{display:none!important}
   .map{height:420px}
@@ -1365,7 +1368,6 @@ img,svg,canvas{max-width:100%}
   </section>
 </main>
 
-<div class="tide-progress" id="tideProgress" aria-hidden="true"></div>
 
 <footer class="site" id="rodape">
   <div class="wrap foot">
@@ -3308,22 +3310,6 @@ $("footBrand").addEventListener("click", function(){
     }
   }
 
-  /* fio de progresso da maré (Scrolltide) */
-  var tide = $("tideProgress");
-  if(tide){
-    var ticking = false;
-    function onScroll(){
-      var y = window.scrollY || 0;
-      var max = document.documentElement.scrollHeight - innerHeight;
-      tide.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
-    }
-    addEventListener("scroll", function(){
-      if(ticking) return; ticking = true;
-      requestAnimationFrame(function(){ ticking = false; onScroll(); });
-    }, {passive:true});
-    addEventListener("resize", onScroll);
-    onScroll();
-  }
 })();
 
 var resizeT = null;

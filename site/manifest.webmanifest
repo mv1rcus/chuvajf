@@ -5,10 +5,10 @@
   "id": "/",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "lang": "pt-BR",
-  "background_color": "#04070d",
-  "theme_color": "#04070d",
+  "background_color": "#07182b",
+  "theme_color": "#07182b",
   "icons": [
     {
       "src": "/icon-192.png",
