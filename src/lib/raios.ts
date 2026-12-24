@@ -40,7 +40,7 @@ function sobreJF(anel: number[][]): boolean {
 }
 
 /** Nome do arquivo mais recente do INPE (janelas de 5 min, UTC), tentando as últimas 6 janelas. */
-async function buscarArquivo(): Promise<Record<string, unknown> | null> {
+async function buscarArquivo(): Promise<{ features: unknown[]; timestamp: string } | null> {
   const base = "https://granizo1.cptec.inpe.br/nowcasting/RAIOS";
   const agora = Date.now() - 8 * 60000;
   for (let i = 0; i < 6; i++) {
@@ -50,7 +50,11 @@ async function buscarArquivo(): Promise<Record<string, unknown> | null> {
     const nome = `RAIOS_${t.getUTCFullYear()}${p(t.getUTCMonth() + 1)}${p(t.getUTCDate())}${p(t.getUTCHours())}${p(t.getUTCMinutes())}.json`;
     try {
       const r = await fetch(`${base}/${t.getUTCFullYear()}/${p(t.getUTCMonth() + 1)}/${nome}`, { signal: AbortSignal.timeout(12000) });
-      if (r.ok) return (await r.json()) as Record<string, unknown>;
+      if (!r.ok) continue;
+      const json: unknown = await r.json();
+      if (json && typeof json === "object" && "features" in json && Array.isArray(json.features)) {
+        return { features: json.features, timestamp: t.toISOString() };
+      }
     } catch { /* tenta a janela anterior */ }
   }
   return null;
@@ -59,20 +63,17 @@ async function buscarArquivo(): Promise<Record<string, unknown> | null> {
 /** Descargas sobre Juiz de Fora na janela mais recente (~5 min). Erro -> lança exceção. */
 export async function buscarRaios(): Promise<Raios> {
   const d = await buscarArquivo();
-  const features = (d as { features?: unknown[] })?.features;
-  if (!Array.isArray(features)) throw new Error("Sem leitura do INPE");
-  let descargas = 0, celulas = 0, atualizado = "";
+  if (!d) throw new Error("Sem leitura do INPE");
+  const { features } = d;
+  let descargas = 0, celulas = 0;
   for (const f of features as { properties?: Record<string, unknown>; geometry?: { coordinates?: number[][][] } }[]) {
-    const anel = f.geometry?.coordinates?.[0];
+    const anel = f?.geometry?.coordinates?.[0];
     if (!Array.isArray(anel) || anel.length < 3) continue;
     if (!sobreJF(anel)) continue;
     celulas += 1;
-    descargas += Number(f.properties?.['count'] ?? 0);
-    atualizado = String(f.properties?.['timestamp'] ?? atualizado);
+    const count = f.properties?.["count"];
+    if (typeof count !== "number" || !Number.isInteger(count) || count < 0) throw new Error("Contagem do INPE inválida");
+    descargas += count;
   }
-  if (!atualizado) {
-    const t = new Date(Date.now() - 8 * 60000);
-    atualizado = t.toISOString();
-  }
-  return { descargas, celulas, atualizado };
-                                                                        }
+  return { descargas, celulas, atualizado: d.timestamp };
+}
