@@ -1,33 +1,69 @@
 {
+  "framework": null,
+  "buildCommand": "for f in site/assets/*.b64; do base64 -d \"$f\" > \"${f%.b64}\"; done && cp public/apple-touch-icon.png public/favicon.ico public/icon-192.png public/icon-512.png public/icon-maskable-512.png public/defesa-civil.json public/vias-ao-vivo.json site/",
+  "outputDirectory": "site",
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https://fnpssjnsljhwdoikfwcu.supabase.co; connect-src 'self' https://fnpssjnsljhwdoikfwcu.supabase.co wss://fnpssjnsljhwdoikfwcu.supabase.co https://api.open-meteo.com https://flood-api.open-meteo.com https://api.rainviewer.com https://*.rainviewer.com https://tile.openstreetmap.org https://services.arcgisonline.com https://data.inpe.br https://granizo1.cptec.inpe.br https://telemetriaws1.ana.gov.br https://resources.cemaden.gov.br https://painelalertas.cemaden.gov.br https://apiprevmet3.inmet.gov.br https://raw.githubusercontent.com https://vitals.vercel-insights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self)" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https://fnpssjnsljhwdoikfwcu.supabase.co; connect-src 'self' https://fnpssjnsljhwdoikfwcu.supabase.co wss://fnpssjnsljhwdoikfwcu.supabase.co https://api.open-meteo.com https://flood-api.open-meteo.com https://api.rainviewer.com https://*.rainviewer.com https://tilecache.rainviewer.com https://tile.openstreetmap.org https://services.arcgisonline.com https://data.inpe.br https://granizo1.cptec.inpe.br https://telemetriaws1.ana.gov.br https://resources.cemaden.gov.br https://painelalertas.cemaden.gov.br https://apiprevmet3.inmet.gov.br https://raw.githubusercontent.com https://vitals.vercel-insights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self)"
+        }
       ]
     },
     {
       "source": "/",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, must-revalidate" },
-        { "key": "Service-Worker-Allowed", "value": "/" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
       ]
     },
     {
       "source": "/manifest.webmanifest",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
     }
   ]
 }

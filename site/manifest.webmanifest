@@ -1,0 +1,30 @@
+{
+  "name": "ChuvaJF | Chuva e relatos em Juiz de Fora",
+  "short_name": "ChuvaJF",
+  "description": "Radar de chuva, nível do Rio Paraibuna e relatos da comunidade em Juiz de Fora.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "background_color": "#04070d",
+  "theme_color": "#04070d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
