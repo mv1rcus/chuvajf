@@ -10,12 +10,12 @@
       "verificado_em": "2026-12-24T18:45:25+00:00"
     },
     "cemaden": {
-      "estado": "ok",
-      "verificado_em": "2026-12-24T18:41:24+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-24T18:57:22+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-24T18:41:24+00:00"
+      "verificado_em": "2026-12-24T18:57:22+00:00"
     },
     "radar": {
       "estado": "ok",
