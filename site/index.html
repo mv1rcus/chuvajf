@@ -80,12 +80,13 @@ addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});<
   --pad:clamp(18px,4.5vw,56px); --max:1180px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{--top-blue:#106a96;--top-inset:env(safe-area-inset-top,0px);
+html{--top-blue:#106a96;
   scroll-behavior:smooth;background:var(--top-blue)}
-/* No app instalado no iPhone a barra nativa deixa a página aparecer por trás.
-   Pinta só essa área, sem deslocar o conteúdo e sem bloquear toques. */
-.ios-status-bg{position:fixed;inset:0 0 auto;height:var(--top-inset);
-  z-index:2000;background:var(--top-blue);pointer-events:none}
+/* Pinta o fundo nas áreas seguras do aparelho, sem bloquear toques. */
+.safe-area-bg{position:fixed;left:0;right:0;z-index:2000;
+  background:var(--top-blue);pointer-events:none}
+.safe-area-bg.top{top:0;height:env(safe-area-inset-top,0px)}
+.safe-area-bg.bottom{bottom:0;height:env(safe-area-inset-bottom,0px)}
 body{background:
    radial-gradient(90% 620px at 15% 0,rgba(56,225,255,.16),transparent 60%),
    radial-gradient(80% 720px at 92% 1050px,rgba(91,108,255,.16),transparent 62%),
@@ -207,20 +208,12 @@ h1 em{font-style:italic}
 .temp-legend small{display:block;color:#9db2cc;margin-top:4px;font-size:10.5px;line-height:1.35}
 /* térmico contínuo: imagem interpolada (canvas), sem círculos */
 .temp-overlay{image-rendering:auto}
-/* nomes por cima do térmico: camada só de rótulos (cidades, bairros
-   e ruas) em branco com halo escuro, para nada ficar escondido
-   embaixo do laranja. A base embaixo também ganha contraste no
-   modo temperatura, para as ruas aparecerem através da cor. */
-#leafletMap .temp-labels{filter:brightness(1.12) contrast(1.15)}
 .map.temp-mode #leafletMap .dark-base{
   filter:invert(1) hue-rotate(180deg) saturate(.1) brightness(1.18) contrast(1.5)}
 .map.temp-mode #leafletMap .base-img{filter:brightness(1.45) contrast(1.55) saturate(.25)}
 .map.temp-mode .leaflet-tooltip{display:none}
 .temp-icon{background:transparent;border:0;text-align:center}
 .temp-city{display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
-.temp-city .nome{font-size:11px;font-weight:700;color:#fff;white-space:nowrap;
-  text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.7)}
-.temp-city.jf .nome{font-size:14px}
 .temp-city.jf .temp-lbl{font-size:15px;padding:3px 9px;border-radius:6px}
 .temp-lbl{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;color:#d81e26;
   background:#fff;border-radius:5px;padding:2px 6px;text-align:center;line-height:1.25;
@@ -896,21 +889,17 @@ footer.site{padding-bottom:64px}
 }
 
 
-/* ---- Temperatura refeita (estilo clima): térmico suave, nomes
-   brancos legíveis por cima, graus em selo de vidro ---- */
+/* ---- Temperatura refeita (estilo clima): térmico suave,
+   graus em selo de vidro ---- */
 .temp-overlay{filter:saturate(1.06)}
-#leafletMap .temp-labels{filter:brightness(2) contrast(1.05) drop-shadow(0 1px 2px rgba(2,8,18,.75))}
 .map.temp-mode #leafletMap .dark-base{filter:invert(1) hue-rotate(180deg) saturate(.08) brightness(.92) contrast(1.12)}
 .map.temp-mode #leafletMap .base-img{filter:brightness(1.06) contrast(1.12) saturate(.3)}
 .temp-city{gap:3px}
-.temp-city .nome{font-size:11.5px;font-weight:600;letter-spacing:.01em;
-  text-shadow:0 1px 3px rgba(2,8,18,.95),0 0 10px rgba(2,8,18,.8),0 0 3px rgba(2,8,18,.9)}
 .temp-lbl{font-size:13px;font-weight:700;color:#fff;line-height:1;
   background:rgba(7,14,28,.74);border:1px solid rgba(255,255,255,.42);
   border-radius:999px;padding:5px 10px;
   box-shadow:0 8px 22px rgba(2,8,18,.5),inset 0 1px 0 rgba(255,255,255,.28);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.temp-city.jf .nome{font-size:14px;font-weight:700}
 .temp-city.jf .temp-lbl{font-size:16px;padding:6px 13px;border-color:rgba(56,225,255,.75);
   box-shadow:0 10px 26px rgba(2,8,18,.55),0 0 0 3px rgba(56,225,255,.22),inset 0 1px 0 rgba(255,255,255,.3)}
 /* sem rolagem lateral no celular */
@@ -965,7 +954,7 @@ img,svg,canvas{max-width:100%}
 /* ---- Tablet 768–1023: uma coluna confortável, nada apertado ---- */
 @media(min-width:641px) and (max-width:1023px){
   :root{--pad:clamp(24px,4.5vw,40px)}
-  .hero{padding-top:clamp(26px,4.5vh,44px)}
+  .hero{padding-top:calc(clamp(26px,4.5vh,44px) + env(safe-area-inset-top,0px))}
   .hero-row{gap:14px 32px}
   .hero-sub{max-width:560px}
   .hero-meta{text-align:left}
@@ -993,7 +982,7 @@ img,svg,canvas{max-width:100%}
 
 /* ---- Celular 481–640 ---- */
 @media(max-width:640px){
-  .hero{padding:22px 0 20px}
+  .hero{padding:calc(22px + env(safe-area-inset-top,0px)) 0 20px}
   .hero-row{margin-top:16px;gap:12px}
   .hero-meta{gap:3px}
   .hm-src{line-height:1.6}
@@ -1084,7 +1073,7 @@ img,svg,canvas{max-width:100%}
 
 /* ---- Celular deitado / janela baixa: mapa não engole a tela ---- */
 @media(max-height:520px) and (min-width:641px){
-  .hero{padding:18px 0 16px}
+  .hero{padding:calc(18px + env(safe-area-inset-top,0px)) 0 16px}
   .map{height:clamp(330px,74vh,480px)}
   section.block{padding:44px 0 6px}
 }
@@ -1121,7 +1110,8 @@ img,svg,canvas{max-width:100%}
 </style>
 </head>
 <body>
-<div class="ios-status-bg" aria-hidden="true"></div>
+<div class="safe-area-bg top" aria-hidden="true"></div>
+<div class="safe-area-bg bottom" aria-hidden="true"></div>
 <div class="scene-fallback" aria-hidden="true"></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
@@ -1803,7 +1793,7 @@ function sampleFrame(host, frame){
 
 var mapMode = "chuva";
 var map = null, viasLayer = null, relatosLayer = null, radarLayer = null, radarUrlAtual = "";
-var baseRegiao = null, baseCidade = null, radarFotoLayer = null, labelsLayer = null;
+var baseRegiao = null, baseCidade = null, radarFotoLayer = null;
 function updateRadarLayer(){
   /* Camada de chuva sempre visível (sem toggle, pedido do Marcus):
      tiles RainViewer na escala do site atual, por cima das ruas. */
@@ -1925,20 +1915,6 @@ function initMap(){
     if(++tileErros >= 6 && map.hasLayer(baseTiles)) map.removeLayer(baseTiles);
   });
   baseTiles.on("tileload", function(){ tileErros = 0; });
-  /* Camada só de nomes (cidades, bairros, ruas) num pane acima do
-     térmico (overlayPane=400) e abaixo dos pins (markerPane=600):
-     entra só no modo Temperatura, para os nomes nunca ficarem
-     escondidos embaixo do laranja. */
-  map.createPane("labelsPane");
-  map.getPane("labelsPane").style.zIndex = 450;
-  map.getPane("labelsPane").style.pointerEvents = "none";
-  labelsLayer = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-    {maxZoom:18, pane:"labelsPane", className:"temp-labels"});
-  var rotuloErros = 0;
-  labelsLayer.on("tileerror", function(){
-    if(++rotuloErros >= 6 && map.hasLayer(labelsLayer)) map.removeLayer(labelsLayer);
-  });
   radarFotoLayer = L.imageOverlay("assets/radar-foto.png",
     [[-24.527135,-45],[-19.311143,-42.1875]],
     {opacity:.55, zIndex:400, interactive:false}).addTo(map);
@@ -2036,11 +2012,9 @@ function renderTemp(pts, cidades, meta){
   if(!map || !window.L) return;
   if(tempLayer) map.removeLayer(tempLayer);
   tempLayer = L.layerGroup();
-  /* Opacidade abaixo de 1 de propósito: o térmico fica vivo, mas
-     as ruas da base aparecem através dele; os nomes vêm da
-     camada de rótulos por cima (labelsPane). */
+  /* A transparência preserva as ruas e os nomes do mapa base. */
   L.imageOverlay(tempCanvasUrl(pts), TEMP_BOUNDS,
-    {opacity:.6, interactive:false, className:"temp-overlay"}).addTo(tempLayer);
+    {opacity:.45, interactive:false, className:"temp-overlay"}).addTo(tempLayer);
   cidades.forEach(function(c){
     var jf = c[0] === "Juiz de Fora";
     /* Selo de vidro escuro com o grau, nome branco embaixo.
@@ -2049,8 +2023,7 @@ function renderTemp(pts, cidades, meta){
     L.marker([c[1], c[2]], {interactive:false, keyboard:false, zIndexOffset:1000,
       icon:L.divIcon({className:"temp-icon",
         html:'<div class="temp-city' + (jf ? " jf" : "") + '">' +
-          '<span class="temp-lbl">' + Math.round(c[3]) + "°</span>" +
-          '<span class="nome">' + esc(c[0]) + "</span></div>",
+          '<span class="temp-lbl">' + Math.round(c[3]) + "°</span></div>",
         iconSize:[120,40], iconAnchor:[60, jf ? 80 : 44]})
     }).addTo(tempLayer);
   });
@@ -2087,13 +2060,11 @@ function setMapMode(mode){
   if(temp){
     if(radarLayer) map.removeLayer(radarLayer);
     if(radarFotoLayer) map.removeLayer(radarFotoLayer);
-    if(labelsLayer) labelsLayer.addTo(map);
     renderTemp(TEMP_SNAP.pts, TEMP_SNAP.cidades,
       "atualizado às " + TEMP_SNAP.hora);
     loadTemp();
   } else {
     if(tempLayer) map.removeLayer(tempLayer);
-    if(labelsLayer) map.removeLayer(labelsLayer);
     if(radar.live){ radarUrlAtual = ""; updateRadarLayer(); }
     else if(radarLayer) radarLayer.addTo(map);
     else if(radarFotoLayer) radarFotoLayer.addTo(map);
