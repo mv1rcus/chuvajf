@@ -50,9 +50,29 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
   const natal = !modoAlerta && temaNatalAtivo() && noelNoMapa();
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { scrollWheelZoom: false }).setView([-21.7642, -43.3503], 9);
-    const base = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, className: "dark-base", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
-    base.on("tileerror", () => setBasemapError(true));
+    const m = L.map(el.current, { scrollWheelZoom: false }).setView([-21.7642, -43.3503], 10);
+    // Mapa base escuro de verdade (Esri World Dark Gray): ruas e cidades
+    // legíveis no celular, sem depender de filtro invertendo mapa claro
+    // (era o que deixava o mapa branco/lavado no aparelho do Marcus).
+    const base = L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, className: "dark-base", attribution: 'Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
+    // Nomes de cidades/bairros numa camada acima do radar, pra chuva não
+    // apagar os nomes. Os rótulos vêm escuros; o CSS inverte pra claro.
+    if (!m.getPane("rotulos")) {
+      const pane = m.createPane("rotulos");
+      pane.style.zIndex = "450";
+      pane.style.pointerEvents = "none";
+    }
+    L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, pane: "rotulos", className: "dark-labels" }).addTo(m);
+    // Reserva: se a Esri falhar, volta pro OpenStreetMap invertido.
+    let errosBase = 0;
+    let reserva: L.TileLayer | null = null;
+    base.on("tileerror", () => {
+      errosBase += 1;
+      if (errosBase >= 3 && !reserva) {
+        reserva = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, className: "dark-base-reserva", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
+        setBasemapError(true);
+      }
+    });
     L.circleMarker([-21.7642, -43.3503], { color: "#e0fafa", fillColor: "#22aaa8", fillOpacity: 1, radius: 6, weight: 2 }).bindTooltip("Juiz de Fora", { permanent: true, direction: "right" }).addTo(m);
     markers.current = L.layerGroup().addTo(m); map.current = m;
     const resize = new ResizeObserver(() => m.invalidateSize()); resize.observe(el.current);
@@ -221,14 +241,16 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
     if (selectedLayer.current) { group.removeLayer(selectedLayer.current); selectedLayer.current = null; }
     if (selected) selectedLayer.current = L.circleMarker([selected.lat, selected.lng], { color: "#127e86", fillColor: "#127e86", fillOpacity: .3, radius: 13 }).bindTooltip("Local selecionado").addTo(group);
   }, [pontos, selected]);
-  // Ruas interditadas AO VIVO (PJF em Alerta / Waze): a camada começa desligada e mostra
-  // só o que está interditado agora, não pins fixos nossos (pedido do Marcus, 10/12/2026).
+  // Ruas interditadas AO VIVO (PJF em Alerta / Waze): marcadas no mapa por
+  // padrão (pedido do Marcus, 23/12/2026), só o que está interditado agora.
   const vias = useRef<L.LayerGroup | null>(null);
   useEffect(() => {
     const m = map.current; if (!m || !showVias) return;
     const g = L.layerGroup().addTo(m); vias.current = g;
     (viasAoVivo ?? []).forEach(v => {
-      const icon = L.divIcon({ className: "", html: `<div class="via-pin" style="background:#8f1d1d">🚧</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+      const icon = L.divIcon({ className: "", html: `<div class="via-pin" style="background:#b91c1c">🚧</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+      // Halo vermelho sob o pino, pra interdição saltar sobre o mapa escuro e o radar.
+      L.circleMarker([v.lat, v.lon], { color: "#ef4444", weight: 2, fillColor: "#ef4444", fillOpacity: .25, radius: 16, interactive: false }).addTo(g);
       const popup = document.createElement("div"); popup.className = "via-popup";
       const tag = document.createElement("small"); tag.className = "via-tag"; tag.textContent = "🚧 Interditada agora";
       const rua = document.createElement("strong"); rua.textContent = v.rua;
@@ -244,7 +266,7 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
       const aprox = document.createElement("small"); aprox.className = "via-aprox";
       aprox.textContent = "Posição aproximada.";
       popup.append(fonte, aprox);
-      L.marker([v.lat, v.lon], { icon, zIndexOffset: -100, title: v.rua, alt: `Via interditada agora: ${v.rua}` }).bindPopup(popup, { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) }).addTo(g);
+      L.marker([v.lat, v.lon], { icon, zIndexOffset: 500, title: v.rua, alt: `Via interditada agora: ${v.rua}` }).bindPopup(popup, { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) }).addTo(g);
     });
     return () => { g.remove(); vias.current = null; };
   }, [showVias, viasAoVivo]);
