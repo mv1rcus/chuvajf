@@ -80,7 +80,8 @@ addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});<
   --pad:clamp(18px,4.5vw,56px); --max:1180px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:#106a96}
+html{--top-blue:#106a96;
+  scroll-behavior:smooth;background:var(--top-blue)}
 body{background:
    radial-gradient(90% 620px at 15% 0,rgba(56,225,255,.16),transparent 60%),
    radial-gradient(80% 720px at 92% 1050px,rgba(91,108,255,.16),transparent 62%),
@@ -98,12 +99,14 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---- Cena fixa: aurora + chuva em profundidade (nunca no fluxo) ---- */
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* A mesma cena continua pelas bordas quando a barra do Safari muda de tamanho. */
+@supports(height:100lvh){#scene,.scene-fallback{height:100lvh}}
 .scene-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
    radial-gradient(90% 55% at 18% -5%,rgba(56,225,255,.20),transparent 60%),
    radial-gradient(80% 50% at 88% 8%,rgba(91,108,255,.22),transparent 62%),
    radial-gradient(120% 70% at 50% 115%,rgba(10,60,110,.35),transparent 65%),
-   linear-gradient(180deg,#106a96,#04070d 55%,#03060b)}
+   linear-gradient(180deg,#106a96,#04070d 55%,#142054)}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(115% 90% at 50% 40%,transparent 55%,rgba(2,5,10,.55))}
 main,footer.site{position:relative;z-index:2}
@@ -202,20 +205,12 @@ h1 em{font-style:italic}
 .temp-legend small{display:block;color:#9db2cc;margin-top:4px;font-size:10.5px;line-height:1.35}
 /* térmico contínuo: imagem interpolada (canvas), sem círculos */
 .temp-overlay{image-rendering:auto}
-/* nomes por cima do térmico: camada só de rótulos (cidades, bairros
-   e ruas) em branco com halo escuro, para nada ficar escondido
-   embaixo do laranja. A base embaixo também ganha contraste no
-   modo temperatura, para as ruas aparecerem através da cor. */
-#leafletMap .temp-labels{filter:brightness(1.12) contrast(1.15)}
 .map.temp-mode #leafletMap .dark-base{
   filter:invert(1) hue-rotate(180deg) saturate(.1) brightness(1.18) contrast(1.5)}
 .map.temp-mode #leafletMap .base-img{filter:brightness(1.45) contrast(1.55) saturate(.25)}
 .map.temp-mode .leaflet-tooltip{display:none}
 .temp-icon{background:transparent;border:0;text-align:center}
 .temp-city{display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
-.temp-city .nome{font-size:11px;font-weight:700;color:#fff;white-space:nowrap;
-  text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.7)}
-.temp-city.jf .nome{font-size:14px}
 .temp-city.jf .temp-lbl{font-size:15px;padding:3px 9px;border-radius:6px}
 .temp-lbl{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:800;color:#d81e26;
   background:#fff;border-radius:5px;padding:2px 6px;text-align:center;line-height:1.25;
@@ -891,21 +886,17 @@ footer.site{padding-bottom:64px}
 }
 
 
-/* ---- Temperatura refeita (estilo clima): térmico suave, nomes
-   brancos legíveis por cima, graus em selo de vidro ---- */
+/* ---- Temperatura refeita (estilo clima): térmico suave,
+   graus em selo de vidro ---- */
 .temp-overlay{filter:saturate(1.06)}
-#leafletMap .temp-labels{filter:brightness(2) contrast(1.05) drop-shadow(0 1px 2px rgba(2,8,18,.75))}
 .map.temp-mode #leafletMap .dark-base{filter:invert(1) hue-rotate(180deg) saturate(.08) brightness(.92) contrast(1.12)}
 .map.temp-mode #leafletMap .base-img{filter:brightness(1.06) contrast(1.12) saturate(.3)}
 .temp-city{gap:3px}
-.temp-city .nome{font-size:11.5px;font-weight:600;letter-spacing:.01em;
-  text-shadow:0 1px 3px rgba(2,8,18,.95),0 0 10px rgba(2,8,18,.8),0 0 3px rgba(2,8,18,.9)}
 .temp-lbl{font-size:13px;font-weight:700;color:#fff;line-height:1;
   background:rgba(7,14,28,.74);border:1px solid rgba(255,255,255,.42);
   border-radius:999px;padding:5px 10px;
   box-shadow:0 8px 22px rgba(2,8,18,.5),inset 0 1px 0 rgba(255,255,255,.28);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.temp-city.jf .nome{font-size:14px;font-weight:700}
 .temp-city.jf .temp-lbl{font-size:16px;padding:6px 13px;border-color:rgba(56,225,255,.75);
   box-shadow:0 10px 26px rgba(2,8,18,.55),0 0 0 3px rgba(56,225,255,.22),inset 0 1px 0 rgba(255,255,255,.3)}
 /* sem rolagem lateral no celular */
@@ -960,7 +951,7 @@ img,svg,canvas{max-width:100%}
 /* ---- Tablet 768–1023: uma coluna confortável, nada apertado ---- */
 @media(min-width:641px) and (max-width:1023px){
   :root{--pad:clamp(24px,4.5vw,40px)}
-  .hero{padding-top:clamp(26px,4.5vh,44px)}
+  .hero{padding-top:calc(clamp(26px,4.5vh,44px) + env(safe-area-inset-top,0px))}
   .hero-row{gap:14px 32px}
   .hero-sub{max-width:560px}
   .hero-meta{text-align:left}
@@ -988,7 +979,7 @@ img,svg,canvas{max-width:100%}
 
 /* ---- Celular 481–640 ---- */
 @media(max-width:640px){
-  .hero{padding:22px 0 20px}
+  .hero{padding:calc(22px + env(safe-area-inset-top,0px)) 0 20px}
   .hero-row{margin-top:16px;gap:12px}
   .hero-meta{gap:3px}
   .hm-src{line-height:1.6}
@@ -1079,7 +1070,7 @@ img,svg,canvas{max-width:100%}
 
 /* ---- Celular deitado / janela baixa: mapa não engole a tela ---- */
 @media(max-height:520px) and (min-width:641px){
-  .hero{padding:18px 0 16px}
+  .hero{padding:calc(18px + env(safe-area-inset-top,0px)) 0 16px}
   .map{height:clamp(330px,74vh,480px)}
   section.block{padding:44px 0 6px}
 }
@@ -1187,7 +1178,7 @@ img,svg,canvas{max-width:100%}
         </div>
         <div class="mf-pins">
           <ul class="pin-legend">
-            <li><span class="pin-sw" style="background:#8f1d1d">🚧</span><b>Rua interditada</b><small id="viasCount"></small></li>
+            <li><span class="pin-sw" style="background:#8f1d1d"><svg viewBox="0 0 24 24" width="75%" height="75%" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5m16 5v-5M3 6h18v7H3zM5 12l5-5m2 5 5-5m2 5 2-2"/></svg></span><b>Rua interditada</b><small id="viasCount"></small></li>
             <li><span class="pin-sw" style="background:#137eac">🌊</span><b>Alagamento</b><small id="relatosCount"></small></li>
             <li><span class="pin-sw pin-sw-desl" aria-hidden="true"><span><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 10 5l4.5 7L17 8l5 12Z" fill="#fff"/></svg></span></span><b>Deslizamento</b><small id="deslCount">nenhum relato · às 23:05</small></li>
           </ul>
@@ -1358,13 +1349,13 @@ img,svg,canvas{max-width:100%}
       <p>Alertas oficiais da Defesa Civil no seu celular, de graça — o mesmo canal que a Prefeitura usa para avisar a cidade.</p>
     </div>
     <div class="cta-btns">
-      <a class="btn-wa" href="https://wa.me/556120344611" target="_blank" rel="noopener">
+      <a class="btn-wa" href="https://wa.me/556120344611">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
         Receber alertas no WhatsApp
       </a>
       <a class="btn-sms" href="sms:40199">SMS 40199 · envie seu CEP</a>
     </div>
-    <div class="cta-meta"><span>Defesa Civil Alerta · gratuito</span><span aria-hidden="true">·</span><span>Emergência: <a href="tel:199">ligue 199</a></span></div>
+    <div class="cta-meta"><span>Defesa Civil Alerta · gratuito</span><span>Se o app não abrir: WhatsApp (61) 2034-4611 ou SMS para 40199 com seu CEP.</span><span>Emergência: <a href="tel:199">ligue 199</a></span></div>
   </section>
 </main>
 
@@ -1385,12 +1376,12 @@ img,svg,canvas{max-width:100%}
     <div class="contato">
       <span class="contato-k">Contato</span>
       <div class="contato-btns">
-        <a class="contato-ig" data-app="instagram://user?username=chuvajf.com.br" href="https://www.instagram.com/chuvajf.com.br/" target="_blank" rel="noopener noreferrer"
+        <a class="contato-ig" data-app="instagram://user?username=chuvajf.com.br" data-package="com.instagram.android" href="https://www.instagram.com/chuvajf.com.br/" target="_blank" rel="noopener noreferrer"
            aria-label="Instagram do CHUVAJF, @chuvajf.com.br">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" stroke="none"/></svg>
           <span class="c-txt"><b>Instagram</b><small>@chuvajf.com.br</small></span>
         </a>
-        <a class="contato-tt" data-app="tiktok://user?username=chuvajf.com.br" href="https://www.tiktok.com/@chuvajf.com.br" target="_blank" rel="noopener noreferrer"
+        <a class="contato-tt" data-app="snssdk1233://user/profile/7699863162976601094" data-package="com.zhiliaoapp.musically" href="https://www.tiktok.com/@chuvajf.com.br" target="_blank" rel="noopener noreferrer"
            aria-label="TikTok do CHUVAJF, @chuvajf.com.br">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29-.05.59 0 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1Z"/></svg>
           <span class="c-txt"><b>TikTok</b><small>@chuvajf.com.br</small></span>
@@ -1548,8 +1539,9 @@ document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
     /* teto menor no toque: aurora suave sem pesar no iPhone */
     var dpr = Math.min(devicePixelRatio || 1,
       window.matchMedia("(pointer:coarse)").matches ? 1.25 : 1.5);
-    canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
+    var size = canvas.getBoundingClientRect();
+    canvas.width = Math.round(size.width * dpr);
+    canvas.height = Math.round(size.height * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   resize(); addEventListener("resize", resize);
@@ -1747,7 +1739,7 @@ function pixelLevel(r, g, b, a){
 var LEVEL_COLORS = ["", "53,212,97", "255,214,10", "255,138,30", "255,59,48"];
 var LEVEL_NAMES = ["sem eco", "fraca", "moderada", "forte", "extrema"];
 
-function sampleFrame(frame){
+function sampleFrame(host, frame){
   var b = bounds(), z = 7, n = Math.pow(2, z);
   var tx0 = Math.floor((b.west + 180) / 360 * n), tx1 = Math.floor((b.east + 180) / 360 * n);
   function tyOf(lat){ return Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n); }
@@ -1758,7 +1750,7 @@ function sampleFrame(frame){
   var jobs = [];
   for(var tx = tx0; tx <= tx1; tx++) for(var ty = ty0; ty <= ty1; ty++){
     (function(tx, ty){
-      var url = radar.host + frame.path + "/256/" + z + "/" + tx + "/" + ty + "/2/1_1.png";
+      var url = host + frame.path + "/256/" + z + "/" + tx + "/" + ty + "/2/1_1.png";
       jobs.push(new Promise(function(resolve){
         var img = new Image(); img.crossOrigin = "anonymous";
         var done = false;
@@ -1790,14 +1782,14 @@ function sampleFrame(frame){
         pts.push({x:x / SW * 100, y:y / SH * 100, lv:lv, lat:lat, lon:lon});
       }
     }
-    frame.points = pts; frame.sampledView = view;
+    frame.points = pts;
     return frame;
   });
 }
 
 var mapMode = "chuva";
 var map = null, viasLayer = null, relatosLayer = null, radarLayer = null, radarUrlAtual = "";
-var baseRegiao = null, baseCidade = null, radarFotoLayer = null, labelsLayer = null;
+var baseRegiao = null, baseCidade = null, radarFotoLayer = null;
 function updateRadarLayer(){
   /* Camada de chuva sempre visível (sem toggle, pedido do Marcus):
      tiles RainViewer na escala do site atual, por cima das ruas. */
@@ -1838,10 +1830,12 @@ function radarUI(){
   var ageMin = Math.max(0, Math.round((Date.now() - frame.time * 1000) / 60000));
   $("frameTime").textContent = hora(frame.time * 1000);
   $("frameSub").textContent = (ageMin >= 1 ? "há " + ageMin + " min" : "agora") +
-    " · nova imagem a cada ~10 min";
+    (radar.live ? " · nova imagem a cada ~10 min" : " · último quadro disponível");
   var lv = maxLevelNear(JF.lat, JF.lon, 16);
   var st = $("radarStatus");
-  if(radar.live || radar.snapshot){
+  if(!radar.live){
+    st.innerHTML = "<b>Mostrando o último quadro disponível.</b> Sem confirmação de chuva em tempo real.";
+  } else {
     st.innerHTML = lv <= 0
       ? "<b>Sem eco de chuva sobre JF.</b> Não garante céu limpo em todo bairro."
       : "<b>Chuva " + LEVEL_NAMES[lv] + " perto de JF</b> nesta imagem.";
@@ -1858,10 +1852,12 @@ function loadRadar(){
                f.path.indexOf("/v2/radar/") === 0 && f.time * 1000 <= Date.now() + 300000;
       }).sort(function(a, b){ return a.time - b.time; }).slice(-13);
       if(!host || !past.length) throw new Error("sem quadros");
-      radar.host = host;
-      radar.frames = past.map(function(f){ return {time:f.time, path:f.path, points:null}; });
-      radar.idx = radar.frames.length - 1;
-      return sampleFrame(radar.frames[radar.idx]);
+      var frames = past.map(function(f){ return {time:f.time, path:f.path, points:null}; });
+      return sampleFrame(host, frames[frames.length - 1]).then(function(){
+        radar.host = host;
+        radar.frames = frames;
+        radar.idx = frames.length - 1;
+      });
     })
     .then(function(){
       radar.live = true; radar.snapshot = false; radar.liveFailed = false;
@@ -1869,7 +1865,7 @@ function loadRadar(){
     })
     .catch(function(){
       radar.live = false; radar.liveFailed = true;
-      if(radar.snapshot){ radarUI(); renderBairros(); return; }
+      if(radar.snapshot || radar.frames.length){ radarUI(); renderBairros(); return; }
       radar.failed = true;
       $("radarStatus").innerHTML = "<b>Radar indisponível agora.</b> Os pins seguem no mapa.";
       radarUI(); renderBairros();
@@ -1915,20 +1911,6 @@ function initMap(){
     if(++tileErros >= 6 && map.hasLayer(baseTiles)) map.removeLayer(baseTiles);
   });
   baseTiles.on("tileload", function(){ tileErros = 0; });
-  /* Camada só de nomes (cidades, bairros, ruas) num pane acima do
-     térmico (overlayPane=400) e abaixo dos pins (markerPane=600):
-     entra só no modo Temperatura, para os nomes nunca ficarem
-     escondidos embaixo do laranja. */
-  map.createPane("labelsPane");
-  map.getPane("labelsPane").style.zIndex = 450;
-  map.getPane("labelsPane").style.pointerEvents = "none";
-  labelsLayer = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-    {maxZoom:18, pane:"labelsPane", className:"temp-labels"});
-  var rotuloErros = 0;
-  labelsLayer.on("tileerror", function(){
-    if(++rotuloErros >= 6 && map.hasLayer(labelsLayer)) map.removeLayer(labelsLayer);
-  });
   radarFotoLayer = L.imageOverlay("assets/radar-foto.png",
     [[-24.527135,-45],[-19.311143,-42.1875]],
     {opacity:.55, zIndex:400, interactive:false}).addTo(map);
@@ -1943,7 +1925,12 @@ function initMap(){
   updateRadarLayer();
 }
 function setViewMode(mode){
-  if(map) map.setView([JF.lat, JF.lon], mode === "ruas" ? 13 : 11, {animate:true});
+  if(!map) return;
+  var ruas = mode === "ruas";
+  $("viewRegiao").setAttribute("aria-pressed", String(!ruas));
+  $("viewRuas").setAttribute("aria-pressed", String(ruas));
+  map.stop();
+  map.setView([JF.lat, JF.lon], ruas ? 13 : 11, {animate:!reduced});
 }
 $("viewRegiao").addEventListener("click", function(){ setViewMode("regiao"); });
 $("viewRuas").addEventListener("click", function(){ setViewMode("ruas"); });
@@ -2021,11 +2008,9 @@ function renderTemp(pts, cidades, meta){
   if(!map || !window.L) return;
   if(tempLayer) map.removeLayer(tempLayer);
   tempLayer = L.layerGroup();
-  /* Opacidade abaixo de 1 de propósito: o térmico fica vivo, mas
-     as ruas da base aparecem através dele; os nomes vêm da
-     camada de rótulos por cima (labelsPane). */
+  /* A transparência preserva as ruas e os nomes do mapa base. */
   L.imageOverlay(tempCanvasUrl(pts), TEMP_BOUNDS,
-    {opacity:.6, interactive:false, className:"temp-overlay"}).addTo(tempLayer);
+    {opacity:.45, interactive:false, className:"temp-overlay"}).addTo(tempLayer);
   cidades.forEach(function(c){
     var jf = c[0] === "Juiz de Fora";
     /* Selo de vidro escuro com o grau, nome branco embaixo.
@@ -2034,8 +2019,7 @@ function renderTemp(pts, cidades, meta){
     L.marker([c[1], c[2]], {interactive:false, keyboard:false, zIndexOffset:1000,
       icon:L.divIcon({className:"temp-icon",
         html:'<div class="temp-city' + (jf ? " jf" : "") + '">' +
-          '<span class="temp-lbl">' + Math.round(c[3]) + "°</span>" +
-          '<span class="nome">' + esc(c[0]) + "</span></div>",
+          '<span class="temp-lbl">' + Math.round(c[3]) + "°</span></div>",
         iconSize:[120,40], iconAnchor:[60, jf ? 80 : 44]})
     }).addTo(tempLayer);
   });
@@ -2072,14 +2056,13 @@ function setMapMode(mode){
   if(temp){
     if(radarLayer) map.removeLayer(radarLayer);
     if(radarFotoLayer) map.removeLayer(radarFotoLayer);
-    if(labelsLayer) labelsLayer.addTo(map);
     renderTemp(TEMP_SNAP.pts, TEMP_SNAP.cidades,
       "atualizado às " + TEMP_SNAP.hora);
     loadTemp();
   } else {
     if(tempLayer) map.removeLayer(tempLayer);
-    if(labelsLayer) map.removeLayer(labelsLayer);
     if(radar.live){ radarUrlAtual = ""; updateRadarLayer(); }
+    else if(radarLayer) radarLayer.addTo(map);
     else if(radarFotoLayer) radarFotoLayer.addTo(map);
   }
 }
@@ -2100,6 +2083,7 @@ function viaPopup(v){
     '<p class="via-meta">Atualiza a cada 5 min</p>' +
     '<small class="via-aprox">Posição aproximada.</small>';
 }
+var VIA_ICON = '<svg viewBox="0 0 24 24" width="75%" height="75%" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5m16 5v-5M3 6h18v7H3zM5 12l5-5m2 5 5-5m2 5 2-2"/></svg>';
 function renderVias(){
   if(!map || !viasLayer) return;
   viasLayer.clearLayers();
@@ -2119,7 +2103,7 @@ function renderVias(){
           ? '<div style="width:11px;height:11px;border-radius:50%;background:#d92c2c;' +
             'border:1.5px solid rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>'
           : '<div class="via-pin" style="width:' + s + "px;height:" + s +
-            "px;font-size:" + Math.round(s * .54) + 'px">🚧</div>',
+            'px">' + VIA_ICON + '</div>',
         iconSize:[s,s], iconAnchor:[s/2,s/2]}),
       title:v.rua,
       alt:"Via interditada agora: " + v.rua,
@@ -2138,7 +2122,7 @@ function viasLabel(){
 }
 function loadVias(){
   /* Espelho do feed oficial da PJF (o direto deles estava com TLS vencido) */
-  var url = "https://raw.githubusercontent.com/mv1rcus/alertajf/dados/vias-ao-vivo.json?t=" +
+  var url = "https://raw.githubusercontent.com/mv1rcus/chuvajf/dados/vias-ao-vivo.json?t=" +
             Math.floor(Date.now() / 60000);
   return fetchRetry(url, {timeout:12000, cache:"no-store"}, 3)
     .then(function(r){ return r.json(); })
@@ -2158,7 +2142,7 @@ function loadVias(){
       viasLabel();
       renderVias(); renderBairros();
     })
-    .catch(function(){ applyViasSnapshot(); applyRelatosSnapshot(); renderBairros(); });
+    .catch(function(){ renderBairros(); });
 }
 function applyViasSnapshot(){
   vias = SNAP.vias.map(function(v){
@@ -2356,8 +2340,8 @@ function loadRioNivel(){
     while((m = re.exec(xml))){
       var dh = /<DataHora>([^<]+)<\/DataHora>/.exec(m[1]);
       var nv = /<Nivel>([^<]+)<\/Nivel>/.exec(m[1]);
-      if(!dh || !nv) continue;
-      var t = Date.parse(dh[1].replace(" ", "T") + "-03:00"), cm = Number(nv[1]);
+      if(!dh || !nv || !nv[1].trim()) continue;
+      var t = Date.parse(dh[1].trim().replace(" ", "T") + "-03:00"), cm = Number(nv[1].trim());
       if(isFinite(t) && isFinite(cm) && cm > -10000 && cm < 100000 && t <= Date.now() + 60000)
         pts.push({t:t, m:cm / 100});
     }
@@ -2480,7 +2464,7 @@ function syncDeslPanel(){
   else if(lista.length)
     setStatus("deslStatus", "warn",
       lista.length + (lista.length === 1 ? " relato" : " relatos"));
-  else if(deslState.snap) setStatus("deslStatus", "ok", "Sem aviso · " + SNAP.hora);
+  else if(deslState.snap) setStatus("deslStatus", "warn", "Sem consulta ao vivo");
   else setStatus("deslStatus", "ok", "Sem aviso");
   $("deslSub").textContent = lista.length
     ? lista.length + (lista.length === 1
@@ -2521,7 +2505,7 @@ $("deslDetail").addEventListener("click", function(e){
   if(btn) focusDesl(Number(btn.getAttribute("data-desl-idx")));
 });
 function loadDeslizamentos(){
-  return fetchRetry("https://painelalertas.cemaden.gov.br/wsAlertas2", {timeout:9000, cache:"no-store"}, 1)
+  return fetchRetry("/api/cemaden-alertas", {timeout:9000, cache:"no-store"}, 1)
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(!d || !Array.isArray(d.alertas)) throw new Error("formato");
@@ -2900,7 +2884,7 @@ function loadAvisosInmet(){
     .catch(function(){ /* mantém a foto da última consulta */ });
 }
 function loadAvisosDc(){
-  var url = "https://raw.githubusercontent.com/mv1rcus/alertajf/dados/defesa-civil.json?t=" +
+  var url = "https://raw.githubusercontent.com/mv1rcus/chuvajf/dados/defesa-civil.json?t=" +
             Math.floor(Date.now() / 60000);
   var sev = {Minor:"Leve", Moderate:"Moderado", Severe:"Grave", Extreme:"Extremo"};
   var fmtData = function(iso){
@@ -3232,20 +3216,38 @@ setInterval(loadRioNivel, 10 * 60 * 1000);
 setInterval(loadPrev, 30 * 60 * 1000);
 setInterval(loadAvisos, 5 * 60 * 1000);
 
-/* Contato no celular: tenta abrir o app (Instagram/TikTok) e,
-   se ele não abrir, cai no link web do @chuvajf.com.br */
+/* Abre o perfil no app no mesmo gesto do toque. Chrome/Android usa o
+   fallback nativo de intent; em iOS e outros navegadores, o fallback
+   só roda se o site continuar visível (sem abrir outra aba). */
 document.querySelectorAll(".contato-btns a[data-app]").forEach(function(a){
   a.addEventListener("click", function(ev){
-    if(!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) return;
+    var ua = navigator.userAgent;
+    var android = /Android/i.test(ua);
+    var ios = /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    if((!android && !ios) || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
-    var web = a.href, saiu = false;
-    var marcar = function(){ if(document.hidden) saiu = true; };
-    document.addEventListener("visibilitychange", marcar);
-    window.location.href = a.getAttribute("data-app");
-    setTimeout(function(){
-      document.removeEventListener("visibilitychange", marcar);
-      if(!saiu && !document.hidden) window.location.href = web;
-    }, 1300);
+    var app = a.dataset.app, web = a.href;
+    if(android && /Chrome\//i.test(ua)){
+      var parts = app.split("://");
+      window.location.assign("intent://" + parts[1] + "#Intent;scheme=" + parts[0] +
+        ";package=" + a.dataset.package + ";S.browser_fallback_url=" + encodeURIComponent(web) + ";end");
+      return;
+    }
+    var timer;
+    function limpar(){
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", seOculto);
+      window.removeEventListener("pagehide", limpar);
+    }
+    function seOculto(){ if(document.hidden) limpar(); }
+    document.addEventListener("visibilitychange", seOculto);
+    window.addEventListener("pagehide", limpar);
+    timer = setTimeout(function(){
+      limpar();
+      if(!document.hidden) window.location.assign(web);
+    }, 2200);
+    window.location.assign(app);
   });
 });
 /* No rodapé aparece só a linha CHUVAJF; clicando nela, o resto
@@ -3357,7 +3359,10 @@ addEventListener("online", refrescaSeVelho);
     try{
       if(window.L && typeof map !== "undefined" && map){
         if(marker) marker.setLatLng([lat,lng]);
-        else marker = L.marker([lat,lng]).addTo(map);
+        else marker = L.circleMarker([lat,lng], {
+          radius:9, color:"#fff", weight:3, fillColor:"#0b837a",
+          fillOpacity:1, interactive:false
+        }).addTo(map);
       }
     }catch(e){}
   }
@@ -3366,6 +3371,7 @@ addEventListener("online", refrescaSeVelho);
     wrap.hidden = !open;
     openBtn.setAttribute("aria-expanded", String(open));
     openBtn.textContent = open ? "Fechar formulário" : "Relatar ocorrência";
+    if(marker && map){ if(open) marker.addTo(map); else map.removeLayer(marker); }
     if(open){
       var inp = form.elements.observed_at;
       var now = new Date(Date.now() - 3*3600000);
@@ -3484,6 +3490,7 @@ addEventListener("online", refrescaSeVelho);
     }).then(function(){
       status.textContent = "Relato publicado como relato da comunidade, não verificado. Não é um chamado de emergência.";
       form.reset(); loc = null; requestId = ""; sendBtn.disabled = true;
+      if(marker){ marker.remove(); marker = null; }
       locNote.textContent = "Ou toque no mapa lá em cima para marcar o local.";
       if(typeof loadRelatos === "function") loadRelatos();
     }).catch(function(err){
