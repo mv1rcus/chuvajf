@@ -560,6 +560,7 @@ const styles = `
 .ajf.ajf .abertura-contatos a{color:#fff5eb;border:1px solid #986237;border-radius:7px;padding:4px 8px;min-height:36px;display:inline-flex;align-items:center;gap:4px;font-size:12px;text-decoration:none}
 .ajf.ajf .abertura-contatos a:hover,.ajf .abertura-contatos a:focus-visible{background:#6b462b}
 .ajf #main > .streets{padding-top:17px;margin-bottom:24px}
+@media(max-width:600px){.ajf #main > .streets{padding-top:12px}}
 
 .ajf .source-status{margin:0 0 12px;padding:2px;border:none;background:transparent;color:#8fb0ba;font-size:11px;line-height:1.5}.ajf .source-status-attention{color:#e8c98f}.ajf .source-status>summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;list-style:none}.ajf .source-status>summary::-webkit-details-marker{display:none}.ajf .source-status>summary small{margin-left:auto;font-weight:400;opacity:.8}.ajf .source-status>div{padding:8px 4px 2px;border-top:1px solid #1c3742;margin-top:6px}.ajf .source-status p{margin:4px 0;color:inherit}.ajf .source-status ul{margin:6px 0;padding-left:18px}.ajf .source-status div>small{display:block;font-size:10px;opacity:.85}
 
