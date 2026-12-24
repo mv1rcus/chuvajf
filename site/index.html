@@ -82,11 +82,6 @@ addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});<
 *{box-sizing:border-box;margin:0;padding:0}
 html{--top-blue:#106a96;
   scroll-behavior:smooth;background:var(--top-blue)}
-/* Pinta o fundo nas áreas seguras do aparelho, sem bloquear toques. */
-.safe-area-bg{position:fixed;left:0;right:0;z-index:2000;
-  background:var(--top-blue);pointer-events:none}
-.safe-area-bg.top{top:0;height:env(safe-area-inset-top,0px)}
-.safe-area-bg.bottom{bottom:0;height:env(safe-area-inset-bottom,0px)}
 body{background:
    radial-gradient(90% 620px at 15% 0,rgba(56,225,255,.16),transparent 60%),
    radial-gradient(80% 720px at 92% 1050px,rgba(91,108,255,.16),transparent 62%),
@@ -104,6 +99,8 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---- Cena fixa: aurora + chuva em profundidade (nunca no fluxo) ---- */
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* A mesma cena continua pelas bordas quando a barra do Safari muda de tamanho. */
+@supports(height:100lvh){#scene,.scene-fallback{height:100lvh}}
 .scene-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
    radial-gradient(90% 55% at 18% -5%,rgba(56,225,255,.20),transparent 60%),
@@ -1110,8 +1107,6 @@ img,svg,canvas{max-width:100%}
 </style>
 </head>
 <body>
-<div class="safe-area-bg top" aria-hidden="true"></div>
-<div class="safe-area-bg bottom" aria-hidden="true"></div>
 <div class="scene-fallback" aria-hidden="true"></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
@@ -1544,8 +1539,9 @@ document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
     /* teto menor no toque: aurora suave sem pesar no iPhone */
     var dpr = Math.min(devicePixelRatio || 1,
       window.matchMedia("(pointer:coarse)").matches ? 1.25 : 1.5);
-    canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
+    var size = canvas.getBoundingClientRect();
+    canvas.width = Math.round(size.width * dpr);
+    canvas.height = Math.round(size.height * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   resize(); addEventListener("resize", resize);
