@@ -3,6 +3,9 @@
   "buildCommand": "for f in site/assets/*.b64; do base64 -d \"$f\" > \"${f%.b64}\"; done && cp public/apple-touch-icon.png public/favicon.ico public/icon-192.png public/icon-512.png public/icon-maskable-512.png public/defesa-civil.json public/vias-ao-vivo.json site/",
   "outputDirectory": "site",
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
+  "rewrites": [
+    {"source": "/api/cemaden-alertas", "destination": "https://painelalertas.cemaden.gov.br/wsAlertas2"}
+  ],
   "headers": [
     {
       "source": "/(.*)",
