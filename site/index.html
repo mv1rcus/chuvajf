@@ -109,7 +109,7 @@ button{font-family:inherit;cursor:pointer}
    radial-gradient(90% 55% at 18% -5%,rgba(56,225,255,.20),transparent 60%),
    radial-gradient(80% 50% at 88% 8%,rgba(91,108,255,.22),transparent 62%),
    radial-gradient(120% 70% at 50% 115%,rgba(10,60,110,.35),transparent 65%),
-   linear-gradient(180deg,#106a96,#04070d 55%,#03060b)}
+   linear-gradient(180deg,#106a96,#04070d 55%,#142054)}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(115% 90% at 50% 40%,transparent 55%,rgba(2,5,10,.55))}
 main,footer.site{position:relative;z-index:2}
@@ -1183,7 +1183,7 @@ img,svg,canvas{max-width:100%}
         </div>
         <div class="mf-pins">
           <ul class="pin-legend">
-            <li><span class="pin-sw" style="background:#8f1d1d">🚧</span><b>Rua interditada</b><small id="viasCount"></small></li>
+            <li><span class="pin-sw" style="background:#8f1d1d"><svg viewBox="0 0 24 24" width="75%" height="75%" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5m16 5v-5M3 6h18v7H3zM5 12l5-5m2 5 5-5m2 5 2-2"/></svg></span><b>Rua interditada</b><small id="viasCount"></small></li>
             <li><span class="pin-sw" style="background:#137eac">🌊</span><b>Alagamento</b><small id="relatosCount"></small></li>
             <li><span class="pin-sw pin-sw-desl" aria-hidden="true"><span><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 10 5l4.5 7L17 8l5 12Z" fill="#fff"/></svg></span></span><b>Deslizamento</b><small id="deslCount">nenhum relato · às 23:05</small></li>
           </ul>
@@ -2087,6 +2087,7 @@ function viaPopup(v){
     '<p class="via-meta">Atualiza a cada 5 min</p>' +
     '<small class="via-aprox">Posição aproximada.</small>';
 }
+var VIA_ICON = '<svg viewBox="0 0 24 24" width="75%" height="75%" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5m16 5v-5M3 6h18v7H3zM5 12l5-5m2 5 5-5m2 5 2-2"/></svg>';
 function renderVias(){
   if(!map || !viasLayer) return;
   viasLayer.clearLayers();
@@ -2106,7 +2107,7 @@ function renderVias(){
           ? '<div style="width:11px;height:11px;border-radius:50%;background:#d92c2c;' +
             'border:1.5px solid rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>'
           : '<div class="via-pin" style="width:' + s + "px;height:" + s +
-            "px;font-size:" + Math.round(s * .54) + 'px">🚧</div>',
+            'px">' + VIA_ICON + '</div>',
         iconSize:[s,s], iconAnchor:[s/2,s/2]}),
       title:v.rua,
       alt:"Via interditada agora: " + v.rua,
