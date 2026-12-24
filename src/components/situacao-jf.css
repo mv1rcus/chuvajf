@@ -1,0 +1,46 @@
+.ajf .radar-abertura .map-card { margin: 0; }
+.ajf .radar-abertura .radar-abertura-titulo { margin: 0 0 14px; }
+.ajf .radar-abertura .radar-abertura-titulo h1 { margin: 4px 0 0; font-size: clamp(28px, 5vw, 46px); font-weight: 550; line-height: 1.1; }
+.ajf .situacao-jf { margin: 26px 0 28px; }
+.ajf .situacao-topo { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 12px; }
+.ajf .situacao-topo h2 { margin: 4px 0 0; font-size: clamp(23px, 4vw, 32px); font-weight: 550; letter-spacing: -.04em; line-height: 1.1; }
+.ajf .situacao-topo > span, .ajf .situacao-nome small, .ajf .situacao-num { color: var(--ink-2, #b4c3ca); font-size: .73rem; }
+.ajf .situacao-linha { border: 0; border-top: 1px solid var(--line, #354552); }
+.ajf .situacao-linha:last-child { border-bottom: 1px solid var(--line, #354552); }
+.ajf .situacao-linha > summary { min-height: 67px; list-style: none; display: grid; grid-template-columns: 2ch 1fr auto 15px; align-items: center; gap: clamp(6px, 2vw, 20px); padding: 8px clamp(1px, 1vw, 13px) 8px clamp(3px, 1vw, 13px); cursor: pointer; }
+.ajf .situacao-linha > summary::-webkit-details-marker { display: none; }
+.ajf .situacao-linha > summary:focus-visible { outline: 2px solid var(--mint, #7de8ce); outline-offset: -2px; }
+.ajf .situacao-linha > summary:hover, .ajf .situacao-linha[open] > summary { background-color: #a5ced50c; }
+.ajf .situacao-num { font-family: ui-monospace, monospace; }
+.ajf .situacao-nome { font-size: clamp(.82rem, 2.4vw, 1.06rem); letter-spacing: -.012em; font-weight: 640; min-width: 0; }
+.ajf .situacao-nome small { display: block; line-height: 1.25; font-weight: 420; }
+.ajf .situacao-escore { text-align: right; min-width: 0; }
+.ajf .situacao-valor { display: block; font-size: clamp(1.3rem, 4.8vw, 2.18rem); font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.08; }
+.ajf .situacao-valor-texto { font-size: clamp(1rem, 4vw, 1.6rem); }
+.ajf .situacao-valor small, .ajf .situacao-seta { font-size: .68rem; font-weight: 450; letter-spacing: 0; color: var(--ink-2, #b4c3ca); }
+.ajf .situacao-status { display: block; font-size: .7rem; line-height: 1.22; font-weight: 630; margin-top: 3px; color: var(--ink-2, #b4c3ca); max-width: 15ch; margin-left: auto; }
+.ajf .situacao-linha[open] .situacao-chevron { transform: rotate(180deg); }
+.ajf .situacao-linha[data-alerta] { border-color: #6a454c; border-inline-start: 3px solid #ff6d72; background: #38242c; color: #fff0f0; }
+.ajf .situacao-linha[data-alerta] .situacao-status { color: #ffacaf; }
+.ajf .situacao-detalhe { font-size: .85rem; color: var(--ink-2, #b4c3ca); padding: 3px clamp(12px, 3.5vw, 38px) 16px; }
+.ajf .situacao-detalhe p { margin: 0 0 7px; max-width: 85ch; }
+.ajf .situacao-detalhe a { color: var(--mint, #7de8ce); text-decoration: underline; text-underline-offset: .18em; }
+.ajf .radar-abertura .radar-abertura-titulo { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.ajf .radar-abertura .radar-abertura-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.ajf .radar-abertura .radar-abertura-links a { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; font-size: .77rem; color: var(--ink-2, #b4c3ca); }
+.ajf .radar-abertura .radar-abertura-links a:hover { color: var(--mint, #7de8ce); }
+.ajf .radar-abertura .radar-abertura-links .radar-alertas-link { color: #ffd2a6; }
+.ajf .radar-abertura .rain-map-canvas, .ajf .radar-abertura .map-area:not(:has(.rain-map-layout)) { height: clamp(285px, 40vh, 410px); }
+/* O estilo antigo de summary flutua spans à direita no desktop. Neste painel,
+   as colunas são do grid e o estado fica sempre abaixo do valor. */
+.ajf .situacao-jf summary span { float: none; margin-left: 0; }
+.ajf .situacao-jf summary .situacao-escore { display: flex; flex-direction: column; align-items: flex-end; }
+.ajf .situacao-jf summary .situacao-nome,
+.ajf .situacao-jf summary .situacao-valor { color: inherit; }
+.ajf .situacao-jf summary .situacao-valor { font-size: clamp(1.54rem, 6vw, 2.18rem); }
+.ajf .situacao-jf summary .situacao-valor-texto { font-size: clamp(1rem, 4vw, 1.6rem); }
+.ajf .situacao-jf summary .situacao-num,
+.ajf .situacao-jf summary .situacao-status { color: var(--ink-2, #b4c3ca); }
+.ajf .situacao-jf summary .situacao-status { max-width: 21ch; }
+.ajf .situacao-jf .situacao-linha[data-alerta] .situacao-status { color: #ffacaf; }
+.ajf .situacao-jf .situacao-linha + .situacao-linha { margin-top: 0; }

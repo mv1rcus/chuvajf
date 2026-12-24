@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { escolherEstacaoChuva, normalizarChuva } from "./chuva";
+import { ESTACAO_VAZAO, type FlowPoint } from "./vazao";
 
 type RiverPoint = { time: string; cm: number };
 type RainPoint = { time: string; mm: number };
@@ -7,7 +8,7 @@ export type FonteLeitura = { station: string; code: string; onde: string; leitur
 export type EstacaoCemaden = { id: string; nome: string; agora: number | null; mm1h: number | null; mm24h: number | null; lidoEm: string };
 export type EnvironmentData = {
   checkedAt: string;
-  river: { status: "ok" | "error"; station: string; code: string; onde: string; source: string; readings: RiverPoint[]; fontes: FonteLeitura[] };
+  river: { status: "ok" | "error"; station: string; code: string; onde: string; source: string; readings: RiverPoint[]; flowReadings: FlowPoint[]; fontes: FonteLeitura[] };
   rain: { status: "ok" | "error"; station: string; code: string; onde: string; source: string; readings: RainPoint[]; fontes: FonteLeitura[] };
   levy: { station: string; code: string; onde: string; leituraEm: string; cm: number | null; vazao: number | null; tendencia: "subindo" | "descendo" | "estavel" }[];
   outrosRios: { rio: string; station: string; code: string; onde: string; leituraEm: string; cm: number | null; tendencia: "subindo" | "descendo" | "estavel" }[];
@@ -54,7 +55,7 @@ export const getEnvironment = createServerFn({ method: "GET" }).handler(async ()
   const vazia = ESTACOES_ANA[0]!;
   const data: EnvironmentData = {
     checkedAt: now.toISOString(),
-    river: { status: "error", station: vazia.station, code: vazia.code, onde: vazia.onde, source: anaUrl(vazia.code, start, now), readings: [], fontes: [] },
+    river: { status: "error", station: vazia.station, code: vazia.code, onde: vazia.onde, source: anaUrl(vazia.code, start, now), readings: [], flowReadings: [], fontes: [] },
     rain: { status: "error", station: vazia.station, code: vazia.code, onde: vazia.onde, source: anaUrl(vazia.code, start, now), readings: [], fontes: [] },
     levy: [],
     outrosRios: [],
@@ -63,6 +64,7 @@ export const getEnvironment = createServerFn({ method: "GET" }).handler(async ()
     chuvaRegioes: { status: "error", source: "https://resources.cemaden.gov.br/graficos/interativo/", estacoes: [] },
   };
   const candidatosRio: { ordem: number; station: string; code: string; onde: string; url: string; niveis: RiverPoint[] }[] = [];
+  const fluxoMarmelos = new Map<string, FlowPoint>();
   const candidatosChuva: { ordem: number; station: string; code: string; onde: string; url: string; leituras: RainPoint[] }[] = [];
   await Promise.allSettled([
     // Uma consulta por estação da ANA; de cada uma saem nível (rio) e chuva (mm).
@@ -78,6 +80,11 @@ export const getEnvironment = createServerFn({ method: "GET" }).handler(async ()
         const timeOk = Number.isFinite(Date.parse(time)) && Date.parse(time) <= Date.now() + 60000;
         const raw = tag(row, "Nivel"); const cm = Number(raw);
         if (timeOk && raw && Number.isFinite(cm) && cm > -10000 && cm < 100000) niveis.push({ time, cm });
+        if (timeOk && est.code === ESTACAO_VAZAO.code) {
+          const rawFlow = tag(row, "Vazao");
+          const m3s = Number(rawFlow.replace(",", "."));
+          if (rawFlow && Number.isFinite(m3s) && m3s >= 0 && m3s < 100000) fluxoMarmelos.set(time, { time, m3s });
+        }
         const rawRain = tag(row, "Chuva"); const mm = Number(rawRain);
         if (timeOk && rawRain && Number.isFinite(mm) && mm >= 0 && mm < 1000) chuvas.push({ time, mm });
       }
@@ -191,6 +198,7 @@ export const getEnvironment = createServerFn({ method: "GET" }).handler(async ()
   if (escolhido) {
     data.river.status = "ok"; data.river.station = escolhido.station; data.river.code = escolhido.code; data.river.onde = escolhido.onde; data.river.source = escolhido.url; data.river.readings = escolhido.niveis;
   }
+  data.river.flowReadings = [...fluxoMarmelos.values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time)).slice(-2);
   const chuvaEscolhida = escolherEstacaoChuva(candidatosChuva, now.getTime());
   if (chuvaEscolhida) {
     data.rain.status = "ok"; data.rain.station = chuvaEscolhida.station; data.rain.code = chuvaEscolhida.code;
