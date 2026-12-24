@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-24T11:11:04+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-24T11:10:24+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-24T11:15:40+00:00"
     },
     "cemaden": {
       "estado": "ok",
