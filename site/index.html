@@ -82,7 +82,7 @@ addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});<
 *{box-sizing:border-box;margin:0;padding:0}
 html{--top-blue:#106a96;
   scroll-behavior:smooth;background:var(--top-blue)}
-body{background:
+body{background-color:var(--top-blue);background-image:
    radial-gradient(90% 620px at 15% 0,rgba(56,225,255,.16),transparent 60%),
    radial-gradient(80% 720px at 92% 1050px,rgba(91,108,255,.16),transparent 62%),
    radial-gradient(85% 780px at 8% 2050px,rgba(14,110,165,.17),transparent 62%),
@@ -98,11 +98,12 @@ button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
 
 /* ---- Cena fixa: aurora + chuva em profundidade (nunca no fluxo) ---- */
-#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;background-color:var(--top-blue)}
 /* A mesma cena continua pelas bordas quando a barra do Safari muda de tamanho. */
 @supports(height:100lvh){#scene,.scene-fallback{height:100lvh}}
 .scene-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
+  background-color:var(--top-blue);
+  background-image:
    radial-gradient(90% 55% at 18% -5%,rgba(56,225,255,.20),transparent 60%),
    radial-gradient(80% 50% at 88% 8%,rgba(91,108,255,.22),transparent 62%),
    radial-gradient(120% 70% at 50% 115%,rgba(10,60,110,.35),transparent 65%),
