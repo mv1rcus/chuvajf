@@ -80,7 +80,12 @@ addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});<
   --pad:clamp(18px,4.5vw,56px); --max:1180px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:#106a96}
+html{--top-blue:#106a96;--top-inset:env(safe-area-inset-top,0px);
+  scroll-behavior:smooth;background:var(--top-blue)}
+/* No app instalado no iPhone a barra nativa deixa a página aparecer por trás.
+   Pinta só essa área, sem deslocar o conteúdo e sem bloquear toques. */
+.ios-status-bg{position:fixed;inset:0 0 auto;height:var(--top-inset);
+  z-index:2000;background:var(--top-blue);pointer-events:none}
 body{background:
    radial-gradient(90% 620px at 15% 0,rgba(56,225,255,.16),transparent 60%),
    radial-gradient(80% 720px at 92% 1050px,rgba(91,108,255,.16),transparent 62%),
@@ -1116,6 +1121,7 @@ img,svg,canvas{max-width:100%}
 </style>
 </head>
 <body>
+<div class="ios-status-bg" aria-hidden="true"></div>
 <div class="scene-fallback" aria-hidden="true"></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
