@@ -2,8 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* Abre sempre no início: sem restaurar a rolagem anterior nem âncora. */
 try{if("scrollRestoration" in history)history.scrollRestoration="manual";
 if(location.hash)history.replaceState(null,"",location.pathname+location.search);}catch(e){}
@@ -15,7 +14,7 @@ addEventListener("pageshow",function(e){if(!e.persisted)window.scrollTo(0,0)});<
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#106a96">
+<meta name="theme-color" content="#03090f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1074,6 +1073,18 @@ img,svg,canvas{max-width:100%}
   .hero{padding:calc(18px + env(safe-area-inset-top,0px)) 0 16px}
   .map{height:clamp(330px,74vh,480px)}
   section.block{padding:44px 0 6px}
+}
+
+/* No toque, a cena nasce e termina sobre a mesma base escura da página.
+   As camadas existentes se dissolvem nas bordas, sem desenhar faixas. */
+@media screen and (hover:none) and (pointer:coarse){
+  html,body{background:#03090f}
+  #scene,.scene-fallback,.vignette,body::before,body::after{
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 122px,#000 calc(100% - 100px),transparent);
+    mask-image:linear-gradient(to bottom,transparent,#000 122px,#000 calc(100% - 100px),transparent)
+  }
+  #scene,.scene-fallback{height:100%}
+  body::after{inset:0}
 }
 
 /* ---- Impressão: sem cena fixa por cima do conteúdo ---- */
