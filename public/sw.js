@@ -1,8 +1,8 @@
 // ChuvaJF service worker: network-first for the app shell and static assets.
 // Live data (Supabase, weather, official sources) is never cached.
-// Cache version bumped with the premium 3D design so installed PWAs drop the
-// old shell instead of showing the previous design after an update.
-const CACHE = "chuvajf-v2";
+// Cache version bumped again (v3) so installed PWAs still holding the old
+// design drop every previous cache on activation and pick up the new shell.
+const CACHE = "chuvajf-v3";
 const CACHEABLE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/og-image.png"];
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {

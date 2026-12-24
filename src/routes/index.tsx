@@ -102,7 +102,36 @@ function Index() {
   const [gpsNote, setGpsNote] = useState("");
   const [gpsSugestao, setGpsSugestao] = useState<Bairro | null>(null);
   useEffect(() => { setMounted(true); const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
-  useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    // Kill the old design on the device: check for a new service worker on
+    // open, periodically and whenever the tab/app comes back to the front,
+    // and reload once when a new worker takes control (guarded, no loop).
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    const onControllerChange = () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    let registration: ServiceWorkerRegistration | null = null;
+    const checkForUpdate = () => { registration?.update().catch(() => {}); };
+    const onVisible = () => { if (document.visibilityState === "visible") checkForUpdate(); };
+    navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((reg) => { registration = reg; checkForUpdate(); })
+      .catch(() => {});
+    const timer = setInterval(checkForUpdate, 60_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", checkForUpdate);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", checkForUpdate);
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+    };
+  }, []);
   useEffect(() => {
     try { const saved = window.localStorage.getItem("ajf-bairro"); if (saved) { const found = BAIRROS.find((b) => b.nome === saved); if (found) setBairro(found); } } catch { /* sem armazenamento */ }
   }, []);
