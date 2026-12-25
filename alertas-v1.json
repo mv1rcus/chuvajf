@@ -11,11 +11,11 @@
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-25T19:55:51+00:00"
+      "verificado_em": "2026-12-25T20:15:28+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-25T19:55:51+00:00"
+      "verificado_em": "2026-12-25T20:15:28+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -363,6 +363,38 @@
       "observado_em": "2026-12-25T19:10:00+00:00",
       "encerrado_em": "2026-12-25T19:20:50.305185+00:00",
       "motivo_encerramento": "sem_aproximacao_confirmada"
+    },
+    {
+      "id": "chuva-radar:2026-12-25T20:10:00Z",
+      "tipo": "chuva_aproximando",
+      "origem": "RainViewer",
+      "origens": [
+        "RainViewer"
+      ],
+      "cobertura": "juiz_de_fora",
+      "ativo": true,
+      "direcao_movimento": "NE",
+      "direcao_origem": "SW",
+      "direction_vector_px": {
+        "dx": 18.08,
+        "dy": -10.83
+      },
+      "distance_km": 99.2,
+      "eta_min": 52,
+      "intensidade": "fraca",
+      "previous_frame_at": "2026-12-25T20:00:00+00:00",
+      "frame_at": "2026-12-25T20:10:00+00:00",
+      "frame_interval_min": 10.0,
+      "track_overlap": 0.113,
+      "center_dry": true,
+      "titulo": "Chuva fraca se aproximando de Juiz de Fora",
+      "criado_em": "2026-12-25T20:10:44.587331+00:00",
+      "detectado_em": "2026-12-25T20:10:44.587331+00:00",
+      "expira_em": "2026-12-25T20:45:00+00:00",
+      "inicio_em": "2026-12-25T20:10:44.587331+00:00",
+      "fonte_url": "https://www.rainviewer.com/",
+      "fonte": "radar",
+      "observado_em": "2026-12-25T20:10:00+00:00"
     },
     {
       "tipo": "inmet",
@@ -3606,38 +3638,6 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28989",
       "detectado_em": "2026-12-25T12:25:33+00:00"
-    },
-    {
-      "id": "chuva-radar:2026-12-25T20:10:00Z",
-      "tipo": "chuva_aproximando",
-      "origem": "RainViewer",
-      "origens": [
-        "RainViewer"
-      ],
-      "cobertura": "juiz_de_fora",
-      "ativo": true,
-      "direcao_movimento": "NE",
-      "direcao_origem": "SW",
-      "direction_vector_px": {
-        "dx": 18.08,
-        "dy": -10.83
-      },
-      "distance_km": 99.2,
-      "eta_min": 52,
-      "intensidade": "fraca",
-      "previous_frame_at": "2026-12-25T20:00:00+00:00",
-      "frame_at": "2026-12-25T20:10:00+00:00",
-      "frame_interval_min": 10.0,
-      "track_overlap": 0.113,
-      "center_dry": true,
-      "titulo": "Chuva fraca se aproximando de Juiz de Fora",
-      "criado_em": "2026-12-25T20:10:44.587331+00:00",
-      "detectado_em": "2026-12-25T20:10:44.587331+00:00",
-      "expira_em": "2026-12-25T20:45:00+00:00",
-      "inicio_em": "2026-12-25T20:10:44.587331+00:00",
-      "fonte_url": "https://www.rainviewer.com/",
-      "fonte": "radar",
-      "observado_em": "2026-12-25T20:10:00+00:00"
     }
   ],
   "placar_chuva": {
@@ -3888,7 +3888,8 @@
         "origem": "RainViewer",
         "emitido_em": "2026-12-25T20:10:44+00:00",
         "ate": "2026-12-25T21:10:44+00:00",
-        "resultado": "pendente"
+        "resultado": "pendente",
+        "cobertura": {}
       }
     },
     "totais": {
