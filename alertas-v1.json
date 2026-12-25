@@ -3572,6 +3572,38 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28989",
       "detectado_em": "2026-12-25T12:25:33+00:00"
+    },
+    {
+      "id": "chuva-radar:2026-12-25T18:50:00Z",
+      "tipo": "chuva_aproximando",
+      "origem": "RainViewer",
+      "origens": [
+        "RainViewer"
+      ],
+      "cobertura": "juiz_de_fora",
+      "ativo": true,
+      "direcao_movimento": "E",
+      "direcao_origem": "W",
+      "direction_vector_px": {
+        "dx": 24.26,
+        "dy": 4.83
+      },
+      "distance_km": 93.3,
+      "eta_min": 35,
+      "intensidade": "moderada",
+      "previous_frame_at": "2026-12-25T18:40:00+00:00",
+      "frame_at": "2026-12-25T18:50:00+00:00",
+      "frame_interval_min": 10.0,
+      "track_overlap": 0.015,
+      "center_dry": true,
+      "titulo": "Chuva moderada se aproximando de Juiz de Fora",
+      "criado_em": "2026-12-25T18:51:25.904213+00:00",
+      "detectado_em": "2026-12-25T18:51:25.904213+00:00",
+      "expira_em": "2026-12-25T19:25:00+00:00",
+      "inicio_em": "2026-12-25T18:51:25.904213+00:00",
+      "fonte_url": "https://www.rainviewer.com/",
+      "fonte": "radar",
+      "observado_em": "2026-12-25T18:50:00+00:00"
     }
   ],
   "placar_chuva": {
@@ -3649,27 +3681,33 @@
         "resultado": "inconclusivo",
         "estacoes_com_cobertura": 0,
         "avaliado_em": "2026-12-24T00:26:42+00:00"
+      },
+      "chuva-radar:2026-12-25T18:50:00Z": {
+        "origem": "RainViewer",
+        "emitido_em": "2026-12-25T18:51:25+00:00",
+        "ate": "2026-12-25T19:51:25+00:00",
+        "resultado": "pendente"
       }
     },
     "totais": {
-      "pendente": 0,
+      "pendente": 1,
       "chuva_medida": 0,
       "sem_chuva_medida": 0,
       "inconclusivo": 9
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-25T18:40:00+00:00",
-    "evento_ativo": null
+    "ultimo_quadro": "2026-12-25T18:50:00+00:00",
+    "evento_ativo": "chuva-radar:2026-12-25T18:50:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
-      "rumo": "SW",
-      "observado_em": "2026-12-23T22:40:00+00:00"
+      "rumo": "W",
+      "observado_em": "2026-12-25T18:50:00+00:00"
     },
     "episodio": {
-      "id": "chuva-radar:2026-12-23T22:40:00Z",
-      "ultima_evidencia_em": "2026-12-23T22:40:00+00:00",
+      "id": "chuva-radar:2026-12-25T18:50:00Z",
+      "ultima_evidencia_em": "2026-12-25T18:50:00+00:00",
       "fontes": [
         "RainViewer"
       ]
