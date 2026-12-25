@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-25T12:16:42+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-25T12:16:02+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-25T12:20:35+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3433,7 +3433,7 @@
         }
       ],
       "quantidade_municipios_mg": 259,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28978",
       "detectado_em": "2026-12-24T12:15:37+00:00"
     }
