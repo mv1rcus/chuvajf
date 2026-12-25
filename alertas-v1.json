@@ -3889,7 +3889,43 @@
         "emitido_em": "2026-12-25T20:10:44+00:00",
         "ate": "2026-12-25T21:10:44+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "14214": {
+            "central": true,
+            "setor": "N",
+            "zero_em": [
+              "2026-12-25T20:20:00+00:00"
+            ]
+          },
+          "3656": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-25T20:20:00+00:00"
+            ]
+          },
+          "3578": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-25T20:20:00+00:00"
+            ]
+          },
+          "3602": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-25T20:20:00+00:00"
+            ]
+          },
+          "3577": {
+            "central": true,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-25T20:20:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
