@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-26T08:46:15+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-26T08:50:21+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-26T09:00:45+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3229,7 +3229,43 @@
         "emitido_em": "2026-12-26T08:50:38+00:00",
         "ate": "2026-12-26T09:50:38+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3573": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-26T09:00:00+00:00"
+            ]
+          },
+          "3600": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-26T09:00:00+00:00"
+            ]
+          },
+          "13599": {
+            "central": false,
+            "setor": "NE",
+            "zero_em": [
+              "2026-12-26T09:00:00+00:00"
+            ]
+          },
+          "6455": {
+            "central": true,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-26T09:00:00+00:00"
+            ]
+          },
+          "3604": {
+            "central": false,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-26T09:00:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
