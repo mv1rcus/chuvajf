@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-26T08:46:15+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-26T09:05:43+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-26T09:10:34+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -3270,6 +3270,48 @@
             "setor": "W",
             "zero_em": [
               "2026-12-26T09:00:00+00:00"
+            ]
+          },
+          "3597": {
+            "central": false,
+            "setor": "S",
+            "zero_em": [
+              "2026-12-26T09:10:00+00:00"
+            ]
+          },
+          "3606": {
+            "central": true,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-26T09:10:00+00:00"
+            ]
+          },
+          "3579": {
+            "central": false,
+            "setor": "S",
+            "zero_em": [
+              "2026-12-26T09:10:00+00:00"
+            ]
+          },
+          "3574": {
+            "central": false,
+            "setor": "E",
+            "zero_em": [
+              "2026-12-26T09:10:00+00:00"
+            ]
+          },
+          "3576": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-26T09:10:00+00:00"
+            ]
+          },
+          "3575": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-26T09:10:00+00:00"
             ]
           }
         }
