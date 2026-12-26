@@ -3228,98 +3228,18 @@
         "origem": "RainViewer",
         "emitido_em": "2026-12-26T08:50:38+00:00",
         "ate": "2026-12-26T09:50:38+00:00",
-        "resultado": "pendente",
-        "cobertura": {
-          "3573": {
-            "central": false,
-            "setor": "SW",
-            "zero_em": [
-              "2026-12-26T09:00:00+00:00"
-            ]
-          },
-          "3600": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-26T09:00:00+00:00"
-            ]
-          },
-          "13599": {
-            "central": false,
-            "setor": "NE",
-            "zero_em": [
-              "2026-12-26T09:00:00+00:00"
-            ]
-          },
-          "6455": {
-            "central": true,
-            "setor": "SE",
-            "zero_em": [
-              "2026-12-26T09:00:00+00:00"
-            ]
-          },
-          "3604": {
-            "central": false,
-            "setor": "SE",
-            "zero_em": [
-              "2026-12-26T09:00:00+00:00"
-            ]
-          },
-          "3572": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-26T09:00:00+00:00"
-            ]
-          },
-          "3597": {
-            "central": false,
-            "setor": "S",
-            "zero_em": [
-              "2026-12-26T09:10:00+00:00"
-            ]
-          },
-          "3606": {
-            "central": true,
-            "setor": "SW",
-            "zero_em": [
-              "2026-12-26T09:10:00+00:00"
-            ]
-          },
-          "3579": {
-            "central": false,
-            "setor": "S",
-            "zero_em": [
-              "2026-12-26T09:10:00+00:00"
-            ]
-          },
-          "3574": {
-            "central": false,
-            "setor": "E",
-            "zero_em": [
-              "2026-12-26T09:10:00+00:00"
-            ]
-          },
-          "3576": {
-            "central": false,
-            "setor": "SW",
-            "zero_em": [
-              "2026-12-26T09:10:00+00:00"
-            ]
-          },
-          "3575": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-26T09:10:00+00:00"
-            ]
-          }
-        }
+        "resultado": "chuva_medida",
+        "lido_em": "2026-12-26T09:20:00+00:00",
+        "estacao_id": "13599",
+        "bairro": "Linhares",
+        "mm": 0.2,
+        "central": false,
+        "avaliado_em": "2026-12-26T09:20:25+00:00"
       }
     },
     "totais": {
-      "pendente": 1,
-      "chuva_medida": 0,
+      "pendente": 0,
+      "chuva_medida": 1,
       "sem_chuva_medida": 0,
       "inconclusivo": 11
     }
