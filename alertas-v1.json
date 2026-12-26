@@ -3130,6 +3130,58 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28989",
       "detectado_em": "2026-12-25T12:25:33+00:00"
+    },
+    {
+      "tipo": "inmet",
+      "origem": "INMET",
+      "cobertura": "regiao_imediata",
+      "titulo": "Tempestade",
+      "nivel": "amarelo",
+      "severidade_cap": "Moderate",
+      "publicado_em": "2026-12-26T14:12:36+00:00",
+      "inicio_em": "2026-12-26T11:15:00+00:00",
+      "expira_em": "2026-12-27T02:59:00+00:00",
+      "fonte_url": "https://avisos.inmet.gov.br/56869",
+      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56869",
+      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28993.1",
+      "municipios_regiao": [
+        {
+          "ibge": "3102803",
+          "nome": "Andrelândia"
+        },
+        {
+          "ibge": "3103603",
+          "nome": "Arantina"
+        },
+        {
+          "ibge": "3107208",
+          "nome": "Bocaina de Minas"
+        },
+        {
+          "ibge": "3107505",
+          "nome": "Bom Jardim de Minas"
+        },
+        {
+          "ibge": "3138500",
+          "nome": "Liberdade"
+        },
+        {
+          "ibge": "3147808",
+          "nome": "Passa Vinte"
+        },
+        {
+          "ibge": "3155900",
+          "nome": "Rio Preto"
+        },
+        {
+          "ibge": "3159308",
+          "nome": "Santa Rita de Jacutinga"
+        }
+      ],
+      "quantidade_municipios_mg": 175,
+      "ativo": true,
+      "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28993",
+      "detectado_em": "2026-12-26T11:15:24+00:00"
     }
   ],
   "placar_chuva": {
