@@ -3,11 +3,11 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-26T08:20:51+00:00"
+      "verificado_em": "2026-12-26T08:46:15+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-26T08:20:48+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-26T08:45:34+00:00"
     },
     "cemaden": {
       "estado": "ok",
