@@ -1,0 +1,538 @@
+{
+ "vias": [
+  {
+   "id": "ddc4e4b6-2dcb-4ba3-9862-b3e5193efa32",
+   "rua": "R. Protestato Silva",
+   "lat": -21.780175,
+   "lon": -43.353897,
+   "desde": 1776841219000
+  },
+  {
+   "id": "4fa0d37c-84ed-4734-925a-e0dbd0eeedd1",
+   "rua": "R. João Francisco Monteiro",
+   "lat": -21.780872,
+   "lon": -43.35365,
+   "desde": 1795520994000
+  },
+  {
+   "id": "ed83ff94-1487-427d-b41f-688944ee9136",
+   "rua": "R. Protestato Silva",
+   "lat": -21.779749,
+   "lon": -43.354119,
+   "desde": 1776841215000
+  },
+  {
+   "id": "8b335153-4829-4342-86dc-e0b73974410c",
+   "rua": "R. João Francisco Monteiro",
+   "lat": -21.783676,
+   "lon": -43.353914,
+   "desde": 1795520994000
+  },
+  {
+   "id": "47b61a54-1c40-4020-9fa7-ecb503371129",
+   "rua": "R. José Claro Dia",
+   "lat": -21.778242,
+   "lon": -43.365623,
+   "desde": 1780497001000
+  },
+  {
+   "id": "4f4f47ea-bf98-4970-ae58-446a6c06e531",
+   "rua": "R. José Claro Dia",
+   "lat": -21.780304,
+   "lon": -43.366554,
+   "desde": 1780497001000
+  },
+  {
+   "id": "f592f6d1-1198-43fe-b9c0-0af24bd05068",
+   "rua": "R. Antônio Hespanhol Celeste",
+   "lat": -21.795428,
+   "lon": -43.340655,
+   "desde": 1780506281000
+  },
+  {
+   "id": "1bb12bfe-3d2f-4370-a6b8-fc08a095356f",
+   "rua": "R. Antônio Hespanhol Celeste",
+   "lat": -21.795889,
+   "lon": -43.340152,
+   "desde": 1780506281000
+  },
+  {
+   "id": "4487fbec-0d90-4e19-bbb0-946c12582322",
+   "rua": "R. Jorge Angel Livraga",
+   "lat": -21.77939,
+   "lon": -43.333531,
+   "desde": 1780496397000
+  },
+  {
+   "id": "107c276f-344c-47fd-beb2-a87de932a0e1",
+   "rua": "R. Jorge Angel Livraga",
+   "lat": -21.777991,
+   "lon": -43.334636,
+   "desde": 1780496397000
+  },
+  {
+   "id": "543e77e4-673e-4553-8c75-e5a2d5265238",
+   "rua": "R. Dr. Pedro de Aquino Ramos",
+   "lat": -21.769418,
+   "lon": -43.340837,
+   "desde": 1797861412000
+  },
+  {
+   "id": "f2874605-630c-44e8-b17b-15b6c67a1635",
+   "rua": "R. Luiz José Esteves",
+   "lat": -21.758645,
+   "lon": -43.335166,
+   "desde": 1787578783000
+  },
+  {
+   "id": "ad681dc5-90be-4360-a7b7-1bd0c632d31d",
+   "rua": "R. Artesão Antônio de Oliveira",
+   "lat": -21.767764,
+   "lon": -43.37222,
+   "desde": 1780494557000
+  },
+  {
+   "id": "16d69b06-4697-4efd-b1dc-3a50d9d54961",
+   "rua": "R. Artesão Antônio de Oliveira",
+   "lat": -21.768884,
+   "lon": -43.373582,
+   "desde": 1780494557000
+  },
+  {
+   "id": "a4602d7b-8895-4df0-978c-3aae5ea8cea6",
+   "rua": "R. Professora Marta Waltemberg",
+   "lat": -21.769529,
+   "lon": -43.341314,
+   "desde": 1797861279000
+  },
+  {
+   "id": "3a41ba28-a2ee-4085-8f0d-8d731d9e3e2f",
+   "rua": "R. José Romão Guedes",
+   "lat": -21.769829,
+   "lon": -43.34016,
+   "desde": 1797851842000
+  },
+  {
+   "id": "403d7b82-020b-4d85-96e7-f0d4716f544d",
+   "rua": "R. Dr. Pedro de Aquino Ramos",
+   "lat": -21.769529,
+   "lon": -43.341314,
+   "desde": 1797861412000
+  },
+  {
+   "id": "5d6d5905-42f0-404e-ada8-3bd60666c1fe",
+   "rua": "R. Professora Marta Waltemberg",
+   "lat": -21.770431,
+   "lon": -43.341639,
+   "desde": 1797861279000
+  },
+  {
+   "id": "342f31a0-0892-4e0d-9fe4-81ef3480f138",
+   "rua": "R. Luiz José Esteves",
+   "lat": -21.758741,
+   "lon": -43.332505,
+   "desde": 1787578783000
+  },
+  {
+   "id": "9f61f146-5fbd-4028-b793-8c634e7980fc",
+   "rua": "R. Halfeld",
+   "lat": -21.762453,
+   "lon": -43.354484,
+   "desde": 1786726084000
+  },
+  {
+   "id": "88aa389b-e75e-4a71-a6ba-6b21ce657583",
+   "rua": "R. José Romão Guedes",
+   "lat": -21.771048,
+   "lon": -43.34128,
+   "desde": 1797851842000
+  },
+  {
+   "id": "6859b0c5-b3e4-4938-bcb8-cb1eab47a703",
+   "rua": "R. Avelino Milagres",
+   "lat": -21.731684,
+   "lon": -43.393891,
+   "desde": 1797863235000
+  },
+  {
+   "id": "b1393874-0f5a-4521-9b8c-479ad710f604",
+   "rua": "R. Avelino Milagres",
+   "lat": -21.73156,
+   "lon": -43.393967,
+   "desde": 1797863235000
+  },
+  {
+   "id": "62516385-da2c-45d2-a20d-5414247a9705",
+   "rua": "R. Dr. Augusto Eckmann",
+   "lat": -21.733775,
+   "lon": -43.397244,
+   "desde": 1787581350000
+  },
+  {
+   "id": "e0bbea78-ec42-474d-89d3-932c44e5ecb9",
+   "rua": "R. Dr. Augusto Eckmann",
+   "lat": -21.735414,
+   "lon": -43.400135,
+   "desde": 1780405372000
+  },
+  {
+   "id": "172bad85-099e-4d87-bf81-d003a54228e1",
+   "rua": "R. Ten. Lucas Drumont",
+   "lat": -21.733055,
+   "lon": -43.398256,
+   "desde": 1785940246000
+  },
+  {
+   "id": "9a75b4cc-32b6-41a3-a828-bd9160f6e27f",
+   "rua": "R. Ten. Lucas Drumont",
+   "lat": -21.733966,
+   "lon": -43.399354,
+   "desde": 1785940246000
+  },
+  {
+   "id": "016224bd-d1cd-47bc-a5de-8669ecd30c50",
+   "rua": "R. Ouro Fino",
+   "lat": -21.737114,
+   "lon": -43.342801,
+   "desde": 1780497723000
+  },
+  {
+   "id": "7acc5949-0a37-44d1-8ef4-cb3445210163",
+   "rua": "R. Cossete de Alencar",
+   "lat": -21.750755,
+   "lon": -43.353046,
+   "desde": 1778526543000
+  },
+  {
+   "id": "023ed6bf-84e9-4c08-bacb-695f007529e5",
+   "rua": "R. Missões",
+   "lat": -21.746636,
+   "lon": -43.34876,
+   "desde": 1781026638000
+  },
+  {
+   "id": "8c4845df-d8dc-413a-92b2-92224e98dd3d",
+   "rua": "R. Miguel Jacob",
+   "lat": -21.747218,
+   "lon": -43.340856,
+   "desde": 1780405564000
+  },
+  {
+   "id": "fff14de8-96a6-49e6-9ceb-e5a78d7baaae",
+   "rua": "R. Dr. Geraldo Palleta",
+   "lat": -21.73581,
+   "lon": -43.338569,
+   "desde": 1780495081000
+  },
+  {
+   "id": "4b168f85-32c3-4d53-bcef-dd519000ccb4",
+   "rua": "R. Ouro Fino",
+   "lat": -21.736365,
+   "lon": -43.344413,
+   "desde": 1780497723000
+  },
+  {
+   "id": "23633565-5003-4fe0-9de9-0eada26d56aa",
+   "rua": "R. Sebastião da Costa",
+   "lat": -21.745868,
+   "lon": -43.332226,
+   "desde": 1787578628000
+  },
+  {
+   "id": "305653d9-17a9-457c-b4a8-1d2b1b141373",
+   "rua": "R. Dr. Geraldo Palleta",
+   "lat": -21.738829,
+   "lon": -43.342129,
+   "desde": 1780495081000
+  },
+  {
+   "id": "92252004-c278-4c5b-9a24-d322eb134e17",
+   "rua": "R. Senador Feliciano Penna",
+   "lat": -21.747319,
+   "lon": -43.362311,
+   "desde": 1786454824000
+  },
+  {
+   "id": "1c984c40-3728-44e5-9f22-c10069f788f3",
+   "rua": "R. Missões",
+   "lat": -21.745863,
+   "lon": -43.346129,
+   "desde": 1781026638000
+  },
+  {
+   "id": "279a23ff-4595-4d8b-87e0-bf60392359bf",
+   "rua": "R. Carlos Alves",
+   "lat": -21.737428,
+   "lon": -43.342159,
+   "desde": 1784204226000
+  },
+  {
+   "id": "661f7e1f-fb3f-489f-9d0f-c79c44bd391b",
+   "rua": "R. Carlos Alves",
+   "lat": -21.738042,
+   "lon": -43.343047,
+   "desde": 1784204226000
+  },
+  {
+   "id": "9eaff60f-9b4d-41c0-b7de-b036b0f0ba11",
+   "rua": "R. Senador Feliciano Penna",
+   "lat": -21.744603,
+   "lon": -43.361281,
+   "desde": 1786454824000
+  },
+  {
+   "id": "5be1bff5-8bee-4392-a47c-bbcda5cc0b65",
+   "rua": "R. Bruno Barbosa",
+   "lat": -21.732655,
+   "lon": -43.346486,
+   "desde": 1793990391000
+  },
+  {
+   "id": "31d42b07-6c3a-46a8-99be-f8775a0f686e",
+   "rua": "R. Cossete de Alencar",
+   "lat": -21.750087,
+   "lon": -43.353465,
+   "desde": 1778526543000
+  },
+  {
+   "id": "5e0377d9-bfd8-49bb-b42c-30e50e4ea390",
+   "rua": "R. Bruno Barbosa",
+   "lat": -21.732602,
+   "lon": -43.345774,
+   "desde": 1793990391000
+  },
+  {
+   "id": "1d1668c3-7689-4799-8715-c2d4af3761c7",
+   "rua": "R. Antônio Chimico Correa",
+   "lat": -21.72932,
+   "lon": -43.360734,
+   "desde": 1780494073000
+  },
+  {
+   "id": "757a85f5-6390-453d-bca4-b319c3269059",
+   "rua": "R. José Antônio Mendes",
+   "lat": -21.727762,
+   "lon": -43.362749,
+   "desde": 1786537219000
+  },
+  {
+   "id": "85d6e684-5651-4625-a04b-56aa2b8da0f1",
+   "rua": "R. Antônio Chimico Correa",
+   "lat": -21.729964,
+   "lon": -43.359297,
+   "desde": 1780494073000
+  },
+  {
+   "id": "94dc2823-0bd1-4db7-ae45-0b8bbbee2195",
+   "rua": "R. José Antônio Mendes",
+   "lat": -21.727642,
+   "lon": -43.360338,
+   "desde": 1786537219000
+  },
+  {
+   "id": "15a274f6-1801-472f-9db6-23888c443f0d",
+   "rua": "R. João Luiz Alves",
+   "lat": -21.779839,
+   "lon": -43.3276,
+   "desde": 1780495714000
+  },
+  {
+   "id": "03e81717-c45f-48ec-8143-46f16de2a560",
+   "rua": "R. José Sobreira",
+   "lat": -21.736252,
+   "lon": -43.325738,
+   "desde": 1787150879000
+  },
+  {
+   "id": "8e764387-f870-41aa-baa3-b4922446e4df",
+   "rua": "R. Sebastião da Costa",
+   "lat": -21.74708,
+   "lon": -43.328712,
+   "desde": 1787578628000
+  },
+  {
+   "id": "d796ff0a-26e4-497a-a3fb-b09336c1c17c",
+   "rua": "R. Anhanguera",
+   "lat": -21.778673,
+   "lon": -43.332923,
+   "desde": 1704304250000
+  },
+  {
+   "id": "68dc4c0b-ae15-4005-afaf-f17121582632",
+   "rua": "R. Anhanguera",
+   "lat": -21.77768,
+   "lon": -43.33544,
+   "desde": 1704304250000
+  },
+  {
+   "id": "d0d5e711-e042-4590-966d-ce08454474a5",
+   "rua": "Al. Eng. Gentil Forn",
+   "lat": -21.757456,
+   "lon": -43.370072,
+   "desde": 1781620090000
+  },
+  {
+   "id": "165bd657-62b0-4765-a1ce-9b5d889a450f",
+   "rua": "Al. Eng. Gentil Forn",
+   "lat": -21.754045,
+   "lon": -43.36191,
+   "desde": 1781620090000
+  },
+  {
+   "id": "bf58dd96-a181-4d80-8b17-85866e2afe85",
+   "rua": "R. Bernardo Mascarenhas",
+   "lat": -21.73807,
+   "lon": -43.378912,
+   "desde": 1780405410000
+  },
+  {
+   "id": "285a761e-cad9-4bdc-8e33-c55d880b6935",
+   "rua": "R. Bernardo Mascarenhas",
+   "lat": -21.739665,
+   "lon": -43.376567,
+   "desde": 1780405410000
+  },
+  {
+   "id": "cd0fdc0d-75bd-4127-b92b-42ed66101777",
+   "rua": "R. Rafael Zacarias",
+   "lat": -21.749258,
+   "lon": -43.366469,
+   "desde": 1797860426000
+  },
+  {
+   "id": "d962fe14-3d7c-4579-b7f8-f123da717f12",
+   "rua": "R. Rafael Zacarias",
+   "lat": -21.748894,
+   "lon": -43.365989,
+   "desde": 1797860426000
+  },
+  {
+   "id": "5321133a-d1a2-498a-838b-d983a758256f",
+   "rua": "R. Luiz Rocha",
+   "lat": -21.734511,
+   "lon": -43.363347,
+   "desde": 1778874662000
+  },
+  {
+   "id": "54d30d4a-ef4a-426d-b99e-d2c4bab46f07",
+   "rua": "R. Luiz Rocha",
+   "lat": -21.735199,
+   "lon": -43.362827,
+   "desde": 1778872819000
+  },
+  {
+   "id": "3185610b-6689-405f-be1d-c706a96a7282",
+   "rua": "R. Luiz Rocha",
+   "lat": -21.736154,
+   "lon": -43.361622,
+   "desde": 1778872819000
+  },
+  {
+   "id": "1586c5cb-b483-460d-b5cf-4ac8f49e0e09",
+   "rua": "R. Luiz Rocha",
+   "lat": -21.735199,
+   "lon": -43.362827,
+   "desde": 1778874662000
+  },
+  {
+   "id": "16bb6a4e-b002-4ff7-9bd8-853147005d67",
+   "rua": "R. Joaquim Marques Coimbra",
+   "lat": -21.725036,
+   "lon": -43.338577,
+   "desde": 1796039570000
+  },
+  {
+   "id": "777787f8-097c-4f4a-93f3-a610835fea00",
+   "rua": "R. Joaquim Marques Coimbra",
+   "lat": -21.722297,
+   "lon": -43.34232,
+   "desde": 1796039570000
+  },
+  {
+   "id": "d35753fa-e29c-44f4-9838-a93d6218bc26",
+   "rua": "Est. Athos Branco da Rosa",
+   "lat": -21.769199,
+   "lon": -43.322038,
+   "desde": 1789737002000
+  },
+  {
+   "id": "d0f2e607-65df-401e-abd7-93173249cd40",
+   "rua": "Av. Brasil",
+   "lat": -21.765648,
+   "lon": -43.329309,
+   "desde": 1740183034000
+  },
+  {
+   "id": "7c974cc9-d438-4002-8069-1a38af71935f",
+   "rua": "Est. Athos Branco da Rosa",
+   "lat": -21.766733,
+   "lon": -43.32001,
+   "desde": 1789737002000
+  },
+  {
+   "id": "60144f8d-9d25-47fa-965e-be4448fc6f4e",
+   "rua": "R. Antônio Ribeiro de Almeida",
+   "lat": -21.715741,
+   "lon": -43.321512,
+   "desde": 1796040352000
+  },
+  {
+   "id": "8257806c-8129-4d62-be35-c8c03afe0d6d",
+   "rua": "R. Antônio Ribeiro de Almeida",
+   "lat": -21.714868,
+   "lon": -43.323308,
+   "desde": 1796040352000
+  },
+  {
+   "id": "84f9f520-02bd-49df-8a03-f412a3798c44",
+   "rua": "R. Maria Florice dos Santos",
+   "lat": -21.741947,
+   "lon": -43.338825,
+   "desde": 1787150747000
+  },
+  {
+   "id": "0ffb0961-29cc-4d98-81e3-c54c80ba1ac2",
+   "rua": "R. Maria Florice dos Santos",
+   "lat": -21.744174,
+   "lon": -43.339715,
+   "desde": 1787150747000
+  },
+  {
+   "id": "3a7c82a6-f863-494e-81c9-d65fec1218a5",
+   "rua": "Av. Brasil",
+   "lat": -21.744604,
+   "lon": -43.361666,
+   "desde": 1797621501000
+  },
+  {
+   "id": "57cb054b-b050-4efe-9ab4-707d0e2c89ef",
+   "rua": "Av. Brasil",
+   "lat": -21.744593,
+   "lon": -43.363175,
+   "desde": 1797621501000
+  },
+  {
+   "id": "e2e32f1b-a3ce-4fe6-9b32-c23befcbb568",
+   "rua": "Av. Brasil",
+   "lat": -21.74459,
+   "lon": -43.362444,
+   "desde": 1797621501000
+  },
+  {
+   "id": "a53425d4-b227-4897-88c3-102d3af15c53",
+   "rua": "Av. Brasil",
+   "lat": -21.744603,
+   "lon": -43.361281,
+   "desde": 1797621501000
+  },
+  {
+   "id": "f51a652d-2b46-4f21-b08f-93d961a8b579",
+   "rua": "Av. Brasil",
+   "lat": -21.744836,
+   "lon": -43.356781,
+   "desde": 1797621501000
+  }
+ ],
+ "fonte": "PJF em Alerta / Waze",
+ "consultado_em": "2026-12-26T17:39:25.177925+00:00"
+}

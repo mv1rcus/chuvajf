@@ -1,0 +1,15 @@
+{
+  "fonte": "Defesa Civil Alerta (IDAP/MIDR)",
+  "fonte_atualizada_em": "2026-12-26T17:31:50Z",
+  "alertas": [
+    {
+      "id": "205536/2026",
+      "evento": "ONDA DE CALOR",
+      "texto": "Alerta de Onda de Calor para Juiz de Fora/MG entre os dias 23/12 e 31/12/2026. Hidrate-se, evite exposição ao sol das 10h às 16h,  proteja animais, crianças e idosos. Em caso de mal estar, procure o serviço médico mais próximo. Fonte: PJF, 23/12/2026.",
+      "emitido": "2026-12-23T17:09:14-03:00",
+      "expira": "2026-12-31T23:55:00-03:00",
+      "severidade": "Moderate",
+      "origem": "Defesa Civil de Juiz de Fora (MG)"
+    }
+  ]
+}
