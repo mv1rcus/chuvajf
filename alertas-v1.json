@@ -3,15 +3,15 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-26T12:31:04+00:00"
+      "verificado_em": "2026-12-26T13:01:34+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-26T12:30:39+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-26T13:00:54+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-26T12:45:32+00:00"
+      "verificado_em": "2026-12-26T13:01:34+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
@@ -3396,6 +3396,48 @@
             "setor": "NW",
             "zero_em": [
               "2026-12-26T12:50:00+00:00"
+            ]
+          },
+          "3573": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-26T13:00:00+00:00"
+            ]
+          },
+          "6455": {
+            "central": true,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-26T13:00:00+00:00"
+            ]
+          },
+          "3572": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-26T13:00:00+00:00"
+            ]
+          },
+          "3600": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-26T13:00:00+00:00"
+            ]
+          },
+          "3604": {
+            "central": false,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-26T13:00:00+00:00"
+            ]
+          },
+          "13599": {
+            "central": false,
+            "setor": "NE",
+            "zero_em": [
+              "2026-12-26T13:00:00+00:00"
             ]
           }
         }
