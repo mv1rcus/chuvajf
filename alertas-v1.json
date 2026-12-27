@@ -7,7 +7,7 @@
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T19:00:36+00:00"
+      "verificado_em": "2026-12-27T19:30:28+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -32,10 +32,10 @@
       "origem": "Open-Meteo",
       "cobertura": "juiz_de_fora",
       "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
-      "inicio_em": "2026-12-27T19:00:49+00:00",
-      "expira_em": "2026-12-27T20:00:49+00:00",
+      "inicio_em": "2026-12-27T19:30:33+00:00",
+      "expira_em": "2026-12-27T20:30:33+00:00",
       "detectado_em": "2026-12-27T17:00:47+00:00",
-      "mm_proxima_hora": 0.74,
+      "mm_proxima_hora": 0.62,
       "fonte_url": "https://open-meteo.com/",
       "ativo": true
     },
@@ -3217,7 +3217,15 @@
         "emitido_em": "2026-12-27T19:21:44+00:00",
         "ate": "2026-12-27T20:21:44+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3605": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-27T19:30:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
