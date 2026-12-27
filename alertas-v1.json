@@ -11,11 +11,11 @@
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T21:03:22+00:00"
+      "verificado_em": "2026-12-27T21:26:56+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T21:03:22+00:00"
+      "verificado_em": "2026-12-27T21:26:56+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -3216,73 +3216,16 @@
         "origem": "RainViewer",
         "emitido_em": "2026-12-27T19:21:44+00:00",
         "ate": "2026-12-27T20:21:44+00:00",
-        "resultado": "pendente",
-        "cobertura": {
-          "3605": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-27T19:30:00+00:00",
-              "2026-12-27T20:30:00+00:00"
-            ]
-          },
-          "3603": {
-            "central": false,
-            "setor": "N",
-            "zero_em": [
-              "2026-12-27T19:40:00+00:00"
-            ]
-          },
-          "3598": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-27T19:40:00+00:00"
-            ]
-          },
-          "3601": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-27T19:40:00+00:00"
-            ]
-          },
-          "3775": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-27T19:50:00+00:00"
-            ]
-          },
-          "14214": {
-            "central": true,
-            "setor": "N",
-            "zero_em": [
-              "2026-12-27T20:20:00+00:00"
-            ]
-          },
-          "3656": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-27T20:20:00+00:00"
-            ]
-          },
-          "3602": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [
-              "2026-12-27T20:20:00+00:00"
-            ]
-          }
-        }
+        "resultado": "inconclusivo",
+        "estacoes_com_cobertura": 0,
+        "avaliado_em": "2026-12-27T21:26:56+00:00"
       }
     },
     "totais": {
-      "pendente": 1,
+      "pendente": 0,
       "chuva_medida": 1,
       "sem_chuva_medida": 0,
-      "inconclusivo": 14
+      "inconclusivo": 15
     }
   },
   "controle_radar": {
