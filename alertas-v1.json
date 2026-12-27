@@ -3256,6 +3256,24 @@
             "setor": "N",
             "zero_em": [],
             "teve_chuva": true
+          },
+          "3602": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [],
+            "teve_chuva": true
+          },
+          "3606": {
+            "central": true,
+            "setor": "SW",
+            "zero_em": [],
+            "teve_chuva": true
+          },
+          "3775": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [],
+            "teve_chuva": true
           }
         }
       }
