@@ -2,20 +2,20 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "ok",
-      "verificado_em": "2026-12-27T22:10:26+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-27T22:40:33+00:00"
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T22:10:22+00:00"
+      "verificado_em": "2026-12-27T22:40:31+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T22:20:30+00:00"
+      "verificado_em": "2026-12-27T22:40:33+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T22:20:30+00:00"
+      "verificado_em": "2026-12-27T22:40:33+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -3230,57 +3230,18 @@
         "origem": "Cemaden",
         "emitido_em": "2026-12-27T22:20:30+00:00",
         "ate": "2026-12-27T23:20:30+00:00",
-        "resultado": "pendente",
-        "cobertura": {
-          "3598": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [],
-            "teve_chuva": true
-          },
-          "3605": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [
-              "2026-12-27T22:30:00+00:00"
-            ]
-          },
-          "3575": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [],
-            "teve_chuva": true
-          },
-          "3603": {
-            "central": false,
-            "setor": "N",
-            "zero_em": [],
-            "teve_chuva": true
-          },
-          "3602": {
-            "central": false,
-            "setor": "W",
-            "zero_em": [],
-            "teve_chuva": true
-          },
-          "3606": {
-            "central": true,
-            "setor": "SW",
-            "zero_em": [],
-            "teve_chuva": true
-          },
-          "3775": {
-            "central": false,
-            "setor": "NW",
-            "zero_em": [],
-            "teve_chuva": true
-          }
-        }
+        "resultado": "chuva_medida",
+        "lido_em": "2026-12-27T22:40:00+00:00",
+        "estacao_id": "3576",
+        "bairro": "Aeroporto",
+        "mm": 0.59,
+        "central": false,
+        "avaliado_em": "2026-12-27T22:40:33+00:00"
       }
     },
     "totais": {
-      "pendente": 1,
-      "chuva_medida": 1,
+      "pendente": 0,
+      "chuva_medida": 2,
       "sem_chuva_medida": 0,
       "inconclusivo": 15
     }
