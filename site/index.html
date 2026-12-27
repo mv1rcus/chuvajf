@@ -264,7 +264,7 @@ h1 em{font-style:italic}
 #leafletMap .leaflet-popup-tip{background:#0a1424!important;
   border:1px solid rgba(255,255,255,.18)}
 #leafletMap .leaflet-popup-content{margin:14px 16px;font-family:var(--sans);
-  font-size:13.5px;line-height:1.55;color:#f2f6fc}
+  font-size:13.5px;line-height:1.55;color:#f2f6fc;overflow-wrap:anywhere}
 #leafletMap .leaflet-popup-content .via-tag{display:block;font-family:var(--mono);font-size:10.5px;
   letter-spacing:.12em;text-transform:uppercase;color:#ff8a83;margin-bottom:5px}
 #leafletMap .leaflet-popup-content strong{display:block;font-size:17px;line-height:1.3;color:#fff}
@@ -1229,9 +1229,9 @@ img,svg,canvas{max-width:100%}
         <button type="button" id="viewChuva" aria-pressed="true">Chuva</button>
         <button type="button" id="viewTemp" aria-pressed="false">Temperatura</button>
       </div>
-      <button type="button" class="toggle-vias" id="toggleVias" aria-pressed="true"
-              aria-label="Mostrar ou ocultar no mapa os pins de ruas interditadas, de alagamento e de deslizamento">
-        <span class="tv-dot" aria-hidden="true"></span><span class="tv-txt"><b id="toggleViasLbl">Ruas interditadas</b><small id="toggleViasState">pins no mapa</small></span>
+      <button type="button" class="toggle-vias" id="toggleVias" aria-pressed="false"
+              aria-label="Mostrar ou ocultar no mapa os pins de ruas interditadas">
+        <span class="tv-dot" aria-hidden="true"></span><span class="tv-txt"><b id="toggleViasLbl">Ruas interditadas</b><small id="toggleViasState">pins ocultos</small></span>
         <span class="tv-sw" aria-hidden="true"></span>
       </button>
     </div>
@@ -1809,7 +1809,9 @@ document.querySelectorAll(".row-btn").forEach(function(btn){
    e o zoom-out para no 11: nunca volta à região enorme. Base embutida por baixo dos tiles:
    se a rede falhar no aparelho, nunca abre em branco.
    ============================================================ */
-var showPins = true;
+/* Pins de ruas interditadas comecam DESLIGADOS (Marcus, 27/12 16h18):
+   ao abrir o mapa aparecem so os relatos ativos da comunidade. */
+var showPins = false;
 var radar = { host:"", frames:[], idx:-1, playing:false, timer:null, live:false };
 var vias = [], viasMeta = null;
 
@@ -2301,7 +2303,8 @@ function deslRelatos(){
 function renderRelatos(){
   if(!map || !relatosLayer) return;
   relatosLayer.clearLayers();
-  if(!showPins) return;
+  /* Relatos da comunidade (alagamento, deslizamento, sem luz) ficam
+     sempre no mapa; o botao de pins controla so as ruas interditadas. */
   relatos.forEach(function(r){
     var nome = RELATO_NOMES[r.kind] || "Relato";
     var desl = r.kind === "deslizamento";
@@ -2347,17 +2350,11 @@ function relatosCountText(snap){
      do painel (rua, bairro e horário), e o que sai, sai dos dois. */
   if(typeof syncDeslPanel === "function") syncDeslPanel();
 }
-/* Da linha Deslizamentos para o pin: liga os pins se estiverem
-   ocultos, sobe até o mapa, aproxima na rua e abre o detalhe. */
+/* Da linha Deslizamentos para o pin: sobe até o mapa, aproxima na rua
+   e abre o detalhe. O relato já está no mapa (não depende do botão de vias). */
 function focusDesl(i){
   var r = deslRelatos()[i];
   if(!r) return;
-  if(!showPins){
-    showPins = true;
-    $("toggleVias").setAttribute("aria-pressed", "true");
-    $("toggleViasState").textContent = "pins no mapa";
-    renderVias(); renderRelatos();
-  }
   $("radar").scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
   if(!map) return;
   map.setView([r.lat, r.lng], Math.max(map.getZoom(), 15),
