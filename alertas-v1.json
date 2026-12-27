@@ -3231,7 +3231,33 @@
         "emitido_em": "2026-12-27T22:20:30+00:00",
         "ate": "2026-12-27T23:20:30+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3598": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [],
+            "teve_chuva": true
+          },
+          "3605": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-27T22:30:00+00:00"
+            ]
+          },
+          "3575": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [],
+            "teve_chuva": true
+          },
+          "3603": {
+            "central": false,
+            "setor": "N",
+            "zero_em": [],
+            "teve_chuva": true
+          }
+        }
       }
     },
     "totais": {
