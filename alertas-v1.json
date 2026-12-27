@@ -3,19 +3,19 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T19:45:26+00:00"
+      "verificado_em": "2026-12-27T21:03:22+00:00"
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T19:30:28+00:00"
+      "verificado_em": "2026-12-27T21:03:19+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T19:35:46+00:00"
+      "verificado_em": "2026-12-27T21:03:22+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T19:35:46+00:00"
+      "verificado_em": "2026-12-27T21:03:22+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -23,7 +23,7 @@
     }
   },
   "controle_chuva": {
-    "seco_desde": null
+    "seco_desde": "2026-12-27T21:03:22+00:00"
   },
   "eventos": [
     {
@@ -37,7 +37,7 @@
       "detectado_em": "2026-12-27T17:00:47+00:00",
       "mm_proxima_hora": 0.62,
       "fonte_url": "https://open-meteo.com/",
-      "ativo": true
+      "ativo": false
     },
     {
       "id": "chuva-radar:2026-12-21T21:40:00Z",
@@ -555,7 +555,7 @@
         "RainViewer"
       ],
       "cobertura": "juiz_de_fora",
-      "ativo": true,
+      "ativo": false,
       "direcao_movimento": "W",
       "direcao_origem": "E",
       "direction_vector_px": {
@@ -3222,7 +3222,8 @@
             "central": false,
             "setor": "NW",
             "zero_em": [
-              "2026-12-27T19:30:00+00:00"
+              "2026-12-27T19:30:00+00:00",
+              "2026-12-27T20:30:00+00:00"
             ]
           },
           "3603": {
@@ -3251,6 +3252,27 @@
             "setor": "NW",
             "zero_em": [
               "2026-12-27T19:50:00+00:00"
+            ]
+          },
+          "14214": {
+            "central": true,
+            "setor": "N",
+            "zero_em": [
+              "2026-12-27T20:20:00+00:00"
+            ]
+          },
+          "3656": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-27T20:20:00+00:00"
+            ]
+          },
+          "3602": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-27T20:20:00+00:00"
             ]
           }
         }
