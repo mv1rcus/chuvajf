@@ -1398,7 +1398,6 @@ img,svg,canvas{max-width:100%}
       </div>
     </div>
     <div class="bairro-list" id="bairroList"></div>
-    <button type="button" class="more-btn" id="bairroMore">Mostrar todos os bairros</button>
   </section>
 
   <!-- RELATAR OCORRÊNCIA -->
@@ -3156,7 +3155,7 @@ var BAIRROS = [
 ["Teixeiras",-21.7909,-43.3623],["Universitário",-21.7496,-43.3583],
 ["Vale do Ipê",-21.7533,-43.3649],["Vila Ideal",-21.7795,-43.3297]
 ];
-var bairroFilter = "todos", bairroShowAll = false;
+var bairroFilter = "todos";
 function semAcento(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
 function bairroInfo(b){
@@ -3235,7 +3234,9 @@ function renderBairros(){
              a.b[0].localeCompare(b2.b[0], "pt-BR");
     });
   var total = rows.length;
-  var visible = (bairroShowAll || q || bairroFilter !== "todos") ? rows : rows.slice(0, 10);
+  /* Todos os bairros aparecem de uma vez (Marcus, 27/12 16h26): a lista
+     não é mais cortada em 10 com botão de "mostrar todos". */
+  var visible = rows;
   cuUnobserveAll("#bairroList .cu"); /* nós antigos saem de cena */
   $("bairroList").innerHTML = visible.length ? visible.map(function(r, i){
     var aberto = bairroAberto === r.b[0];
@@ -3288,13 +3289,6 @@ function renderBairros(){
       renderBairros();
     });
   });
-  var more = $("bairroMore");
-  if(bairroShowAll || q || bairroFilter !== "todos" || total <= 10){
-    more.style.display = "none";
-  } else {
-    more.style.display = "";
-    more.textContent = "Mostrar todos os " + total + " bairros";
-  }
 }
 $("bairroSearch").addEventListener("input", renderBairros);
 document.querySelectorAll(".filters button").forEach(function(btn){
@@ -3305,9 +3299,6 @@ document.querySelectorAll(".filters button").forEach(function(btn){
     });
     renderBairros();
   });
-});
-$("bairroMore").addEventListener("click", function(){
-  bairroShowAll = true; renderBairros();
 });
 
 /* ---------- Início + atualizações ---------- */
