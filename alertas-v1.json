@@ -6,8 +6,8 @@
       "verificado_em": "2026-12-27T12:01:25+00:00"
     },
     "inmet": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-27T12:00:43+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-27T12:05:31+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -2959,6 +2959,50 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28999",
       "detectado_em": "2026-12-27T11:45:40+00:00"
+    },
+    {
+      "tipo": "inmet",
+      "origem": "INMET",
+      "cobertura": "regiao_imediata",
+      "titulo": "Baixa Umidade",
+      "nivel": "amarelo",
+      "severidade_cap": "Moderate",
+      "publicado_em": "2026-12-27T15:01:28+00:00",
+      "inicio_em": "2026-12-27T12:05:00+00:00",
+      "expira_em": "2026-12-29T21:00:00+00:00",
+      "fonte_url": "https://avisos.inmet.gov.br/56881",
+      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56881",
+      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.29001.1",
+      "municipios_regiao": [
+        {
+          "ibge": "3102803",
+          "nome": "Andrelândia"
+        },
+        {
+          "ibge": "3103306",
+          "nome": "Aracitaba"
+        },
+        {
+          "ibge": "3106804",
+          "nome": "Bias Fortes"
+        },
+        {
+          "ibge": "3145703",
+          "nome": "Oliveira Fortes"
+        },
+        {
+          "ibge": "3146602",
+          "nome": "Paiva"
+        },
+        {
+          "ibge": "3160702",
+          "nome": "Santos Dumont"
+        }
+      ],
+      "quantidade_municipios_mg": 688,
+      "ativo": true,
+      "id": "inmet:urn:oid:2.49.0.0.76.0.2026.29001",
+      "detectado_em": "2026-12-27T12:05:31+00:00"
     }
   ],
   "placar_chuva": {
