@@ -3,7 +3,7 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-27T16:35:24+00:00"
+      "verificado_em": "2026-12-27T17:00:47+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -26,6 +26,19 @@
     "seco_desde": null
   },
   "eventos": [
+    {
+      "id": "chuva-jf:2026-12-27T17:00:47+00:00",
+      "tipo": "chuva_prevista",
+      "origem": "Open-Meteo",
+      "cobertura": "juiz_de_fora",
+      "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
+      "inicio_em": "2026-12-27T17:00:47+00:00",
+      "expira_em": "2026-12-27T18:00:47+00:00",
+      "detectado_em": "2026-12-27T17:00:47+00:00",
+      "mm_proxima_hora": 0.24,
+      "fonte_url": "https://open-meteo.com/",
+      "ativo": true
+    },
     {
       "id": "chuva-radar:2026-12-21T21:40:00Z",
       "tipo": "chuva_aproximando",
@@ -3231,6 +3244,48 @@
             "setor": "NW",
             "zero_em": [
               "2026-12-27T16:50:00+00:00"
+            ]
+          },
+          "3600": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-27T17:00:00+00:00"
+            ]
+          },
+          "6455": {
+            "central": true,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-27T17:00:00+00:00"
+            ]
+          },
+          "3573": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2026-12-27T17:00:00+00:00"
+            ]
+          },
+          "3572": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2026-12-27T17:00:00+00:00"
+            ]
+          },
+          "13599": {
+            "central": false,
+            "setor": "NE",
+            "zero_em": [
+              "2026-12-27T17:00:00+00:00"
+            ]
+          },
+          "3604": {
+            "central": false,
+            "setor": "SE",
+            "zero_em": [
+              "2026-12-27T17:00:00+00:00"
             ]
           }
         }
