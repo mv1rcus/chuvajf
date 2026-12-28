@@ -3,11 +3,11 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-28T18:15:42+00:00"
+      "verificado_em": "2026-12-28T18:46:10+00:00"
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2026-12-28T18:15:38+00:00"
+      "verificado_em": "2026-12-28T18:45:24+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -2955,7 +2955,7 @@
         }
       ],
       "quantidade_municipios_mg": 853,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.29011",
       "detectado_em": "2026-12-28T12:45:55+00:00"
     }
