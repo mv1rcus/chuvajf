@@ -3131,7 +3131,15 @@
         "emitido_em": "2026-12-28T18:21:17+00:00",
         "ate": "2026-12-28T19:21:17+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3605": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2026-12-28T18:30:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
