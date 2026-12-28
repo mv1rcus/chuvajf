@@ -621,31 +621,29 @@
         "RainViewer"
       ],
       "cobertura": "juiz_de_fora",
-      "ativo": false,
+      "ativo": true,
       "direcao_movimento": "W",
       "direcao_origem": "E",
       "direction_vector_px": {
-        "dx": -24.75,
-        "dy": -6.25
+        "dx": -21.83,
+        "dy": -3.67
       },
-      "distance_km": 28.7,
-      "eta_min": 10,
+      "distance_km": 29.6,
+      "eta_min": 12,
       "intensidade": "moderada",
-      "previous_frame_at": "2026-12-28T13:10:00+00:00",
-      "frame_at": "2026-12-28T13:20:00+00:00",
+      "previous_frame_at": "2026-12-28T13:40:00+00:00",
+      "frame_at": "2026-12-28T13:50:00+00:00",
       "frame_interval_min": 10.0,
-      "track_overlap": 0.25,
+      "track_overlap": 0.5,
       "center_dry": true,
       "titulo": "Chuva moderada se aproximando de Juiz de Fora",
       "criado_em": "2026-12-28T13:21:13.453471+00:00",
       "detectado_em": "2026-12-28T13:21:13.453471+00:00",
-      "expira_em": "2026-12-28T13:55:00+00:00",
+      "expira_em": "2026-12-28T14:25:00+00:00",
       "inicio_em": "2026-12-28T13:21:13.453471+00:00",
       "fonte_url": "https://www.rainviewer.com/",
       "fonte": "radar",
-      "observado_em": "2026-12-28T13:20:00+00:00",
-      "encerrado_em": "2026-12-28T13:31:36.708155+00:00",
-      "motivo_encerramento": "sem_aproximacao_confirmada"
+      "observado_em": "2026-12-28T13:50:00+00:00"
     },
     {
       "id": "chuva-sentinela:2026-12-27T22:10:00+00:00",
@@ -3151,17 +3149,17 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-28T13:40:00+00:00",
-    "evento_ativo": null
+    "ultimo_quadro": "2026-12-28T13:50:00+00:00",
+    "evento_ativo": "chuva-radar:2026-12-28T13:20:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
       "rumo": "E",
-      "observado_em": "2026-12-28T13:20:00+00:00"
+      "observado_em": "2026-12-28T13:50:00+00:00"
     },
     "episodio": {
       "id": "chuva-radar:2026-12-28T13:20:00Z",
-      "ultima_evidencia_em": "2026-12-28T13:20:00+00:00",
+      "ultima_evidencia_em": "2026-12-28T13:50:00+00:00",
       "fontes": [
         "RainViewer"
       ]
