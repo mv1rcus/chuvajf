@@ -694,6 +694,8 @@ section.block{padding:clamp(52px,9vh,96px) 0 8px}
 footer.site{padding:34px 0 54px;border-top:1px solid var(--line);margin-top:40px}
 .foot{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;color:var(--dim);font-size:13px;line-height:1.7}
 .foot b{color:var(--mut)}
+.foot-credito{width:100%;margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--dim);opacity:.75;line-height:1.7}
 /* contato: só Instagram e TikTok do CHUVAJF, em pílulas de vidro */
 .contato{width:100%;margin-top:6px}
 .contato-k{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
@@ -765,8 +767,7 @@ body::after{content:"";position:fixed;inset:-40px;z-index:70;pointer-events:none
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 @media(max-width:1300px){body::before{display:none}}
 /* ---- Hero editorial: GradientWaves (pontos em onda) atrás,
-   título SplitText com blur, sub à esquerda e coordenadas/
-   fontes em mono à direita, na mesma linha de base ---- */
+   título SplitText com blur e sub à esquerda ---- */
 .hero{position:relative;padding:calc(clamp(30px,6vh,64px) + env(safe-area-inset-top,0px)) 0 30px}
 .hero::before{content:"";position:absolute;inset:-30px -10vw auto auto;width:min(760px,90vw);height:340px;
   pointer-events:none;opacity:.55;
@@ -783,10 +784,7 @@ h1 .ch{animation-name:split-blur}
 .hero-row{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;
   justify-content:space-between;gap:16px 48px;margin-top:24px}
 .hero-sub{margin-top:0;font-size:clamp(16px,2vw,18.5px)}
-.hero-meta{display:grid;gap:5px;text-align:right;padding-bottom:3px}
-.hm-coord{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;color:#cfe6f5}
-.hm-src{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-@media(max-width:760px){.hero-meta{text-align:left}.hero::before{opacity:.35}}
+@media(max-width:760px){.hero::before{opacity:.35}}
 /* ---- Controles acima do mapa: ativo branco (Navbar Gallery /
    Refero), pressão tátil em tudo que é botão ---- */
 .map-views button[aria-pressed="true"]{background:#fff;color:#050a14;border-color:#fff;
@@ -962,7 +960,6 @@ img,svg,canvas{max-width:100%}
   .hero{padding-top:calc(clamp(26px,4.5vh,44px) + env(safe-area-inset-top,0px))}
   .hero-row{gap:14px 32px}
   .hero-sub{max-width:560px}
-  .hero-meta{text-align:left}
   .map{height:clamp(450px,56vh,560px)}
   .map-controls{gap:10px}
   .row-btn{padding:24px 8px}
@@ -989,8 +986,6 @@ img,svg,canvas{max-width:100%}
 @media(max-width:640px){
   .hero{padding:calc(22px + env(safe-area-inset-top,0px)) 0 20px}
   .hero-row{margin-top:16px;gap:12px}
-  .hero-meta{gap:3px}
-  .hm-src{line-height:1.6}
   .plate{border-radius:24px;padding:9px}
   .plate::after{border-radius:24px}
   .map{border-radius:17px;height:clamp(390px,118vw,520px)}
@@ -1022,8 +1017,7 @@ img,svg,canvas{max-width:100%}
 @media(max-width:480px){
   :root{--pad:16px}
   .hero-sub{font-size:15.5px;line-height:1.52}
-  .hm-coord{font-size:11.5px}
-  .hm-src{font-size:9.5px}
+  .foot-credito{font-size:9px;letter-spacing:.07em}
   .map-controls{gap:9px;margin-bottom:10px}
   .map-views{padding:3px}
   .map-views button{padding:7px 6px;font-size:11px;min-height:36px}
@@ -1213,10 +1207,6 @@ img,svg,canvas{max-width:100%}
     <h1 id="title" aria-label="ChuvaJF: Radar, agora!">Chuva<span class="jf">JF</span>: Radar, <em>agora!</em></h1>
     <div class="hero-row">
       <p class="hero-sub">O radar da cidade em tempo real. Ative para ver as <b>vias interditadas</b> no mapa. Sem previsão misturada: aqui é só o que está acontecendo.</p>
-      <div class="hero-meta">
-        <span class="hm-coord">21,7642° S · 43,3503° W</span>
-        <span class="hm-src">RainViewer · ANA · INPE · INMET · Defesa Civil</span>
-      </div>
     </div>
   </div>
 
@@ -1482,6 +1472,7 @@ img,svg,canvas{max-width:100%}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </span>
     </button>
+    <p class="foot-credito">Mapa: © OpenStreetMap · Radar: RainViewer · Dados: ANA · INPE · INMET · Cemaden · Defesa Civil</p>
     <div class="rodape-resto" id="rodapeResto" hidden>
     <div class="contato">
       <span class="contato-k">Contato</span>
