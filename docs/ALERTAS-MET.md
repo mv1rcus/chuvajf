@@ -1,6 +1,6 @@
 # Sinais meteorológicos do ChuvaJF
 
-A Action roda no branch principal a cada 5 minutos. Também aceita disparo manual no branch principal. O GitHub pode atrasar execuções agendadas. Não exige serviço pago, segredos novos, e-mail ou WhatsApp. O site, o robô da Defesa Civil e a varredura não mudam.
+A Action roda no branch principal a cada 5 minutos. Também aceita disparo manual no branch principal. O GitHub pode atrasar execuções agendadas. Não exige serviço pago, segredos novos, e-mail ou WhatsApp. O site, o robô da Defesa Civil e a varredura não mudam. Além do arquivo de dados, o workflow também envia o aviso no celular de quem ativou o Web Push no site ([PUSH.md](PUSH.md)).
 
 ## Fontes
 
@@ -27,7 +27,7 @@ O leitor deve persistir os IDs processados e marcar um ID só após a ação con
 - `chuva_prevista` · Juiz de Fora · 0,58 mm estimados para a próxima hora (Open-Meteo).
 - `inmet` · Juiz de Fora · `laranja` · Tempestade · início/fim no fuso informado pelo CAP e link do aviso oficial.
 
-Nenhum desses registros envia mensagem ou publica vídeo sozinho.
+Nenhum desses registros envia mensagem ou publica vídeo sozinho. A exceção é o aviso no celular do ChuvaJF (Web Push), que o mesmo workflow manda para quem ativou o botão no site — ver [Aviso de chuva no celular](PUSH.md).
 
 ## Sinais de aproximação e calibração
 
