@@ -8,6 +8,8 @@ on:
       - '.github/workflows/alertas-met.yml'
       - 'robos/alertas_met.py'
       - 'robos/test_alertas_met.py'
+      - 'robos/enviar_push.py'
+      - 'robos/test_enviar_push.py'
       - 'robos/common.py'
 permissions:
   contents: read
@@ -21,6 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s robos -p test_alertas_met.py -v
+      - run: python3 -m unittest discover -s robos -p test_enviar_push.py -v
   publicar:
     if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
@@ -58,11 +61,26 @@ jobs:
           echo "::stop-commands::$fence"
           trap 'echo "::$fence::"' EXIT
           python3 robos/alertas_met.py "$ESTADO/alertas-v1.json"
+      # Aviso no celular (Web Push). Não bloqueia os dados: se o envio falhar,
+      # o alertas-v1.json ainda é publicado e o próximo ciclo tenta de novo.
+      - name: Instalar pywebpush
+        continue-on-error: true
+        run: pip install --quiet 'pywebpush==2.5.0'
+      - name: Avisar no celular quem pediu (Web Push)
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
+        run: |
+          fence=$(python3 -c 'import uuid; print(uuid.uuid4())')
+          echo "::stop-commands::$fence"
+          trap 'echo "::$fence::"' EXIT
+          python3 robos/enviar_push.py "$ESTADO/alertas-v1.json" "$ESTADO/push-enviados.json"
       - name: Publicar somente a branch de dados
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git -C "$ESTADO" add -- alertas-v1.json
+          if [ -f "$ESTADO/push-enviados.json" ]; then git -C "$ESTADO" add -- push-enviados.json; fi
           if git -C "$ESTADO" diff --cached --quiet; then exit 0; fi
           git -C "$ESTADO" -c user.name=mv1rcus \
             -c user.email=68456420+mv1rcus@users.noreply.github.com \
