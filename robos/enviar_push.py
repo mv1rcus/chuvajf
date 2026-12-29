@@ -260,7 +260,16 @@ def main(argv: list[str]) -> int:
     agora = agora_utc()
     evento = escolher_evento(dados, estado, agora)
     if evento is None:
-        print("push: nada novo para avisar")
+        # Linha de saúde: prova a cada ciclo que a leitura do banco funciona,
+        # mesmo quando não há nada para avisar.
+        if not SERVICE_KEY:
+            print("push: falta o secret SUPABASE_SERVICE_ROLE; nada a avisar")
+            return 0
+        try:
+            total = len(carregar_inscricoes())
+            print("push: canal ok, %d inscricoes, nada novo para avisar" % total)
+        except Exception as erro:
+            print("push: canal com problema (%s); nada a avisar" % type(erro).__name__)
         return 0
     if not SERVICE_KEY:
         print("push: evento elegivel, mas falta o secret SUPABASE_SERVICE_ROLE")
