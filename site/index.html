@@ -116,8 +116,8 @@ main,footer.site{position:relative;z-index:2}
 .hero{padding:calc(clamp(22px,5vh,52px) + env(safe-area-inset-top,0px)) 0 26px;text-align:left}
 /* Rodapé: aparece só a linha CHUVAJF; clicando nela, o resto
    (contato, termos, aviso legal e privacidade) expande ali mesmo */
-.foot-brand{width:100%;display:flex;align-items:flex-start;justify-content:space-between;
-  gap:16px;background:none;border:0;color:inherit;font:inherit;line-height:inherit;
+.foot-brand{width:100%;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;
+  gap:16px;row-gap:10px;background:none;border:0;color:inherit;font:inherit;line-height:inherit;
   text-align:left;padding:4px 0;min-height:44px;-webkit-tap-highlight-color:transparent}
 .foot-brand .foot-hint{flex:none;display:inline-flex;align-items:center;justify-content:center;
   width:40px;height:40px;padding:0;
@@ -132,7 +132,7 @@ main,footer.site{position:relative;z-index:2}
 .foot-brand[aria-expanded="true"] svg{transform:rotate(180deg)}
 @media(max-width:560px){
   .foot-brand{flex-direction:column;gap:11px}
-  .foot-brand .foot-hint{align-self:flex-start;margin-top:0}
+  .foot-brand .foot-hint{align-self:flex-start;margin-top:0;order:3}
 }
 .rodape-resto{width:100%;display:grid;gap:16px}
 .rodape-resto.rodape-aberto{animation:list-in .55s cubic-bezier(.2,.8,.25,1) both}
@@ -722,7 +722,7 @@ section.block{padding:clamp(52px,9vh,96px) 0 8px}
 footer.site{padding:34px 0 54px;border-top:1px solid var(--line);margin-top:40px}
 .foot{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;color:var(--dim);font-size:13px;line-height:1.7}
 .foot b{color:var(--mut)}
-.foot-credito{width:100%;margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+.foot-credito{flex:0 0 auto;order:2;width:100%;margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.09em;
   text-transform:uppercase;color:var(--dim);opacity:.75;line-height:1.7}
 /* contato: só Instagram e TikTok do CHUVAJF, em pílulas de vidro */
 .contato{width:100%;margin-top:6px}
@@ -1500,11 +1500,11 @@ img,svg,canvas{max-width:100%}
         <b>CHUVAJF</b> — radar e situação de Juiz de Fora.<br>
         Projeto independente, gratuito e feito por um morador da cidade.
       </span>
+      <span class="foot-credito">Mapa: © OpenStreetMap · Radar: RainViewer · Dados: ANA · INPE · INMET · Cemaden · Defesa Civil</span>
       <span class="foot-hint"><span id="footHintTxt">toque para abrir</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </span>
     </button>
-    <p class="foot-credito">Mapa: © OpenStreetMap · Radar: RainViewer · Dados: ANA · INPE · INMET · Cemaden · Defesa Civil</p>
     <div class="rodape-resto" id="rodapeResto" hidden>
     <div class="contato">
       <span class="contato-k">Contato</span>
