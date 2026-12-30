@@ -1532,10 +1532,10 @@
       "severidade_cap": "Extreme",
       "publicado_em": "2026-12-27T03:00:00+00:00",
       "inicio_em": "2026-12-27T11:45:00+00:00",
-      "expira_em": "2026-12-31T02:59:00+00:00",
-      "fonte_url": "https://avisos.inmet.gov.br/56912",
-      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56912",
-      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28999.2",
+      "expira_em": "2027-01-03T02:59:00+00:00",
+      "fonte_url": "https://avisos.inmet.gov.br/56934",
+      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56934",
+      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28999.3",
       "municipios_regiao": [
         {
           "ibge": "3102803",
