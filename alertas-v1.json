@@ -14,8 +14,8 @@
       "verificado_em": "2026-12-30T00:00:55+00:00"
     },
     "inpe_raios": {
-      "estado": "indisponivel",
-      "verificado_em": "2026-12-30T00:10:46+00:00"
+      "estado": "ok",
+      "verificado_em": "2026-12-30T00:15:38+00:00"
     },
     "radar": {
       "estado": "ok",
