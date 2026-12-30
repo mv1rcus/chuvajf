@@ -3,19 +3,19 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2026-12-30T11:45:40+00:00"
+      "verificado_em": "2026-12-30T12:11:30+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2026-12-30T11:40:37+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2026-12-30T12:10:50+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2026-12-30T11:55:40+00:00"
+      "verificado_em": "2026-12-30T12:11:30+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2026-12-30T11:55:40+00:00"
+      "verificado_em": "2026-12-30T12:11:30+00:00"
     },
     "radar": {
       "estado": "ok",
