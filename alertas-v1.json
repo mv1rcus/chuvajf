@@ -19,7 +19,7 @@
     },
     "radar": {
       "estado": "ok",
-      "verificado_em": "2026-12-31T00:56:17.705940+00:00"
+      "verificado_em": "2026-12-31T01:21:18.107050+00:00"
     }
   },
   "controle_chuva": {
@@ -1889,7 +1889,7 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2026-12-31T01:10:00+00:00",
+    "ultimo_quadro": "2026-12-31T01:20:00+00:00",
     "evento_ativo": null
   },
   "controle_aproximacao": {
