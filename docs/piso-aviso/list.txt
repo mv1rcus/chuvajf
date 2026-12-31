@@ -1,0 +1,3 @@
+file 'capture-0.ivf'
+file 'capture-600.ivf'
+file 'capture-1200.ivf'
