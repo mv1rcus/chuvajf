@@ -889,14 +889,17 @@ def _texto_story(r):
 
 
 def main_stories(cfg):
-    """Stories dos perfis: leitor logado (aposentado 27/11) -> herascrape (saldo pre-pago) -> Apify (reserva).
+    """Stories dos perfis: leitor logado (@theoriavendo, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
     Com chuva confirmada a cada intervalo_min; na calmaria a cada intervalo_calmaria_min. Teto de leituras por dia
     e por mês/total gravado no estado, pausa em 402/403/429. Story vira candidato igual post."""
     st = cfg.get("servicos", {}).get("stories")
     chave = os.environ.get("APIFY_TOKEN")
     if not st or not chave:
         return 0
-    confirmada = c.chuva_confirmada()  # chuva medida na última hora: cadência cheia; senão, rala
+    confirmada = c.chuva_confirmada()  # chuva medida na última hora (ou modo tempestade)
+    if not confirmada:
+        return 0  # regra do Marcus (31/12): fora de tempestade e sem chuva não lê stories
+    tempestade = c.modo_tempestade_ativo()  # temporal: leitura de 1 em 1 minuto
     perfis = (st.get("perfis") or cfg["servicos"].get("perfis") or [])[:st.get("max_perfis", 8)]
     agora = dt.datetime.now(dt.timezone.utc)
     mes, dia = agora.strftime("%Y-%m"), agora.strftime("%Y-%m-%d")
@@ -910,10 +913,11 @@ def main_stories(cfg):
             return 0
     linhas, via = None, "apify"
     lg = st.get("logado") or {}
-    if lg.get("ativo") and (c.estado_ler("ig_logado") or {}).get("desistir"):
+    import ig_logado
+    if lg.get("ativo") and (c.estado_ler(ig_logado.CHAVE_EST) or {}).get("desistir"):
         lg = {}  # conta aposentada por regra do Marcus: nem tenta, vai direto pro hera/Apify sem sujar o log
-    if lg.get("ativo"):  # leitor logado (@mv1thebest) primeiro; se falhar ou estiver em pausa, o Apify cobre
-        import ig_logado
+    if lg.get("ativo"):  # leitor logado (@theoriavendo) primeiro; se falhar ou estiver em pausa, o Apify cobre
+        lg = dict(lg, intervalo_min=(lg.get("tempestade_min", 1) if tempestade else lg.get("intervalo_min", 30)))
         try:
             linhas = ig_logado.ler_stories(perfis, lg)
             via = "logado"
@@ -928,6 +932,8 @@ def main_stories(cfg):
         if u.get("dia") != dia:
             u.update(dia=dia, dia_usado=0)
         intervalo = st.get("intervalo_min", 30) if confirmada else st.get("intervalo_calmaria_min", 720)
+        if tempestade:
+            intervalo = min(intervalo, st.get("tempestade_min", 1))
         rap = st.get("rapidos") or []
         cheio = time.time() - u.get("ultimo_cheio", 0) >= intervalo * 60 - 60
         if rap and confirmada and not cheio:  # rodada rápida (15 min): só os perfis mais ativos; a cheia segue a cada intervalo_min
@@ -1908,14 +1914,17 @@ def _texto_story(r):
 
 
 def main_stories(cfg):
-    """Stories dos perfis: leitor logado (aposentado 27/11) -> herascrape (saldo pre-pago) -> Apify (reserva).
+    """Stories dos perfis: leitor logado (@theoriavendo, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
     Com chuva confirmada a cada intervalo_min; na calmaria a cada intervalo_calmaria_min. Teto de leituras por dia
     e por mês/total gravado no estado, pausa em 402/403/429. Story vira candidato igual post."""
     st = cfg.get("servicos", {}).get("stories")
     chave = os.environ.get("APIFY_TOKEN")
     if not st or not chave:
         return 0
-    confirmada = c.chuva_confirmada()  # chuva medida na última hora: cadência cheia; senão, rala
+    confirmada = c.chuva_confirmada()  # chuva medida na última hora (ou modo tempestade)
+    if not confirmada:
+        return 0  # regra do Marcus (31/12): fora de tempestade e sem chuva não lê stories
+    tempestade = c.modo_tempestade_ativo()  # temporal: leitura de 1 em 1 minuto
     perfis = (st.get("perfis") or cfg["servicos"].get("perfis") or [])[:st.get("max_perfis", 8)]
     agora = dt.datetime.now(dt.timezone.utc)
     mes, dia = agora.strftime("%Y-%m"), agora.strftime("%Y-%m-%d")
@@ -1929,10 +1938,11 @@ def main_stories(cfg):
             return 0
     linhas, via = None, "apify"
     lg = st.get("logado") or {}
-    if lg.get("ativo") and (c.estado_ler("ig_logado") or {}).get("desistir"):
+    import ig_logado
+    if lg.get("ativo") and (c.estado_ler(ig_logado.CHAVE_EST) or {}).get("desistir"):
         lg = {}  # conta aposentada por regra do Marcus: nem tenta, vai direto pro hera/Apify sem sujar o log
-    if lg.get("ativo"):  # leitor logado (@mv1thebest) primeiro; se falhar ou estiver em pausa, o Apify cobre
-        import ig_logado
+    if lg.get("ativo"):  # leitor logado (@theoriavendo) primeiro; se falhar ou estiver em pausa, o Apify cobre
+        lg = dict(lg, intervalo_min=(lg.get("tempestade_min", 1) if tempestade else lg.get("intervalo_min", 30)))
         try:
             linhas = ig_logado.ler_stories(perfis, lg)
             via = "logado"
@@ -1947,6 +1957,8 @@ def main_stories(cfg):
         if u.get("dia") != dia:
             u.update(dia=dia, dia_usado=0)
         intervalo = st.get("intervalo_min", 30) if confirmada else st.get("intervalo_calmaria_min", 720)
+        if tempestade:
+            intervalo = min(intervalo, st.get("tempestade_min", 1))
         rap = st.get("rapidos") or []
         cheio = time.time() - u.get("ultimo_cheio", 0) >= intervalo * 60 - 60
         if rap and confirmada and not cheio:  # rodada rápida (15 min): só os perfis mais ativos; a cheia segue a cada intervalo_min

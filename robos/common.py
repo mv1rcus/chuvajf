@@ -172,6 +172,19 @@ def chuva_confirmada():
         return False
 
 
+def modo_tempestade_ativo():
+    """True quando o modo tempestade está ligado ({"ate": ISO} em ajf_estado): dia de temporal previsto/em curso.
+    Usado pra cadência máxima dos stories (1 min); fora de tempestade e sem chuva os robôs não leem stories."""
+    if os.environ.get("FORCAR_VARREDURA") == "1":
+        return True
+    ts = estado_ler("modo_tempestade")
+    try:
+        return bool(isinstance(ts, dict) and ts.get("ate") and agora() < dt.datetime.fromisoformat(ts["ate"]))
+    except Exception as e:
+        print("modo_tempestade ilegível:", e)
+        return False
+
+
 LIMIAR_PREVISAO_MM = 0.2
 
 

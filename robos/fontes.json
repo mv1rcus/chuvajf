@@ -170,7 +170,8 @@
       "teto_mes": 1200,
       "logado": {
         "ativo": true,
-        "intervalo_min": 20
+        "intervalo_min": 30,
+        "tempestade_min": 1
       },
       "intervalo_calmaria_min": 720,
       "hera": {

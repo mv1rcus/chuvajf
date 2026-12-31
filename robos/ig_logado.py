@@ -1,14 +1,17 @@
-"""Leitor de stories LOGADO (conta @mv1thebest, só leitura) via instagrapi.
+"""Leitor de stories LOGADO (conta @theoriavendo, só leitura) via instagrapi.
+- Conta trocada em 31/12/2026 a pedido do Marcus ("bota essa conta pros robôs de chuvajf começar a ler os storys"):
+  a @theoriavendo (ex-@ggsemsite) assume o lugar da @mv1thebest, aposentada em 27/11 por verificação.
 - Usuário, senha, semente TOTP e sessão ficam na tabela privada public.ajf_segredos (RLS ligada, só a service role lê).
   Nada disso vai pro repositório nem pro log.
-- A sessão persiste entre varreduras: só refaz o login (com código TOTP gerado aqui) quando o Instagram a derruba.
+- A sessão persiste entre varreduras: só refaz o login quando o Instagram a derruba. Sem 2FA (caso desta conta)
+  o login é feito pela web (accounts/login/ajax) e a leitura segue pelo sessionid; com 2FA, pela API com TOTP.
 - Só lê: uma chamada em lote (GraphQL web) pros perfis. Não segue, não curte, não vê/marca story, não posta.
 - Sessão derrubada: reloga sozinho; se o login também falhar, pausa 1h e tenta de novo. Challenge/checkpoint: pausa 2h e tenta de novo. 429: pausa 6h. Nunca fica parado 24h (regra do Marcus, 25/11). Em pausa, quem chama cai pro Apify."""
 import json, os, sys, time, hmac, hashlib, struct, base64, random, urllib.parse
 import common as c
 
-CHAVE_SEG = "ig_mv1thebest"
-CHAVE_EST = "ig_logado"
+CHAVE_SEG = "ig_theoria"
+CHAVE_EST = "ig_theoria"
 
 
 class Cedo(Exception):
@@ -50,7 +53,7 @@ def _instalar():
         import instagrapi  # noqa
     except ImportError:
         import subprocess
-        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "instagrapi>=3.2.9"], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "instagrapi"], check=True)
 
 
 def _cliente(seg):
@@ -63,8 +66,55 @@ def _cliente(seg):
     return cl
 
 
+def _web_login(user, senha):
+    """Login pela web (accounts/login/ajax) -> sessionid.
+    O login por senha da API privada (bloks + chave de criptografia) quebra com frequência e falha antes de chegar
+    no Instagram; a web responde de verdade e devolve o sessionid, que a leitura usa. Checkpoint vira
+    ChallengeRequired: o robô pausa e o Marcus aprova no app em vez de o robô insistir."""
+    import http.cookiejar, urllib.parse, urllib.request
+    from instagrapi.exceptions import ChallengeRequired
+    ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+          "Chrome/131.0.0.0 Safari/537.36")
+    cj = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    op.addheaders = [("User-Agent", ua), ("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8")]
+    op.open("https://www.instagram.com/accounts/login/", timeout=30).read()
+    csrf = next((c.value for c in cj if c.name == "csrftoken"), None)
+    if not csrf:
+        raise Falha("login web sem csrftoken")
+    corpo = urllib.parse.urlencode({"username": user,
+                                    "enc_password": "#PWD_INSTAGRAM_BROWSER:0:%d:%s" % (int(time.time()), senha),
+                                    "queryParams": "{}", "optIntoOneTap": "false"}).encode()
+    req = urllib.request.Request("https://www.instagram.com/api/v1/web/accounts/login/ajax/", data=corpo, method="POST",
+                                 headers={"User-Agent": ua, "Content-Type": "application/x-www-form-urlencoded",
+                                          "X-CSRFToken": csrf, "X-Instagram-AJAX": "1", "X-Requested-With": "XMLHttpRequest",
+                                          "Referer": "https://www.instagram.com/accounts/login/",
+                                          "Origin": "https://www.instagram.com", "Accept": "*/*"})
+    try:
+        bruto = op.open(req, timeout=40).read()
+    except urllib.error.HTTPError as e:
+        bruto = e.read()
+    try:
+        d = json.loads(bruto)
+    except Exception:
+        raise Falha("resposta de login fora do formato")
+    if d.get("checkpoint_required") or d.get("challenge") or d.get("two_factor_required"):
+        raise ChallengeRequired("login pediu verificação (checkpoint)")
+    if not d.get("authenticated"):
+        raise Falha("login web recusado: %s" % str(d.get("message"))[:80])
+    sid = next((c.value for c in cj if c.name == "sessionid"), None)
+    if not sid:
+        raise Falha("login web sem sessionid")
+    return sid
+
+
 def _login(cl, seg):
-    cl.login(seg["user"], seg["senha"], verification_code=_totp(seg["totp"]))
+    if seg.get("totp"):  # conta com 2FA: login da API com código TOTP gerado aqui
+        cl.login(seg["user"], seg["senha"], verification_code=_totp(seg["totp"]))
+    else:  # sem 2FA (@theoriavendo): login pela web e leitura pelo sessionid
+        sid = seg.get("sessionid") or _web_login(seg["user"], seg["senha"])
+        seg["sessionid"] = sid
+        cl.login_by_sessionid(sid)
     seg["sessao"] = cl.get_settings()
     _gravar_seg(seg)
     print("stories logado: login novo feito")
@@ -128,7 +178,7 @@ def ler_stories(perfis, cfg):
         raise Falha("conta aposentada (regra do Marcus)")  # Marcus mandou desistir da @mv1thebest: Apify cobre ate a conta nova
     if time.time() < est.get("pausa_ate", 0):
         raise Falha("em pausa (%s)" % est.get("motivo", ""))  # pausado: deixa o Apify cobrir
-    if time.time() - est.get("ultimo", 0) < cfg.get("intervalo_min", 20) * 60 - 60:
+    if time.time() - est.get("ultimo", 0) < cfg.get("intervalo_min", 30) * 60 - 60:
         raise Cedo()
     try:
         seg = _seg()
