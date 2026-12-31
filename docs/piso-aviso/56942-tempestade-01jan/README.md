@@ -1,34 +1,56 @@
 # Aviso INMET 56942 — projeto-fonte (modelo editorial Chuva JF)
 
 Vídeo vertical de aviso do INMET no modelo "editorial" do @chuvajf.com.br: mapa em tela
-cheia, municípios subindo em relevo, ícones em hexágono, orientação oficial e fecho com CTA.
+cheia, municípios subindo em relevo, ícones de risco em hexágono, orientação oficial e fecho
+com CTA — orientação e fecho sobre imagem em movimento.
 Este projeto gerou o aviso **56942** (tempestade, perigo potencial/amarelo, Juiz de Fora,
 01/01/2027 00h00–23h59).
 
-Master de referência: `master.mp4` (1080x1920, 60fps, 33,3s). O arquivo ficou fora do zip
-por tamanho; está em `/downloads/chuvajf-56942-aviso-v3.mp4`.
+Master de referência: `referencia-envio-56942.mp4` (1080x1920, 60fps, 33,3s) e capa em
+`capa-56942.png`. A pasta é autossuficiente: todos os assets estão em `assets/`, nada é
+baixado na hora de renderizar.
 
-## Como rodar
+## Como rodar do zero, em ambiente limpo
 
-Requisitos: `python3`, `google-chrome` (headless), `websocket-client` (pip) e `ffmpeg`.
+Precisa de: `python3` (3.8+), `ffmpeg`, `google-chrome` (ou `chromium`) no PATH e o pacote
+`websocket-client` do Python.
 
 ```
-cd piso-56942-editorial
-python3 capture.py --mix                 # gera mix.wav (narração + cama sonora) = 33,3s
-python3 capture.py --part 0 600          # capture-0.ivf     (0–10s)
-python3 capture.py --part 600 1200       # capture-600.ivf   (10–20s)
-python3 capture.py --part 1200 1998      # capture-1200.ivf  (20–33,3s)
+# 1) dependência do Python (só essa)
+pip install websocket-client
+# se o binário do Chrome tiver outro nome, ajuste a lista em capture.py (procura google-chrome)
+
+# 2) entrar na pasta do projeto (capture.py se orienta pelo próprio caminho)
+cd piso-aviso/56942-tempestade-01jan
+
+# 3) gerar o áudio (narração + cama sonora) -> mix.wav
+python3 capture.py --mix
+
+# 4) renderizar em 3 partes (60fps; o total é round(duração x 60) frames)
+python3 capture.py --part 0 600          # capture-0.ivf     (0–10 s)
+python3 capture.py --part 600 1200       # capture-600.ivf   (10–20 s)
+python3 capture.py --part 1200 1998      # capture-1200.ivf  (20–33,3 s)
+
+# 5) juntar com o áudio
 ffmpeg -y -f concat -safe 0 -i list.txt -i mix.wav \
   -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -r 60 \
   -c:a aac -b:a 160k -movflags +faststart aviso.mp4
+
+# 6) conferir (duração, resolução, fps)
+ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate \
+  -of compact aviso.mp4
 ```
 
-`list.txt` lista os três `.ivf` na ordem. O número de frames é `round(duração × 60)`.
+`list.txt` lista os três `.ivf` na ordem e precisa bater com a duração em `S.duration`:
+se a duração mudar, o último `--part` vira `round(duração x 60)`.
 
-Frames de prévia sem renderizar o vídeo inteiro:
+Para publicar no Instagram/TikTok, uma segunda codificação menor (ex.: `-crf 26`, ~11 MB) é o
+suficiente; o `-crf 17` é o master de arquivo.
+
+Frames de prévia sem renderizar o vídeo inteiro (gravam `previa-<t>.jpg` na própria pasta):
 
 ```
-python3 capture.py 12.4 19.6 31.5        # grava /downloads/chuvajf-previa-<t>.jpg
+python3 capture.py 12.4 19.6 31.5
 ```
 
 Conferir sempre no arquivo final, não só no canvas:
@@ -93,8 +115,8 @@ frase → bloco e atualizar `S` e os cues. Depois refazer `--mix` e os três `--
 
 ## Notas
 
-- `/tmp` não persiste entre sessões. Este projeto mora em
-  `/workspace/chuvajf-56942/piso-56942-editorial/`.
+- A pasta é autossuficiente: dá para copiar para qualquer lugar e rodar de novo.
+  Não edite `assets/voice.wav` à mão: ele é a narração definitiva do aviso 56942.
 - `capture.py` abre o Chrome headless com `--remote-debugging-port=0`, serve a pasta por HTTP
   e captura via `VideoEncoder` (VP8) em ritmo fixo de 1/60 s.
 - `mixFixed()` monta o áudio: narração em 0,90 + cama de tensão sintetizada + chuva + whooshes

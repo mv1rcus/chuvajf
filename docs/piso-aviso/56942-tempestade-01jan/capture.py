@@ -45,7 +45,7 @@ try:
   print(eval('window.mixFixed()'),flush=True);print(eval('window.recordFixed()'),flush=True)
  elif len(sys.argv)>1:
   for x in sys.argv[1:]:
-   eval(f'window.render({float(x)})');d=call('Page.captureScreenshot',format='jpeg',quality=90,fromSurface=True);Path('/downloads/chuvajf-previa-'+x+'.jpg').write_bytes(base64.b64decode(d['data']))
+   eval(f'window.render({float(x)})');d=call('Page.captureScreenshot',format='jpeg',quality=90,fromSurface=True);Path('previa-'+x+'.jpg').write_bytes(base64.b64decode(d['data']))
  else:print(eval('window.record()'),flush=True)
 finally:
  p.terminate();p.wait(timeout=5)
