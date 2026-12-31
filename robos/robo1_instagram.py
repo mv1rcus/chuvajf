@@ -925,8 +925,8 @@ def main_stories(cfg):
         except ig_logado.Cedo:
             return 0
         except Exception as e:
-            print("stories logado indisponível, usando apify:", type(e).__name__, str(e)[:120])
-            c.log_robo("robo1_instagram", False, "Stories logado falhou, cai pro Apify: %s %s" % (type(e).__name__, str(e)[:100]))
+            print("stories logado indisponível:", type(e).__name__, str(e)[:120])
+            c.log_robo("robo1_instagram", False, "Stories logado falhou: %s %s" % (type(e).__name__, str(e)[:100]))
     if linhas is None:
         if not st.get("terceiros", True):  # Marcus, 31/12: fora os leitores de cota; stories só com a conta logada
             c.log_robo("robo1_instagram", True, "Stories: leitores de cota desligados, só o leitor logado (@robochuvajf)")
@@ -1954,8 +1954,8 @@ def main_stories(cfg):
         except ig_logado.Cedo:
             return 0
         except Exception as e:
-            print("stories logado indisponível, usando apify:", type(e).__name__, str(e)[:120])
-            c.log_robo("robo1_instagram", False, "Stories logado falhou, cai pro Apify: %s %s" % (type(e).__name__, str(e)[:100]))
+            print("stories logado indisponível:", type(e).__name__, str(e)[:120])
+            c.log_robo("robo1_instagram", False, "Stories logado falhou: %s %s" % (type(e).__name__, str(e)[:100]))
     if linhas is None:
         if not st.get("terceiros", True):  # Marcus, 31/12: fora os leitores de cota; stories só com a conta logada
             c.log_robo("robo1_instagram", True, "Stories: leitores de cota desligados, só o leitor logado (@robochuvajf)")
