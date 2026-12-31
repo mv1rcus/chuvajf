@@ -22,6 +22,10 @@ class Falha(Exception):
     """Não deu pra ler logado: quem chama pode cair pro Apify."""
 
 
+class Limite(Exception):
+    """O Instagram respondeu 429 (limite de tentativas): pausa longa antes de tentar de novo."""
+
+
 def _totp(seed):
     k = base64.b32decode(seed.replace(" ", "").upper() + "=" * (-len(seed.replace(" ", "")) % 8))
     h = hmac.new(k, struct.pack(">Q", int(time.time() // 30)), hashlib.sha1).digest()
@@ -78,7 +82,16 @@ def _web_login(user, senha):
     cj = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     op.addheaders = [("User-Agent", ua), ("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8")]
-    op.open("https://www.instagram.com/accounts/login/", timeout=30).read()
+    try:
+        op.open("https://www.instagram.com/accounts/login/", timeout=30).read()
+    except urllib.error.HTTPError as e:
+        if e.code != 429:
+            raise Falha("login web: HTTP %s na página de login" % e.code)
+        time.sleep(45)  # 429 na página costuma ser passageiro: uma espera e uma nova tentativa
+        try:
+            op.open("https://www.instagram.com/accounts/login/", timeout=30).read()
+        except urllib.error.HTTPError as e2:
+            raise Limite("429 na página de login (HTTP %s)" % e2.code)
     csrf = next((c.value for c in cj if c.name == "csrftoken"), None)
     if not csrf:
         raise Falha("login web sem csrftoken")
@@ -93,6 +106,8 @@ def _web_login(user, senha):
     try:
         bruto = op.open(req, timeout=40).read()
     except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise Limite("429 no login web")
         bruto = e.read()
     try:
         d = json.loads(bruto)
@@ -221,6 +236,9 @@ def ler_stories(perfis, cfg):
     except (ex.ChallengeRequired, ex.ChallengeError, ex.FeedbackRequired, ex.TwoFactorRequired) as e:
         _pausar(est, 2, ("%s %s" % (type(e).__name__, str(e)[:60])).strip())  # challenge/checkpoint: com calma, espaçado, sem martelar (regra do Marcus, 25/11)
         raise Falha(type(e).__name__)
+    except Limite as e:
+        _pausar(est, 6, str(e)[:60])  # 429: respira 6h, igual à regra dos serviços (não martelar o Instagram)
+        raise Falha(str(e)[:80])
     except ex.ClientError as e:
         msg = str(e)[:120]
         if "429" in msg or "Too Many" in msg or "wait a few minutes" in msg.lower():
