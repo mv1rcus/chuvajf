@@ -47,10 +47,15 @@ def _gravar_seg(v):
 
 
 def _pausar(est, horas, motivo):
+    """Pausa o leitor logado. O tempo dobra a cada falha seguida (recuo crescente), com teto de 12h:
+    uma tentativa a cada varredura em cima de 429/checkpoint só piora o bloqueio do Instagram."""
+    n = int(est.get("falhas_seguidas") or 0) + 1
+    est["falhas_seguidas"] = n
+    horas = min(12, horas * (2 ** (n - 1)))
     est["pausa_ate"] = time.time() + horas * 3600
     est["motivo"] = motivo
     c.estado_gravar(CHAVE_EST, est)
-    c.log_robo("robo1_instagram", False, "Stories logado: pausa de %dh (%s)" % (horas, motivo))
+    c.log_robo("robo1_instagram", False, "Stories logado: pausa de %dh (%s, falha %d seguida)" % (horas, motivo, n))
 
 
 def _instalar():
@@ -229,6 +234,7 @@ def ler_stories(perfis, cfg):
                 except Exception as e:
                     print("stories logado: item ignorado", type(e).__name__)
         est["ok"] = time.time()
+        est["falhas_seguidas"] = 0  # leu de boa: zera o recuo
         c.estado_gravar(CHAVE_EST, est)
         return linhas
     except ex.LoginRequired as e:
