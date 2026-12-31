@@ -98,7 +98,10 @@ def _web_login(user, senha):
         d = json.loads(bruto)
     except Exception:
         raise Falha("resposta de login fora do formato")
-    if d.get("checkpoint_required") or d.get("challenge") or d.get("two_factor_required"):
+    # O Instagram sinaliza o desafio de formas diferentes: chave booleana, "message"/"checkpoint_url" ou lock.
+    if (d.get("checkpoint_required") or d.get("checkpoint_url") or d.get("challenge") or d.get("lock")
+            or d.get("two_factor_required") or "checkpoint" in str(d.get("message", "")).lower()
+            or "challenge" in str(d.get("message", "")).lower()):
         raise ChallengeRequired("login pediu verificação (checkpoint)")
     if not d.get("authenticated"):
         raise Falha("login web recusado: %s" % str(d.get("message"))[:80])
@@ -216,7 +219,7 @@ def ler_stories(perfis, cfg):
         _pausar(est, 1, type(e).__name__)  # sessão derrubada e o relogin falhou: respira 1h e tenta de novo
         raise Falha(type(e).__name__)
     except (ex.ChallengeRequired, ex.ChallengeError, ex.FeedbackRequired, ex.TwoFactorRequired) as e:
-        _pausar(est, 2, type(e).__name__)  # challenge/checkpoint: com calma, espaçado, sem martelar (regra do Marcus, 25/11)
+        _pausar(est, 2, ("%s %s" % (type(e).__name__, str(e)[:60])).strip())  # challenge/checkpoint: com calma, espaçado, sem martelar (regra do Marcus, 25/11)
         raise Falha(type(e).__name__)
     except ex.ClientError as e:
         msg = str(e)[:120]
