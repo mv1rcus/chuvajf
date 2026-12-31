@@ -1,6 +1,7 @@
-"""Leitor de stories LOGADO (conta @theoriavendo, só leitura) via instagrapi.
-- Conta trocada em 31/12/2026 a pedido do Marcus ("bota essa conta pros robôs de chuvajf começar a ler os storys"):
-  a @theoriavendo (ex-@ggsemsite) assume o lugar da @mv1thebest, aposentada em 27/11 por verificação.
+"""Leitor de stories LOGADO (conta @robochuvajf, só leitura) via instagrapi.
+- Conta dedicada criada pelo Marcus em 31/12/2026 pra isso ("bota essa conta pros robôs de chuvajf começar a ler
+  os storys"). Antes dela a leitora era a @mv1thebest (aposentada em 27/11 por verificação) e, por poucas horas
+  nesta madrugada, a @theoriavendo (abandonada porque o Instagram barrava o login de servidor nela).
 - Usuário, senha, semente TOTP e sessão ficam na tabela privada public.ajf_segredos (RLS ligada, só a service role lê).
   Nada disso vai pro repositório nem pro log.
 - A sessão persiste entre varreduras: só refaz o login quando o Instagram a derruba. Sem 2FA (caso desta conta)
@@ -10,8 +11,8 @@
 import json, os, sys, time, hmac, hashlib, struct, base64, random, urllib.parse
 import common as c
 
-CHAVE_SEG = "ig_theoria"
-CHAVE_EST = "ig_theoria"
+CHAVE_SEG = "ig_robochuvajf"
+CHAVE_EST = "ig_robochuvajf"
 
 
 class Cedo(Exception):
@@ -129,7 +130,7 @@ def _web_login(user, senha):
 def _login(cl, seg):
     if seg.get("totp"):  # conta com 2FA: login da API com código TOTP gerado aqui
         cl.login(seg["user"], seg["senha"], verification_code=_totp(seg["totp"]))
-    else:  # sem 2FA (@theoriavendo): login pela web e leitura pelo sessionid
+    else:  # sem 2FA (conta do robô): login pela web e leitura pelo sessionid
         sid = seg.get("sessionid") or _web_login(seg["user"], seg["senha"])
         seg["sessionid"] = sid
         cl.login_by_sessionid(sid)

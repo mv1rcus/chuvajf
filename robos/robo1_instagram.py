@@ -889,7 +889,7 @@ def _texto_story(r):
 
 
 def main_stories(cfg):
-    """Stories dos perfis: leitor logado (@theoriavendo, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
+    """Stories dos perfis: leitor logado (@robochuvajf, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
     Com chuva confirmada a cada intervalo_min; na calmaria a cada intervalo_calmaria_min. Teto de leituras por dia
     e por mês/total gravado no estado, pausa em 402/403/429. Story vira candidato igual post."""
     st = cfg.get("servicos", {}).get("stories")
@@ -916,7 +916,7 @@ def main_stories(cfg):
     import ig_logado
     if lg.get("ativo") and (c.estado_ler(ig_logado.CHAVE_EST) or {}).get("desistir"):
         lg = {}  # conta aposentada por regra do Marcus: nem tenta, vai direto pro hera/Apify sem sujar o log
-    if lg.get("ativo"):  # leitor logado (@theoriavendo) primeiro; se falhar ou estiver em pausa, o Apify cobre
+    if lg.get("ativo"):  # leitor logado (@robochuvajf) primeiro; se falhar ou estiver em pausa, o Apify cobre
         lg = dict(lg, intervalo_min=(lg.get("tempestade_min", 1) if tempestade else lg.get("intervalo_min", 30)))
         try:
             linhas = ig_logado.ler_stories(perfis, lg)
@@ -1914,7 +1914,7 @@ def _texto_story(r):
 
 
 def main_stories(cfg):
-    """Stories dos perfis: leitor logado (@theoriavendo, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
+    """Stories dos perfis: leitor logado (@robochuvajf, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
     Com chuva confirmada a cada intervalo_min; na calmaria a cada intervalo_calmaria_min. Teto de leituras por dia
     e por mês/total gravado no estado, pausa em 402/403/429. Story vira candidato igual post."""
     st = cfg.get("servicos", {}).get("stories")
@@ -1941,7 +1941,7 @@ def main_stories(cfg):
     import ig_logado
     if lg.get("ativo") and (c.estado_ler(ig_logado.CHAVE_EST) or {}).get("desistir"):
         lg = {}  # conta aposentada por regra do Marcus: nem tenta, vai direto pro hera/Apify sem sujar o log
-    if lg.get("ativo"):  # leitor logado (@theoriavendo) primeiro; se falhar ou estiver em pausa, o Apify cobre
+    if lg.get("ativo"):  # leitor logado (@robochuvajf) primeiro; se falhar ou estiver em pausa, o Apify cobre
         lg = dict(lg, intervalo_min=(lg.get("tempestade_min", 1) if tempestade else lg.get("intervalo_min", 30)))
         try:
             linhas = ig_logado.ler_stories(perfis, lg)
