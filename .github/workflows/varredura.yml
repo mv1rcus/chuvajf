@@ -105,7 +105,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      ROBO1_MODO: posts # Mantém os posts; não consulta Stories.
+      ROBO1_MODO: tudo # Posts + Stories (leitor logado @theoriavendo: 30 min com chuva, 1 min em tempestade).
       IG_USERNAME: ${{ secrets.IG_USERNAME }}
       IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
     steps:
@@ -121,7 +121,7 @@ jobs:
           if [ -f .ig-falhou ]; then
             if [ -z "$(gh issue list --state open --label robo-instagram --json number -q '.[0].number')" ]; then
               gh label create robo-instagram --color D93F0B 2>/dev/null || true
-              gh issue create --label robo-instagram --title "Leitura do Instagram falhou" --body "O robô não conseguiu ler os perfis do Instagram pelos serviços externos (o robô não faz login no Instagram). O Google Notícias e os RSS continuam alimentando o site. Erro: $(cat .ig-falhou)"
+              gh issue create --label robo-instagram --title "Leitura do Instagram falhou" --body "O robô não conseguiu ler os perfis do Instagram (leitor logado @theoriavendo e serviços externos). O Google Notícias e os RSS continuam alimentando o site. Erro: $(cat .ig-falhou)"
             fi
           fi
 
