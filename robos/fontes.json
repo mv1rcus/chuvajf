@@ -173,6 +173,7 @@
         "intervalo_min": 30,
         "tempestade_min": 1
       },
+      "terceiros": false,
       "intervalo_calmaria_min": 720,
       "hera": {
         "ativo": true,

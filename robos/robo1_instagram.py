@@ -889,7 +889,8 @@ def _texto_story(r):
 
 
 def main_stories(cfg):
-    """Stories dos perfis: leitor logado (@robochuvajf, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
+    """Stories dos perfis: leitor logado (@robochuvajf, desde 31/12). Os leitores de cota (herascrape/Apify/JoJ) estão
+    desligados por ordem do Marcus (31/12): só voltam com stories.terceiros=true em fontes.json.
     Com chuva confirmada a cada intervalo_min; na calmaria a cada intervalo_calmaria_min. Teto de leituras por dia
     e por mês/total gravado no estado, pausa em 402/403/429. Story vira candidato igual post."""
     st = cfg.get("servicos", {}).get("stories")
@@ -927,6 +928,9 @@ def main_stories(cfg):
             print("stories logado indisponível, usando apify:", type(e).__name__, str(e)[:120])
             c.log_robo("robo1_instagram", False, "Stories logado falhou, cai pro Apify: %s %s" % (type(e).__name__, str(e)[:100]))
     if linhas is None:
+        if not st.get("terceiros", True):  # Marcus, 31/12: fora os leitores de cota; stories só com a conta logada
+            c.log_robo("robo1_instagram", True, "Stories: leitores de cota desligados, só o leitor logado (@robochuvajf)")
+            return 0
         if u.get("mes") != mes:
             u.update(mes=mes, usado=0)
         if u.get("dia") != dia:
@@ -1914,7 +1918,8 @@ def _texto_story(r):
 
 
 def main_stories(cfg):
-    """Stories dos perfis: leitor logado (@robochuvajf, desde 31/12) -> herascrape (saldo pré-pago) -> Apify (reserva).
+    """Stories dos perfis: leitor logado (@robochuvajf, desde 31/12). Os leitores de cota (herascrape/Apify/JoJ) estão
+    desligados por ordem do Marcus (31/12): só voltam com stories.terceiros=true em fontes.json.
     Com chuva confirmada a cada intervalo_min; na calmaria a cada intervalo_calmaria_min. Teto de leituras por dia
     e por mês/total gravado no estado, pausa em 402/403/429. Story vira candidato igual post."""
     st = cfg.get("servicos", {}).get("stories")
@@ -1952,6 +1957,9 @@ def main_stories(cfg):
             print("stories logado indisponível, usando apify:", type(e).__name__, str(e)[:120])
             c.log_robo("robo1_instagram", False, "Stories logado falhou, cai pro Apify: %s %s" % (type(e).__name__, str(e)[:100]))
     if linhas is None:
+        if not st.get("terceiros", True):  # Marcus, 31/12: fora os leitores de cota; stories só com a conta logada
+            c.log_robo("robo1_instagram", True, "Stories: leitores de cota desligados, só o leitor logado (@robochuvajf)")
+            return 0
         if u.get("mes") != mes:
             u.update(mes=mes, usado=0)
         if u.get("dia") != dia:
