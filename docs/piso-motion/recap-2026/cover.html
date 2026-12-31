@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Archivo';src:url('fonts/Archivo.ttf') format('truetype');font-weight:100 900;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:'Archivo',sans-serif}
+#stage{position:relative;width:1080px;height:1920px;background:
+ radial-gradient(1000px 800px at 50% 18%, rgba(46,230,200,.18), rgba(5,18,29,0) 62%),
+ linear-gradient(180deg,#061826 0%,#08202f 48%,#04121c 100%);overflow:hidden}
+canvas{position:absolute;inset:0}
+.vig{position:absolute;inset:0;background:radial-gradient(900px 1100px at 50% 42%, rgba(0,0,0,0) 40%, rgba(0,0,0,.6) 100%)}
+.kick{position:absolute;top:250px;left:0;right:0;text-align:center;font-size:38px;letter-spacing:.34em;color:#8fd9e6;font-weight:600;text-transform:uppercase}
+.y{position:absolute;top:340px;left:0;right:0;text-align:center;font-size:330px;line-height:.9;font-weight:800;letter-spacing:-.05em;
+ background:linear-gradient(180deg,#fff 10%,#7fe9ff 78%,#2ee6c8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;top:700px;left:0;right:0;text-align:center;font-size:56px;font-weight:700;color:#eaf6ff;letter-spacing:.02em}
+.mm{position:absolute;top:880px;left:0;right:0;text-align:center}
+.mm .n{font-size:250px;font-weight:800;letter-spacing:-.04em;color:#eafcff;font-variant-numeric:tabular-nums}
+.mm .u{font-size:70px;font-weight:700;color:#9fe9ff;margin-left:14px}
+.mm .c{font-size:38px;color:#a9cfe0;margin-top:6px}
+.tag{position:absolute;top:1380px;left:0;right:0;text-align:center;font-size:30px;letter-spacing:.30em;color:#7fd2e2;font-weight:600;text-transform:uppercase}
+.foot{position:absolute;bottom:120px;left:0;right:0;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.02em;
+ background:linear-gradient(180deg,#fff,#7fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.date{position:absolute;bottom:70px;left:0;right:0;text-align:center;font-size:24px;letter-spacing:.24em;color:rgba(159,233,255,.6)}
+</style></head>
+<body><div id="stage">
+<canvas id="rain" width="1080" height="1920"></canvas>
+<div class="vig"></div>
+<div class="kick">Retrospectiva da chuva</div>
+<div class="y">2026</div>
+<div class="sub">Juiz de Fora em números</div>
+<div class="mm"><span class="n">2.170</span><span class="u">mm</span><div class="c">medidos na estação do Marmelos</div></div>
+<div class="tag">o ano da chuva em JF</div>
+<div class="foot">ChuvaJF</div>
+<div class="date">30 · 12 · 2026</div>
+</div>
+<script>
+const c=document.getElementById('rain'),x=c.getContext('2d');
+const drops=[];for(let i=0;i<220;i++)drops.push({x:Math.random()*1200-60,y:Math.random()*1920,len:70+Math.random()*170,sp:900+Math.random()*900,w:Math.random()<.15?2.6:1.2,a:.06+Math.random()*.18});
+x.lineCap='round';
+for(const d of drops){const y=d.y%2100-100;const px=d.x+y*0.10;x.strokeStyle=`rgba(150,220,255,${d.a})`;x.lineWidth=d.w;x.beginPath();x.moveTo(px,y);x.lineTo(px-d.len*0.10,y+d.len);x.stroke();}
+</script>
+</body></html>

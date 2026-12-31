@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:'Archivo';src:url('fonts/Archivo.ttf') format('truetype');font-weight:100 900;font-stretch:75% 125%;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#05121d;}
+body{font-family:'Archivo',sans-serif;color:#eaf6ff;-webkit-font-smoothing:antialiased;}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;}
+canvas#rain{position:absolute;inset:0;width:1080px;height:1920px;}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(1200px 900px at 50% 8%, rgba(46,230,200,.13), rgba(5,18,29,0) 60%),
+  radial-gradient(900px 700px at 50% 105%, rgba(30,120,190,.20), rgba(5,18,29,0) 62%),
+  linear-gradient(180deg,#061826 0%,#08202f 45%,#04121c 100%);}
+.vignette{position:absolute;inset:0;background:radial-gradient(900px 1200px at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%);}
+.grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;}
+
+.scene{position:absolute;inset:0;opacity:0;}
+.wrap{position:absolute;left:96px;right:96px;}
+
+.chip{position:absolute;top:120px;left:0;right:0;text-align:center;font-size:26px;letter-spacing:.28em;font-weight:600;color:#8fd9e6;text-transform:uppercase;}
+
+.kicker{font-size:30px;letter-spacing:.30em;text-transform:uppercase;font-weight:600;color:#7fd2e2;}
+.big{font-weight:800;line-height:.92;letter-spacing:-.02em;}
+.num{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.03em;}
+.unit{font-weight:700;color:#9fe9ff;}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(160,225,255,.16);border-radius:34px;box-shadow:0 30px 90px rgba(0,0,0,.35);}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;}
+
+/* scene 1 */
+#s1 .y{position:absolute;top:520px;left:0;right:0;text-align:center;font-size:400px;line-height:.86;font-weight:800;letter-spacing:-.05em;
+  background:linear-gradient(180deg,#ffffff 10%,#7fe9ff 75%,#2ee6c8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+#s1 .em{position:absolute;top:930px;left:0;right:0;text-align:center;font-size:96px;font-weight:800;letter-spacing:.10em;color:#eaf6ff;}
+#s1 .sub{position:absolute;top:1060px;left:0;right:0;text-align:center;font-size:40px;color:#a9cfe0;font-weight:500;}
+#s1 .line{position:absolute;top:1150px;left:50%;height:4px;width:0px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#2ee6c8,transparent);}
+
+/* scene 2 */
+#s2 .card{position:absolute;top:470px;left:96px;right:96px;padding:64px 56px 60px;text-align:center;}
+#s2 .station{font-size:28px;letter-spacing:.22em;text-transform:uppercase;color:#8fd9e6;font-weight:600;}
+#s2 .value{font-size:250px;line-height:1;margin-top:26px;}
+#s2 .mm{font-size:70px;font-weight:700;color:#9fe9ff;margin-top:8px;}
+#s2 .cap{font-size:36px;color:#b7d7e6;margin-top:24px;}
+#s2 .note{position:absolute;top:1290px;left:96px;right:96px;text-align:center;font-size:26px;color:#7fa6b8;line-height:1.5;}
+
+/* scene 3 */
+#s3 .h{position:absolute;top:420px;left:0;right:0;text-align:center;font-size:120px;font-weight:800;letter-spacing:-.02em;}
+#s3 .v{position:absolute;top:560px;left:0;right:0;text-align:center;font-size:150px;}
+#s3 .cap{position:absolute;top:740px;left:0;right:0;text-align:center;font-size:34px;color:#a9cfe0;}
+#chart{position:absolute;top:880px;left:96px;right:96px;height:620px;display:flex;align-items:flex-end;gap:18px;}
+#chart .col{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;}
+#chart .bar{width:100%;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,rgba(120,220,255,.75),rgba(46,230,200,.35));}
+#chart .col.hi .bar{background:linear-gradient(180deg,#7ff0ff,#2ee6c8);box-shadow:0 0 60px rgba(46,230,200,.55);}
+#chart .m{font-size:24px;color:#7fa6b8;margin-top:14px;letter-spacing:.08em;}
+#chart .col.hi .m{color:#bff6ef;}
+#chart .val{position:absolute;font-size:28px;font-weight:700;color:#dff7ff;}
+
+/* scene 4 */
+#s4 .date{position:absolute;top:430px;left:0;right:0;text-align:center;font-size:64px;font-weight:700;color:#bfe6f5;letter-spacing:.06em;}
+#s4 .value span{margin-left:12px;}
+#s4 .value{position:absolute;top:540px;left:0;right:0;text-align:center;font-size:300px;}
+#s4 .cap{position:absolute;top:900px;left:0;right:0;text-align:center;font-size:40px;color:#a9cfe0;}
+#s4 .pill{position:absolute;top:1040px;left:50%;transform:translateX(-50%);padding:22px 44px;border-radius:999px;
+  background:rgba(255,80,80,.14);border:1px solid rgba(255,110,110,.45);color:#ffd7d7;font-size:32px;font-weight:600;letter-spacing:.06em;}
+
+/* scene 5 */
+#s5 .row{position:absolute;left:96px;right:96px;display:flex;align-items:center;justify-content:space-between;}
+#s5 .row .lab{font-size:52px;font-weight:600;color:#cfe9f5;}
+#s5 .row .num{font-size:160px;color:#eafcff;}
+#s5 .row .num span{margin-left:12px;font-size:56px;color:#9fe9ff;margin-left:10px;font-weight:700;}
+#s5 .sep{position:absolute;left:96px;right:96px;height:1px;background:linear-gradient(90deg,transparent,rgba(160,225,255,.35),transparent);}
+
+/* scene 6 */
+#s6 .kicker{position:absolute;top:400px;left:0;right:0;text-align:center;}
+#s6 .item{position:absolute;left:96px;right:96px;display:flex;align-items:center;gap:32px;padding:34px 40px;border-radius:26px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(160,225,255,.14);}
+#s6 .item .d{font-size:44px;font-weight:700;color:#bfe6f5;min-width:270px;}
+#s6 .item .v{font-size:60px;font-weight:800;color:#eafcff;margin-left:auto;font-variant-numeric:tabular-nums;}
+#s6 .item .u{margin-left:10px;font-size:30px;color:#9fe9ff;font-weight:700;}
+
+/* scene 7 */
+#s7 .mark{position:absolute;top:560px;left:0;right:0;text-align:center;font-size:150px;font-weight:800;letter-spacing:-.03em;
+  background:linear-gradient(180deg,#ffffff,#7fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+#s7 .t1{position:absolute;top:790px;left:0;right:0;text-align:center;font-size:46px;color:#bfe6f5;}
+#s7 .cta{position:absolute;top:940px;left:50%;transform:translateX(-50%);padding:30px 60px;border-radius:999px;
+  background:linear-gradient(135deg,#2ee6c8,#38c8ff);color:#04202a;font-size:42px;font-weight:800;letter-spacing:.02em;}
+#s7 .t2{position:absolute;top:1090px;left:0;right:0;text-align:center;font-size:34px;color:#9fc4d6;}
+
+.wm{position:absolute;bottom:96px;left:0;right:0;text-align:center;font-size:26px;letter-spacing:.34em;text-transform:uppercase;color:rgba(159,233,255,.55);font-weight:600;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <canvas id="rain" width="1080" height="1920"></canvas>
+  <div class="vignette"></div>
+
+  <div class="scene" id="s1">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="y">2026</div>
+    <div class="em">EM NÚMEROS</div>
+    <div class="sub">A chuva em Juiz de Fora</div>
+    <div class="line" id="s1line"></div>
+  </div>
+
+  <div class="scene" id="s2">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="wrap" style="top:400px"><div class="kicker" style="text-align:center">Chuva medida no ano</div></div>
+    <div class="card">
+      <div class="station">Estação Marmelos Montante 1 · ANA</div>
+      <div class="value num" id="v2">0</div>
+      <div class="mm">milímetros em 2026</div>
+      <div class="cap">Medição de estação, hora a hora</div>
+    </div>
+    <div class="note">Estação 58480501 (ANA) · leituras de 22/jan a 30/dez · 343 dias com registro</div>
+  </div>
+
+  <div class="scene" id="s3">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="h">FEVEREIRO</div>
+    <div class="v num" id="v3">0<span style="font-size:64px;color:#9fe9ff"> mm</span></div>
+    <div class="cap">o mês mais molhado do ano</div>
+    <div id="chart"></div>
+    <div style="position:absolute;top:1560px;left:0;right:0;text-align:center;font-size:30px;color:#7fa6b8">Chuva por mês em 2026 · 2.170 mm no ano</div>
+  </div>
+
+  <div class="scene" id="s4">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="date">23 DE FEVEREIRO</div>
+    <div class="value num" id="v4">0<span style="font-size:90px;color:#9fe9ff"> mm</span></div>
+    <div class="cap">em 24 horas</div>
+    <div class="pill">O maior temporal de 2026</div>
+    <div style="position:absolute;top:1250px;left:96px;right:96px;text-align:center;font-size:32px;color:#8fb6c8;line-height:1.5">168 mm caíram entre 18h e 23h<br><span style="font-size:26px;color:#6f92a4">24 horas medidas na estação</span></div>
+  </div>
+
+  <div class="scene" id="s5">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="kicker" style="position:absolute;top:420px;left:0;right:0;text-align:center">O ano em números</div>
+    <div class="row" style="top:600px"><div class="lab">Dias com chuva</div><div class="num" id="v5a">0</div></div>
+    <div class="sep" style="top:830px"></div>
+    <div class="row" style="top:910px"><div class="lab">Dias com mais de 50 mm</div><div class="num" id="v5b">0</div></div>
+    <div class="sep" style="top:1140px"></div>
+    <div class="row" style="top:1220px"><div class="lab">Maior chuva em 1 hora</div><div class="num" id="v5c">0<span> mm</span></div></div>
+  </div>
+
+  <div class="scene" id="s6">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="kicker">Os temporais do ano</div>
+    <div class="item" id="i1" style="top:560px"><div class="d">23/02</div><div class="v">172<span class="u"> mm</span></div></div>
+    <div class="item" id="i2" style="top:720px"><div class="d">25/02</div><div class="v">115<span class="u"> mm</span></div></div>
+    <div class="item" id="i3" style="top:880px"><div class="d">29/11</div><div class="v">87<span class="u"> mm</span></div></div>
+    <div class="item" id="i4" style="top:1040px"><div class="d">23/11</div><div class="v">80<span class="u"> mm</span></div></div>
+    <div class="note" style="position:absolute;top:1240px;left:96px;right:96px;text-align:center;font-size:26px;color:#7fa6b8">Chuva acumulada em 24 horas, estação Marmelos Montante 1 (ANA)</div>
+  </div>
+
+  <div class="scene" id="s7">
+    <div class="chip">30 de dezembro de 2026</div>
+    <div class="mark">ChuvaJF</div>
+    <div class="t1">Radar, rio e chuva em tempo real</div>
+    <div class="cta">Link na bio</div>
+    <div class="t2">Segue pra não perder o próximo aviso</div>
+  </div>
+
+  <div class="wm">chuvaJF · Juiz de Fora</div>
+</div>
+
+<script>
+const SEG = [8.17, 9.21, 3.46, 9.79, 9.49, 9.81, 11.15]; // seconds per scene (narração medida)
+const TOTAL = SEG.reduce((a,b)=>a+b,0);
+const STARTS = SEG.reduce((acc,d,i)=>{acc.push(i?acc[i-1]+SEG[i-1]:0);return acc;},[]);
+const FPS = 60;
+
+const ease = {
+  out: t => 1-Math.pow(1-t,3),
+  outQuint: t => 1-Math.pow(1-t,5),
+  inOut: t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2,
+  spring: t => { const c=1.7; return 1 - Math.exp(-6*t) * Math.cos(c*Math.PI*t); },
+  outBack: t => 1 + 2.2*Math.pow(t-1,3) + 1.2*Math.pow(t-1,2)
+};
+const clamp = (v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const prog = (t,start,dur)=>clamp((t-start)/dur);
+
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+const drops = [];
+for(let i=0;i<190;i++){
+  drops.push({x:Math.random()*1200-60, y:Math.random()*1920, len:60+Math.random()*160,
+    sp:900+Math.random()*900, w:Math.random()<.15?2.6:1.2, a:.06+Math.random()*.16});
+}
+function drawRain(t){
+  ctx.clearRect(0,0,1080,1920);
+  ctx.lineCap='round';
+  for(const d of drops){
+    const y = ((d.y + t*d.sp) % 2100) - 100;
+    const x = d.x + y*0.10;
+    ctx.strokeStyle = `rgba(150,220,255,${d.a})`;
+    ctx.lineWidth = d.w;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x - d.len*0.10, y + d.len); ctx.stroke();
+  }
+}
+
+const chart = document.getElementById('chart');
+const meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const vals = [45.8,687.4,82.2,60.0,31.2,44.2,1.6,47.4,191.8,279.8,468.6,229.6];
+const maxV = Math.max(...vals);
+meses.forEach((m,i)=>{
+  const col=document.createElement('div'); col.className='col'+(i===1?' hi':'');
+  const bar=document.createElement('div'); bar.className='bar'; bar.style.height='0px';
+  const lab=document.createElement('div'); lab.className='m'; lab.textContent=m;
+  col.appendChild(bar); col.appendChild(lab); chart.appendChild(col);
+  col.dataset.i=i;
+});
+
+function fmt(n){ return Math.round(n).toLocaleString('pt-BR'); }
+
+function showScene(i, t){
+  const ids=['s1','s2','s3','s4','s5','s6','s7'];
+  ids.forEach((id,k)=>{
+    const el=document.getElementById(id);
+    if(k!==i){ el.style.opacity=0; el.style.display='none'; return; }
+    el.style.display='block';
+    const local = t - STARTS[i];
+    const fadeIn = ease.out(prog(local,0,.45));
+    const fadeOut = 1 - ease.out(prog(local, SEG[i]-0.35, 0.35));
+    el.style.opacity = Math.min(fadeIn, fadeOut);
+  });
+}
+
+function renderAt(t){
+  drawRain(t);
+  let idx = 0;
+  for(let i=0;i<SEG.length;i++){ if(t >= STARTS[i]) idx = i; }
+  showScene(idx, t);
+  const L = t - STARTS[idx];
+
+  if(idx===0){
+    const p1 = ease.outQuint(prog(L,.15,1.1));
+    const y=document.querySelector('#s1 .y');
+    y.style.opacity = p1;
+    y.style.transform = `translateY(${(1-p1)*40}px) scale(${0.94+0.06*p1})`;
+    const p2 = ease.outBack(prog(L,1.0,.9));
+    const em=document.querySelector('#s1 .em');
+    em.style.opacity = clamp(p2); em.style.transform = `translateY(${(1-clamp(p2))*30}px)`;
+    const p3 = ease.out(prog(L,1.6,.8));
+    document.querySelector('#s1 .sub').style.opacity = p3;
+    const p4 = ease.outQuint(prog(L,2.0,1.2));
+    const line=document.getElementById('s1line'); line.style.width = (760*p4)+'px'; line.style.opacity = p4;
+  }
+
+  if(idx===1){
+    const p = ease.outQuint(prog(L,.3,2.4));
+    document.getElementById('v2').textContent = fmt(2170*p);
+    const sc = 1 + 0.03*ease.out(prog(L,.3,2.6));
+    document.getElementById('v2').style.transform = `scale(${sc})`;
+  }
+
+  if(idx===2){
+    const p = ease.outQuint(prog(L,.15,1.0));
+    document.getElementById('v3').firstChild.nodeValue = fmt(687.4*p);
+    const bars = document.querySelectorAll('#chart .bar');
+    const labels = document.querySelectorAll('#chart .col');
+    const H = 560;
+    labels.forEach((col,i)=>{
+      const delay = .45 + i*0.055;
+      const q = ease.spring(prog(L, delay, .75));
+      const h = Math.max(2, (vals[i]/maxV)*H*q);
+      col.querySelector('.bar').style.height = h+'px';
+      col.style.opacity = 0.35 + 0.65*clamp(q);
+    });
+  }
+
+  if(idx===3){
+    const p = ease.outQuint(prog(L,.25,1.6));
+    document.getElementById('v4').firstChild.nodeValue = fmt(172.2*p);
+    const pill = document.querySelector('#s4 .pill');
+    const q = ease.outBack(prog(L,1.4,.8));
+    pill.style.opacity = clamp(q); pill.style.transform = `translateX(-50%) scale(${.9+.1*clamp(q)})`;
+  }
+
+  if(idx===4){
+    const a = ease.outQuint(prog(L,.2,1.1));
+    const b = ease.outQuint(prog(L,.8,1.1));
+    const c = ease.outQuint(prog(L,1.4,1.1));
+    document.getElementById('v5a').textContent = fmt(127*a);
+    document.getElementById('v5b').textContent = fmt(9*b);
+    document.getElementById('v5c').firstChild.nodeValue = fmt(58.6*c);
+  }
+
+  if(idx===5){
+    const ids=['i1','i2','i3','i4'];
+    ids.forEach((id,k)=>{
+      const el=document.getElementById(id);
+      const q = ease.outBack(prog(L, .25 + k*0.42, .7));
+      el.style.opacity = clamp(q*1.2);
+      el.style.transform = `translateY(${(1-clamp(q))*46}px)`;
+    });
+  }
+
+  if(idx===6){
+    const p = ease.outQuint(prog(L,.15,1.0));
+    const mark=document.querySelector('#s7 .mark');
+    mark.style.opacity=p; mark.style.transform=`scale(${.92+.08*p})`;
+    document.querySelector('#s7 .t1').style.opacity = ease.out(prog(L,.7,.6));
+    const q = ease.outBack(prog(L,1.1,.7));
+    const cta=document.querySelector('#s7 .cta');
+    cta.style.opacity=clamp(q); cta.style.transform=`translateX(-50%) scale(${.86+.14*clamp(q)})`;
+    document.querySelector('#s7 .t2').style.opacity = ease.out(prog(L,1.7,.6));
+  }
+  return TOTAL;
+}
+
+window.renderAt = renderAt;
+window.TOTAL = TOTAL;
+window.FPS = FPS;
+renderAt(0);
+</script>
+</body>
+</html>
