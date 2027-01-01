@@ -1454,6 +1454,30 @@
       "ativo": true,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.29033",
       "detectado_em": "2026-12-31T12:15:32+00:00"
+    },
+    {
+      "tipo": "inmet",
+      "origem": "INMET",
+      "cobertura": "regiao_imediata",
+      "titulo": "Tempestade",
+      "nivel": "amarelo",
+      "severidade_cap": "Moderate",
+      "publicado_em": "2027-01-01T15:01:07+00:00",
+      "inicio_em": "2027-01-03T03:00:00+00:00",
+      "expira_em": "2027-01-04T02:59:00+00:00",
+      "fonte_url": "https://avisos.inmet.gov.br/56954",
+      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56954",
+      "codigo_cap": "urn:oid:2.49.0.0.76.0.2027.29040.1",
+      "municipios_regiao": [
+        {
+          "ibge": "3107208",
+          "nome": "Bocaina de Minas"
+        }
+      ],
+      "quantidade_municipios_mg": 220,
+      "ativo": true,
+      "id": "inmet:urn:oid:2.49.0.0.76.0.2027.29040",
+      "detectado_em": "2027-01-01T12:05:22+00:00"
     }
   ],
   "placar_chuva": {
