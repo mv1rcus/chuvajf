@@ -376,25 +376,25 @@
       "direcao_movimento": "SW",
       "direcao_origem": "NE",
       "direction_vector_px": {
-        "dx": -16.71,
-        "dy": 21.61
+        "dx": -16.6,
+        "dy": 21.65
       },
-      "distance_km": 142.3,
+      "distance_km": 140.9,
       "eta_min": 46,
       "intensidade": "moderada",
-      "previous_frame_at": "2027-01-01T20:30:00+00:00",
-      "frame_at": "2027-01-01T20:40:00+00:00",
+      "previous_frame_at": "2027-01-01T20:40:00+00:00",
+      "frame_at": "2027-01-01T20:50:00+00:00",
       "frame_interval_min": 10.0,
-      "track_overlap": 0.52,
+      "track_overlap": 0.407,
       "center_dry": true,
       "titulo": "Chuva moderada se aproximando de Juiz de Fora",
       "criado_em": "2027-01-01T20:31:13.206441+00:00",
       "detectado_em": "2027-01-01T20:31:13.206441+00:00",
-      "expira_em": "2027-01-01T21:15:00+00:00",
+      "expira_em": "2027-01-01T21:25:00+00:00",
       "inicio_em": "2027-01-01T20:31:13.206441+00:00",
       "fonte_url": "https://www.rainviewer.com/",
       "fonte": "radar",
-      "observado_em": "2027-01-01T20:40:00+00:00"
+      "observado_em": "2027-01-01T20:50:00+00:00"
     },
     {
       "id": "chuva-sentinela:2026-12-27T22:10:00+00:00",
@@ -1749,17 +1749,17 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2027-01-01T20:40:00+00:00",
+    "ultimo_quadro": "2027-01-01T20:50:00+00:00",
     "evento_ativo": "chuva-radar:2027-01-01T20:30:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
       "rumo": "NE",
-      "observado_em": "2027-01-01T20:40:00+00:00"
+      "observado_em": "2027-01-01T20:50:00+00:00"
     },
     "episodio": {
       "id": "chuva-radar:2027-01-01T20:30:00Z",
-      "ultima_evidencia_em": "2027-01-01T20:40:00+00:00",
+      "ultima_evidencia_em": "2027-01-01T20:50:00+00:00",
       "fontes": [
         "RainViewer"
       ]
