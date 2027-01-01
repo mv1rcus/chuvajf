@@ -2,7 +2,7 @@
 
 Vídeo vertical de aviso do INMET no modelo "editorial" do @chuvajf.com.br: mapa em tela
 cheia, municípios subindo em relevo, ícones de risco em hexágono, orientação oficial e fecho
-com CTA — orientação e fecho sobre imagem em movimento.
+com CTA — orientação e fecho sobre o radar do próprio dia, embaçado.
 Este projeto gerou o aviso **56942** (tempestade, perigo potencial/amarelo, Juiz de Fora,
 01/01/2027 00h00–23h59).
 
@@ -74,9 +74,10 @@ Tudo em `motion.js`:
 Assets:
 
 - `assets/voice.wav` — narração (Achird), 24 kHz mono.
-- `assets/orient-tower.jpg`, `assets/orient-street.jpg`, `assets/outro-storm.jpg` — imagens de
-  fundo da orientação (dois planos) e do fecho, geradas por IA (sem texto embutido, sem
-  logotipo, cidade genérica: não são fotos de Juiz de Fora).
+- `assets/orient-tower.jpg`, `assets/orient-street.jpg`, `assets/outro-storm.jpg` — imagens
+  geradas por IA que eram o fundo da orientação e do fecho até 31/12. **Não são mais usadas:**
+  desde o fecho aprovado em 31/12, 23h01, o fundo da orientação e do fecho é o radar do próprio
+  dia embaçado (`radarEnd(t)`). Os arquivos ficam só como histórico.
 - `assets/radar.json` — rótulos do radar (data/hora da janela observada).
 - `assets/wide-radar0..4.png` — frames do radar (RainViewer).
 - `assets/terrain-full.jpg` — satélite (NASA GIBS / Landsat WELD).
@@ -99,13 +100,22 @@ frase → bloco e atualizar `S` e os cues. Depois refazer `--mix` e os três `--
 3. Ícones desenhados no canvas em hexágono (`hexBase` / `glyph` / `pylonGlyph` / `boardGlyph`).
    Este é o padrão aprovado em 31/12 para os próximos avisos — não recortar ícone de vídeo antigo.
 4. **Orientação sempre nova:** não repetir fundo, texto nem animação de avisos anteriores; a
-   instrução vem do texto oficial do aviso do INMET. A cena usa imagem de verdade (gerada por
-   IA) com movimento contínuo — câmera empurrando, chuva procedural por cima, entrada com
-   easing. Nunca card chapado, ícone parado em fundo liso ou slide de texto sobre gradiente.
-   Dois planos com corte suave funcionam bem para uma frase longa.
+   instrução vem do texto oficial do aviso do INMET. O fundo é o radar do próprio dia embaçado
+   (`radarEnd(t)`: frame do mapa em t=9 s sem os textos, desfoque, zoom lento, bloom dos frames
+   de radar por cima, vinheta), com movimento contínuo e entrada com easing. Nunca card chapado,
+   ícone parado em fundo liso ou slide de texto sobre gradiente.
 5. **Fecho sempre novo e sempre com os três itens:** gancho para comentar, chamada de like e
-   link na bio — falados e escritos na tela, legíveis. Também sobre imagem em movimento
-   (cidade no temporal funciona), com um flash de relâmpago marcando as viradas.
+   link na bio — falados e escritos na tela, legíveis, sobre o radar embaçado, com um flash
+   suave marcando as viradas.
+   O bloco dos três itens (`closeBlock(t)`, aprovado em 31/12, 23h07: "Pode manter assim esse
+   piso") é tipografia centralizada direto sobre o radar, sem cartão, sem medalhão de ícone e
+   sem botão cheio: "Comenta de qual bairro você é" a 32 px, "Deixa o like pra mais gente" /
+   "da região receber o aviso" logo abaixo, um fio fino amarelo que se abre do centro e
+   "RADAR ATUALIZADO NO LINK DA BIO" em caixa alta amarela, com espaçamento entre letras e halo
+   leve. Cada linha entra subindo 14 px com fade (0,52 s), na ordem comentário, like, link, e um
+   escurecimento radial bem suave atrás da tipografia segura a leitura sem virar caixa.
+   Reprovado antes disso: cartão de vidro com medalhões e pill cheio ("Ficou mt ruim", "N gostei",
+   31/12, 23h04). Os três itens e as palavras não mudam.
    Etiquetas de município: fundo transparente, mesmo estilo da etiqueta de Juiz de Fora
    (nome 18 px + "X habitantes" 11 px, com sombra e o ponto marcador) — nada de caixa escura.
 6. Créditos das fontes realmente usadas no rodapé; radar com a janela observada.
@@ -121,5 +131,5 @@ frase → bloco e atualizar `S` e os cues. Depois refazer `--mix` e os três `--
   e captura via `VideoEncoder` (VP8) em ritmo fixo de 1/60 s.
 - `mixFixed()` monta o áudio: narração em 0,90 + cama de tensão sintetizada + chuva + whooshes
   e ticks nos cues. Sem samples externos.
-- As imagens de fundo da orientação e do fecho foram geradas por IA. Se a peça for publicada,
-  vale sinalizar na legenda que são imagens ilustrativas geradas por IA.
+- O fundo da orientação e do fecho é o radar real do dia (RainViewer) embaçado, então não há
+  imagem ilustrativa no vídeo: não usar a frase "imagens ilustrativas" (ele vetou).
