@@ -7,15 +7,15 @@
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T22:05:14+00:00"
+      "verificado_em": "2027-01-01T22:30:33+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T22:10:31+00:00"
+      "verificado_em": "2027-01-01T22:30:37+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T22:10:31+00:00"
+      "verificado_em": "2027-01-01T22:30:37+00:00"
     },
     "radar": {
       "estado": "ok",
