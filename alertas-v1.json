@@ -3,19 +3,19 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T18:00:40+00:00"
+      "verificado_em": "2027-01-01T18:30:35+00:00"
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T18:00:33+00:00"
+      "verificado_em": "2027-01-01T18:30:33+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T18:15:21+00:00"
+      "verificado_em": "2027-01-01T18:30:35+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T18:15:21+00:00"
+      "verificado_em": "2027-01-01T18:30:35+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -1769,6 +1769,13 @@
             "setor": "N",
             "zero_em": [
               "2027-01-01T18:20:00+00:00"
+            ]
+          },
+          "3605": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-01T18:30:00+00:00"
             ]
           }
         }
