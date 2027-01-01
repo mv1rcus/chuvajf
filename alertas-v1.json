@@ -3,7 +3,7 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T18:40:32+00:00"
+      "verificado_em": "2027-01-01T19:10:33+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -1848,6 +1848,48 @@
             "setor": "W",
             "zero_em": [
               "2027-01-01T19:00:00+00:00"
+            ]
+          },
+          "3597": {
+            "central": false,
+            "setor": "S",
+            "zero_em": [
+              "2027-01-01T19:10:00+00:00"
+            ]
+          },
+          "3579": {
+            "central": false,
+            "setor": "S",
+            "zero_em": [
+              "2027-01-01T19:10:00+00:00"
+            ]
+          },
+          "3575": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2027-01-01T19:10:00+00:00"
+            ]
+          },
+          "3576": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2027-01-01T19:10:00+00:00"
+            ]
+          },
+          "3606": {
+            "central": true,
+            "setor": "SW",
+            "zero_em": [
+              "2027-01-01T19:10:00+00:00"
+            ]
+          },
+          "3574": {
+            "central": false,
+            "setor": "E",
+            "zero_em": [
+              "2027-01-01T19:10:00+00:00"
             ]
           }
         }
