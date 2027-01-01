@@ -2,8 +2,8 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "indisponivel",
-      "verificado_em": "2027-01-01T18:36:18+00:00"
+      "estado": "ok",
+      "verificado_em": "2027-01-01T18:40:32+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -1776,6 +1776,27 @@
             "setor": "NW",
             "zero_em": [
               "2027-01-01T18:30:00+00:00"
+            ]
+          },
+          "3598": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-01T18:40:00+00:00"
+            ]
+          },
+          "3603": {
+            "central": false,
+            "setor": "N",
+            "zero_em": [
+              "2027-01-01T18:40:00+00:00"
+            ]
+          },
+          "3601": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-01T18:40:00+00:00"
             ]
           }
         }
