@@ -2,20 +2,20 @@
   "versao": 1,
   "fontes": {
     "chuva": {
-      "estado": "ok",
-      "verificado_em": "2027-01-01T22:40:29+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2027-01-01T22:46:24+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2027-01-01T22:30:33+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2027-01-01T22:45:44+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T22:30:37+00:00"
+      "verificado_em": "2027-01-01T22:46:24+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2027-01-01T22:30:37+00:00"
+      "verificado_em": "2027-01-01T22:46:24+00:00"
     },
     "radar": {
       "estado": "ok",
