@@ -27,19 +27,6 @@
   },
   "eventos": [
     {
-      "id": "chuva-jf:2027-01-02T00:15:32+00:00",
-      "tipo": "chuva_prevista",
-      "origem": "Open-Meteo",
-      "cobertura": "juiz_de_fora",
-      "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
-      "inicio_em": "2027-01-02T02:05:20+00:00",
-      "expira_em": "2027-01-02T03:05:20+00:00",
-      "detectado_em": "2027-01-02T00:15:32+00:00",
-      "mm_proxima_hora": 0.25,
-      "fonte_url": "https://open-meteo.com/",
-      "ativo": false
-    },
-    {
       "id": "chuva-radar:2026-12-26T08:50:00Z",
       "tipo": "chuva_aproximando",
       "origem": "RainViewer",
@@ -495,58 +482,6 @@
       "direcao_origem": "SW",
       "fonte_direcao": "vento estimado (Open-Meteo)",
       "fonte": "cemaden"
-    },
-    {
-      "tipo": "inmet",
-      "origem": "INMET",
-      "cobertura": "regiao_imediata",
-      "titulo": "Tempestade",
-      "nivel": "amarelo",
-      "severidade_cap": "Moderate",
-      "publicado_em": "2026-12-23T15:23:08+00:00",
-      "inicio_em": "2026-12-25T03:00:00+00:00",
-      "expira_em": "2026-12-26T02:59:00+00:00",
-      "fonte_url": "https://avisos.inmet.gov.br/56811",
-      "cap_url": "https://apiprevmet3.inmet.gov.br/avisos/rss/56811",
-      "codigo_cap": "urn:oid:2.49.0.0.76.0.2026.28955.1",
-      "municipios_regiao": [
-        {
-          "ibge": "3102803",
-          "nome": "Andrelândia"
-        },
-        {
-          "ibge": "3103603",
-          "nome": "Arantina"
-        },
-        {
-          "ibge": "3107208",
-          "nome": "Bocaina de Minas"
-        },
-        {
-          "ibge": "3107505",
-          "nome": "Bom Jardim de Minas"
-        },
-        {
-          "ibge": "3138500",
-          "nome": "Liberdade"
-        },
-        {
-          "ibge": "3147808",
-          "nome": "Passa Vinte"
-        },
-        {
-          "ibge": "3155900",
-          "nome": "Rio Preto"
-        },
-        {
-          "ibge": "3159308",
-          "nome": "Santa Rita de Jacutinga"
-        }
-      ],
-      "quantidade_municipios_mg": 114,
-      "ativo": false,
-      "id": "inmet:urn:oid:2.49.0.0.76.0.2026.28955",
-      "detectado_em": "2026-12-23T12:25:22+00:00"
     },
     {
       "tipo": "inmet",
@@ -1540,7 +1475,7 @@
         }
       ],
       "quantidade_municipios_mg": 273,
-      "ativo": true,
+      "ativo": false,
       "id": "inmet:urn:oid:2.49.0.0.76.0.2026.29032",
       "detectado_em": "2026-12-31T12:10:33+00:00"
     },
@@ -1806,7 +1741,50 @@
         "emitido_em": "2027-01-02T02:50:35+00:00",
         "ate": "2027-01-02T03:50:35+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "6455": {
+            "central": true,
+            "setor": "SE",
+            "zero_em": [
+              "2027-01-02T03:00:00+00:00"
+            ]
+          },
+          "3572": {
+            "central": false,
+            "setor": "W",
+            "zero_em": [
+              "2027-01-02T03:00:00+00:00"
+            ]
+          },
+          "3573": {
+            "central": false,
+            "setor": "SW",
+            "zero_em": [
+              "2027-01-02T03:00:00+00:00"
+            ]
+          },
+          "13599": {
+            "central": false,
+            "setor": "NE",
+            "zero_em": [
+              "2027-01-02T03:00:00+00:00"
+            ]
+          },
+          "3600": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-02T03:00:00+00:00"
+            ]
+          },
+          "3604": {
+            "central": false,
+            "setor": "SE",
+            "zero_em": [
+              "2027-01-02T03:00:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
