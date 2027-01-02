@@ -475,28 +475,28 @@
       ],
       "cobertura": "juiz_de_fora",
       "ativo": true,
-      "direcao_movimento": "W",
-      "direcao_origem": "E",
+      "direcao_movimento": "NE",
+      "direcao_origem": "SW",
       "direction_vector_px": {
-        "dx": -2.7,
-        "dy": 0.07
+        "dx": 3.92,
+        "dy": -7.92
       },
-      "distance_km": 5.7,
-      "eta_min": 37,
+      "distance_km": 27.6,
+      "eta_min": 41,
       "intensidade": "moderada",
-      "previous_frame_at": "2027-01-02T04:20:00+00:00",
-      "frame_at": "2027-01-02T04:30:00+00:00",
+      "previous_frame_at": "2027-01-02T04:30:00+00:00",
+      "frame_at": "2027-01-02T04:40:00+00:00",
       "frame_interval_min": 10.0,
-      "track_overlap": 0.667,
+      "track_overlap": 0.385,
       "center_dry": true,
       "titulo": "Chuva moderada se aproximando de Juiz de Fora",
       "criado_em": "2027-01-02T04:21:02.192100+00:00",
       "detectado_em": "2027-01-02T04:21:02.192100+00:00",
-      "expira_em": "2027-01-02T05:05:00+00:00",
+      "expira_em": "2027-01-02T05:15:00+00:00",
       "inicio_em": "2027-01-02T04:21:02.192100+00:00",
       "fonte_url": "https://www.rainviewer.com/",
       "fonte": "radar",
-      "observado_em": "2027-01-02T04:30:00+00:00"
+      "observado_em": "2027-01-02T04:40:00+00:00"
     },
     {
       "id": "chuva-sentinela:2026-12-27T22:10:00+00:00",
@@ -1803,17 +1803,17 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2027-01-02T04:30:00+00:00",
+    "ultimo_quadro": "2027-01-02T04:40:00+00:00",
     "evento_ativo": "chuva-radar:2027-01-02T04:20:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
-      "rumo": "E",
-      "observado_em": "2027-01-02T04:30:00+00:00"
+      "rumo": "SW",
+      "observado_em": "2027-01-02T04:40:00+00:00"
     },
     "episodio": {
       "id": "chuva-radar:2027-01-02T04:20:00Z",
-      "ultima_evidencia_em": "2027-01-02T04:30:00+00:00",
+      "ultima_evidencia_em": "2027-01-02T04:40:00+00:00",
       "fontes": [
         "RainViewer"
       ]
