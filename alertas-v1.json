@@ -441,28 +441,28 @@
       ],
       "cobertura": "juiz_de_fora",
       "ativo": true,
-      "direcao_movimento": "E",
-      "direcao_origem": "W",
+      "direcao_movimento": "NE",
+      "direcao_origem": "SW",
       "direction_vector_px": {
-        "dx": 15.35,
-        "dy": -6.14
+        "dx": 6.38,
+        "dy": -7.83
       },
-      "distance_km": 27.4,
-      "eta_min": 15,
-      "intensidade": "moderada",
-      "previous_frame_at": "2027-01-02T03:00:00+00:00",
-      "frame_at": "2027-01-02T03:10:00+00:00",
+      "distance_km": 22.7,
+      "eta_min": 27,
+      "intensidade": "forte",
+      "previous_frame_at": "2027-01-02T03:10:00+00:00",
+      "frame_at": "2027-01-02T03:20:00+00:00",
       "frame_interval_min": 10.0,
-      "track_overlap": 0.49,
+      "track_overlap": 0.408,
       "center_dry": true,
-      "titulo": "Chuva moderada se aproximando de Juiz de Fora",
+      "titulo": "Chuva forte se aproximando de Juiz de Fora",
       "criado_em": "2027-01-02T02:50:35.803401+00:00",
       "detectado_em": "2027-01-02T02:50:35.803401+00:00",
-      "expira_em": "2027-01-02T03:45:00+00:00",
+      "expira_em": "2027-01-02T03:55:00+00:00",
       "inicio_em": "2027-01-02T02:50:35.803401+00:00",
       "fonte_url": "https://www.rainviewer.com/",
       "fonte": "radar",
-      "observado_em": "2027-01-02T03:10:00+00:00"
+      "observado_em": "2027-01-02T03:20:00+00:00"
     },
     {
       "id": "chuva-sentinela:2026-12-27T22:10:00+00:00",
@@ -1872,17 +1872,17 @@
     }
   },
   "controle_radar": {
-    "ultimo_quadro": "2027-01-02T03:10:00+00:00",
+    "ultimo_quadro": "2027-01-02T03:20:00+00:00",
     "evento_ativo": "chuva-radar:2027-01-02T02:50:00Z"
   },
   "controle_aproximacao": {
     "direcao_radar": {
-      "rumo": "W",
-      "observado_em": "2027-01-02T03:10:00+00:00"
+      "rumo": "SW",
+      "observado_em": "2027-01-02T03:20:00+00:00"
     },
     "episodio": {
       "id": "chuva-radar:2027-01-02T02:50:00Z",
-      "ultima_evidencia_em": "2027-01-02T03:10:00+00:00",
+      "ultima_evidencia_em": "2027-01-02T03:20:00+00:00",
       "fontes": [
         "RainViewer"
       ]
