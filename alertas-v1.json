@@ -7,15 +7,15 @@
     },
     "inmet": {
       "estado": "ok",
-      "verificado_em": "2027-01-02T01:05:21+00:00"
+      "verificado_em": "2027-01-02T01:31:02+00:00"
     },
     "cemaden": {
       "estado": "ok",
-      "verificado_em": "2027-01-02T01:10:25+00:00"
+      "verificado_em": "2027-01-02T01:31:04+00:00"
     },
     "inpe_raios": {
       "estado": "ok",
-      "verificado_em": "2027-01-02T01:10:25+00:00"
+      "verificado_em": "2027-01-02T01:31:04+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -1912,6 +1912,13 @@
             "setor": "W",
             "zero_em": [
               "2027-01-02T01:20:00+00:00"
+            ]
+          },
+          "3605": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-02T01:30:00+00:00"
             ]
           }
         }
