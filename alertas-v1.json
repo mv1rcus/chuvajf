@@ -6,8 +6,8 @@
       "verificado_em": "2027-01-02T05:35:18+00:00"
     },
     "inmet": {
-      "estado": "ok",
-      "verificado_em": "2027-01-02T05:40:27+00:00"
+      "estado": "indisponivel",
+      "verificado_em": "2027-01-02T05:50:44+00:00"
     },
     "cemaden": {
       "estado": "ok",
@@ -1833,7 +1833,15 @@
         "emitido_em": "2027-01-02T05:40:48+00:00",
         "ate": "2027-01-02T06:40:48+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3775": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-02T05:50:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
