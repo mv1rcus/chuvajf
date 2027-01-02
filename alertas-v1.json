@@ -32,10 +32,10 @@
       "origem": "Open-Meteo",
       "cobertura": "juiz_de_fora",
       "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
-      "inicio_em": "2027-01-02T01:36:15+00:00",
-      "expira_em": "2027-01-02T02:36:15+00:00",
+      "inicio_em": "2027-01-02T02:05:20+00:00",
+      "expira_em": "2027-01-02T03:05:20+00:00",
       "detectado_em": "2027-01-02T00:15:32+00:00",
-      "mm_proxima_hora": 0.35,
+      "mm_proxima_hora": 0.25,
       "fonte_url": "https://open-meteo.com/",
       "ativo": true
     },
