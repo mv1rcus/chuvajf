@@ -1841,7 +1841,29 @@
         "emitido_em": "2027-01-02T09:31:01+00:00",
         "ate": "2027-01-02T10:31:01+00:00",
         "resultado": "pendente",
-        "cobertura": {}
+        "cobertura": {
+          "3601": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-02T09:40:00+00:00"
+            ]
+          },
+          "3598": {
+            "central": false,
+            "setor": "NW",
+            "zero_em": [
+              "2027-01-02T09:40:00+00:00"
+            ]
+          },
+          "3603": {
+            "central": false,
+            "setor": "N",
+            "zero_em": [
+              "2027-01-02T09:40:00+00:00"
+            ]
+          }
+        }
       }
     },
     "totais": {
