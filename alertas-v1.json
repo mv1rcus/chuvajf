@@ -3,7 +3,7 @@
   "fontes": {
     "chuva": {
       "estado": "ok",
-      "verificado_em": "2027-01-02T04:11:10+00:00"
+      "verificado_em": "2027-01-02T04:40:22+00:00"
     },
     "inmet": {
       "estado": "ok",
@@ -1786,13 +1786,18 @@
         "origem": "RainViewer",
         "emitido_em": "2027-01-02T04:21:02+00:00",
         "ate": "2027-01-02T05:21:02+00:00",
-        "resultado": "pendente",
-        "cobertura": {}
+        "resultado": "chuva_medida",
+        "lido_em": "2027-01-02T04:40:00+00:00",
+        "estacao_id": "3602",
+        "bairro": "Igrejinha",
+        "mm": 0.2,
+        "central": false,
+        "avaliado_em": "2027-01-02T04:40:22+00:00"
       }
     },
     "totais": {
-      "pendente": 1,
-      "chuva_medida": 4,
+      "pendente": 0,
+      "chuva_medida": 5,
       "sem_chuva_medida": 0,
       "inconclusivo": 21
     }
