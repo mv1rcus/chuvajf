@@ -14,8 +14,8 @@
       "verificado_em": "2027-01-02T00:00:45+00:00"
     },
     "inpe_raios": {
-      "estado": "indisponivel",
-      "verificado_em": "2027-01-02T00:10:34+00:00"
+      "estado": "ok",
+      "verificado_em": "2027-01-02T00:15:32+00:00"
     },
     "radar": {
       "estado": "ok",
@@ -26,6 +26,19 @@
     "seco_desde": null
   },
   "eventos": [
+    {
+      "id": "chuva-jf:2027-01-02T00:15:32+00:00",
+      "tipo": "chuva_prevista",
+      "origem": "Open-Meteo",
+      "cobertura": "juiz_de_fora",
+      "titulo": "Chuva prevista na próxima hora em Juiz de Fora",
+      "inicio_em": "2027-01-02T00:15:32+00:00",
+      "expira_em": "2027-01-02T01:15:32+00:00",
+      "detectado_em": "2027-01-02T00:15:32+00:00",
+      "mm_proxima_hora": 0.2,
+      "fonte_url": "https://open-meteo.com/",
+      "ativo": true
+    },
     {
       "id": "chuva-radar:2026-12-26T08:50:00Z",
       "tipo": "chuva_aproximando",
